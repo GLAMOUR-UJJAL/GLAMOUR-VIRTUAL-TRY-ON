@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ATELIER // ZERO-API STUDIO | Luxury Virtual Try-On Boutique</title>
+    <title>GLAMOUR // ZERO-API STUDIO | Luxury Virtual Try-On Boutique</title>
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Playfair Display -->
@@ -124,11 +124,11 @@
             <!-- Brand Logo -->
             <a href="#" onclick="resetToCatalog(event)" class="flex items-center gap-3 group shrink-0">
                 <div class="w-9 h-9 rounded-xl bg-obsidian text-champagne-200 border border-champagne-500/50 flex items-center justify-center font-serif text-lg font-semibold tracking-tighter group-hover:scale-105 transition-transform shadow-sm">
-                    A
+                    G
                 </div>
                 <div>
-                    <span class="font-serif text-lg sm:text-xl font-semibold tracking-tight text-obsidian dark:text-stone-100 block leading-none">ATELIER</span>
-                    <span class="text-[9px] uppercase tracking-[0.22em] text-champagne-600 dark:text-champagne-200 font-semibold">Couture &amp; Zero-API Studio</span>
+                    <span class="font-serif text-lg sm:text-xl font-semibold tracking-tight text-obsidian dark:text-stone-100 block leading-none">GLAMOUR</span>
+                    <span class="text-[9px] uppercase tracking-[0.22em] text-champagne-600 dark:text-champagne-200 font-semibold">WELCOME TO PARADISE</span>
                 </div>
             </a>
 
@@ -167,6 +167,112 @@
                     <img id="navAvatarThumb" src="" alt="" class="hidden w-5 h-5 rounded-full object-cover border border-champagne-500/60">
                     <i data-lucide="user" id="navUserIcon" class="w-4 h-4 text-champagne-200"></i>
                     <span id="customerAuthLabel">Customer Login</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Subcategory Ribbon Bar (Dynamic per Selected Department or All) -->
+        <div class="bg-[#f5efe4]/95 dark:bg-[#1c1a17]/95 border-t border-champagne-500/20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar" id="subcategoryBar">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+
+        <!-- Mobile Department Scroller -->
+        <div class="md:hidden flex items-center gap-1.5 overflow-x-auto px-4 py-2 border-t border-stone-200/60 dark:border-stone-800 bg-[#fbf8f2] dark:bg-[#161412] no-scrollbar">
+            <button onclick="filterCategory('All')" data-cat="All" class="cat-btn active shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-obsidian text-white">All Stock</button>
+            <button onclick="filterCategory('Gentswear')" data-cat="Gentswear" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-stone-200/70 dark:bg-stone-800 text-stone-700 dark:text-stone-300">Gentswear</button>
+            <button onclick="filterCategory('Ladieswear')" data-cat="Ladieswear" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-stone-200/70 dark:bg-stone-800 text-stone-700 dark:text-stone-300">Ladieswear</button>
+            <button onclick="filterCategory('Kids')" data-cat="Kids" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-stone-200/70 dark:bg-stone-800 text-stone-700 dark:text-stone-300">Kids</button>
+            <button onclick="filterCategory('Winter')" data-cat="Winter" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-stone-200/70 dark:bg-stone-800 text-stone-700 dark:text-stone-300">Winter Collection</button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Customer Lookbook Status Strip -->
+        <div id="customerWelcomeBar" class="hidden mb-6 bg-white/95 dark:bg-stone-900/95 backdrop-blur-sm border border-champagne-500/30 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in">
+            <div class="flex items-center gap-3.5">
+                <div class="relative shrink-0">
+                    <img id="welcomeAvatarImg" src="https://placehold.co/100x120/f4f2ed/141413?text=Photo" alt="Your Lookbook Avatar" class="w-12 h-14 rounded-xl object-cover border border-champagne-500/50 bg-stone-100">
+                    <span id="photoStatusDot" class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 border-2 border-white" title="Upload your photo to enable instant try-on"></span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <p class="text-sm font-medium text-obsidian dark:text-stone-100">
+                            Welcome, <span id="customerEmailDisplay" class="font-semibold">customer@example.com</span>
+                        </p>
+                        <span id="photoReadyBadge" class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                            No Photo Uploaded
+                        </span>
+                    </div>
+                    <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                        Click <strong>Try On in Gemini (Free)</strong> on any garment to stitch your photo side-by-side and paste or share into Gemini.
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 self-end sm:self-center">
+                <button onclick="openModal('customerModal')" class="text-xs font-medium px-3 py-1.5 rounded-xl bg-champagne-100 hover:bg-champagne-200 text-obsidian border border-champagne-500/30 transition-colors inline-flex items-center gap-1.5">
+                    <i data-lucide="camera" class="w-3.5 h-3.5 text-champagne-600"></i>
+                    <span id="updatePhotoBtnText">Upload Lookbook Photo</span>
+                </button>
+                <button onclick="logoutCustomer()" class="text-xs text-stone-500 dark:text-stone-400 hover:text-red-600 px-2.5 py-1.5 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors">
+                    Sign Out
+                </button>
+            </div>
+        </div>
+
+        <!-- Hero Editorial Banner -->
+        <section id="heroBanner" class="mb-10 hero-boutique-bg rounded-3xl border border-champagne-500/35 p-6 sm:p-10 shadow-md relative overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-8">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/85 dark:bg-stone-900/85 border border-champagne-500/40 text-xs font-medium text-obsidian dark:text-champagne-200 mb-4 shadow-xs">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-champagne-600 dark:text-champagne-200"></i>
+                        Luxury Showroom • Zero-API Cost Virtual Fitting
+                    </div>
+                    <h1 class="font-serif text-3xl sm:text-5xl font-medium tracking-tight text-obsidian dark:text-stone-50 mb-4 leading-[1.12]">
+                        Choose Yours and Try Virtually
+                    </h1>
+                    <p class="text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed mb-6 max-w-2xl">
+                        Explore curated collections across <strong>Gentswear</strong>, <strong>Ladieswear</strong>, <strong>Kids</strong>, and <strong>Winter Wear</strong>. Upload your full-body photo once, stitch it side-by-side with any garment, and preview your look in <strong>gemini.google.com</strong>.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button onclick="document.getElementById('catalogSection').scrollIntoView({behavior:'smooth'})" class="px-5 py-2.5 rounded-xl bg-obsidian text-white text-sm font-medium hover:bg-stone-800 transition-all shadow-sm border border-champagne-500/30">
+                            Browse Collection
+                        </button>
+                        <button onclick="openModal('customerModal')" class="px-5 py-2.5 rounded-xl bg-white/90 dark:bg-stone-800/90 text-obsidian dark:text-stone-100 text-sm font-medium hover:bg-white dark:hover:bg-stone-700 border border-champagne-500/40 transition-all inline-flex items-center gap-2 shadow-xs">
+                            <i data-lucide="camera" class="w-4 h-4 text-champagne-600 dark:text-champagne-200"></i>
+                            Set Up My Try-On Photo
+                        </button>
+                        <button onclick="document.getElementById('howToVideoSection').scrollIntoView({behavior:'smooth'})" class="px-5 py-2.5 rounded-xl bg-champagne-100 dark:bg-champagne-500/20 text-obsidian dark:text-champagne-200 text-sm font-medium hover:bg-champagne-200 dark:hover:bg-champagne-500/30 border border-champagne-500/40 transition-all inline-flex items-center gap-2 shadow-xs">
+                            <i data-lucide="play-circle" class="w-4 h-4 text-champagne-600 dark:text-champagne-200"></i>
+                            How to Try On Video
+                        </button>
+                    </div>
+                </div>
+                <!-- Mini 3-Step Visual Workflow Card -->
+                <div class="lg:col-span-4 bg-white/85 dark:bg-stone-900/85 backdrop-blur-md rounded-2xl border border-champagne-500/30 p-5 space-y-3.5 shadow-sm">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-champagne-600 dark:text-champagne-200">How Zero-API Try-On Works</p>
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-full bg-obsidian text-champagne-200 text-xs flex items-center justify-center shrink-0 font-semibold">1</span>
+                        <p class="text-xs text-stone-700 dark:text-stone-300 leading-relaxed"><strong class="text-obsidian dark:text-white">Upload Photo Once:</strong> Log in with your email &amp; save your full-body photo in your browser.</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-full bg-obsidian text-champagne-200 text-xs flex items-center justify-center shrink-0 font-semibold">2</span>
+                        <p class="text-xs text-stone-700 dark:text-stone-300 leading-relaxed"><strong class="text-obsidian dark:text-white">1-Click Split-Canvas Stitch:</strong> We merge your photo (Left) + garment (Right) and copy or share the image.</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-full bg-obsidian text-champagne-200 text-xs flex items-center justify-center shrink-0 font-semibold">3</span>
+                        <p class="text-xs text-stone-700 dark:text-stone-300 leading-relaxed"><strong class="text-obsidian dark:text-white">Launch &amp; Paste/Share:</strong> Open Gemini with the prompt in the URL and paste (<kbd class="px-1.5 py-0.5 bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700 rounded text-[10px]">Ctrl+V</kbd>) or share the image on mobile.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRODUCT DETAIL VIEW -->
+        <section id="productDetailView" class="hidden mb-12 animate-fade-in">
+            <button onclick="closeProductDetail()" class="inline-flex items-center gap-2 text-xs font-medium text-stone-700 dark:text-stone-300 hover:text-obsidian dark:hover:text-white mb-6 px-3.5 py-2 rounded-xl bg-white/95 dark:bg-stone-900/95Customer Login</span>
                 </button>
             </div>
         </div>
