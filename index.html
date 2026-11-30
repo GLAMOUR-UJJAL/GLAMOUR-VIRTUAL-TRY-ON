@@ -3,11 +3,11 @@
 <head>
     <meta name="google-site-verification" content="53LU_0NcChfG5uKhZelR6ObxJ_t83q8vjr3w1_53CLA" />
     <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WSHP8RGS"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GLAMOUR // ZERO-API STUDIO | Luxury Virtual Try-On Boutique</title>
@@ -19,6 +19,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -610,7 +612,7 @@
                             <h3 class="font-serif text-xl font-semibold text-obsidian dark:text-stone-50">Shop Owner Stock Portal</h3>
                             <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Unlocked</span>
                         </div>
-                        <p class="text-xs text-stone-500 dark:text-stone-400">Publish new garments &amp; manage boutique inventory</p>
+                        <p class="text-xs text-stone-500 dark:text-stone-400">Publish new garments &amp; manage global boutique inventory</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-2">
@@ -661,7 +663,7 @@
                 <div class="bg-alabaster dark:bg-stone-950 p-4 rounded-2xl border border-stone-200 dark:border-stone-800 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-1">
                         <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300">High-Res Garment Image *</label>
-                        <span class="text-[11px] text-champagne-600 dark:text-champagne-200 font-medium">Local file upload guarantees 1-click clipboard stitching</span>
+                        <span class="text-[11px] text-champagne-600 dark:text-champagne-200 font-medium">Uploads to Supabase Storage for global access</span>
                     </div>
                     <div class="flex items-center gap-3">
                         <input type="file" id="prodImageFile" accept="image/*" onchange="handleFileUploadPreview(event)" class="text-xs text-stone-600 dark:text-stone-300 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-obsidian file:text-white hover:file:bg-stone-800 cursor-pointer">
@@ -743,6 +745,12 @@
     </div>
 
     <script>
+        const SUPABASE_URL = 'https://iwgumzqfzknpxivbaerl.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_NraIwZILYFw026SNJgPmRQ_UXB7Iz7K';
+        const GARMENT_BUCKET = 'garments';
+
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
         const CATEGORY_TREE = {
             Gentswear: [
                 'Shirts',
@@ -928,7 +936,7 @@
         ];
 
         const STORAGE_KEYS = {
-            PRODUCTS: 'atelier_zeroapi_products_v2',
+            PRODUCTS_CACHE: 'atelier_zeroapi_products_cache_v1',
             CUSTOMER: 'atelier_zeroapi_customer_v1',
             OWNER_PIN: 'atelier_zeroapi_owner_pin_v1',
             THEME: 'atelier_zeroapi_theme_v1',
@@ -949,13 +957,13 @@
         let activeTutorialPlatform = 'pc';
         let tutorialVideos = { pc: '', mobile: '' };
 
-        window.addEventListener('DOMContentLoaded', () => {
+        window.addEventListener('DOMContentLoaded', async () => {
             if (!localStorage.getItem(STORAGE_KEYS.OWNER_PIN)) {
                 localStorage.setItem(STORAGE_KEYS.OWNER_PIN, '1234');
             }
             initTheme();
             loadTutorialVideosFromStorage();
-            loadProductsFromStorage();
+            await loadProductsFromCloud();
             loadCustomerFromStorage();
             updateOwnerSubcategoryOptions();
             renderSubcategoryBar();
@@ -1096,22 +1104,77 @@
             return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
         }
 
-        function loadProductsFromStorage() {
+        function saveProductsCache() {
             try {
-                const stored = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
-                products = stored ? JSON.parse(stored) : [...DEFAULT_PRODUCTS];
-                if (!stored) saveProductsToStorage();
+                localStorage.setItem(STORAGE_KEYS.PRODUCTS_CACHE, JSON.stringify(products));
             } catch (err) {
-                products = [...DEFAULT_PRODUCTS];
+                // Ignore local cache quota errors
             }
         }
 
-        function saveProductsToStorage() {
+        async function loadProductsFromCloud() {
             try {
-                localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+                const { data, error } = await supabaseClient
+                    .from('products')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                if (data && data.length > 0) {
+                    products = data.map(row => ({
+                        ...row,
+                        price: Number(row.price),
+                        sizes: Array.isArray(row.sizes) ? row.sizes : ['S', 'M', 'L', 'XL']
+                    }));
+                    saveProductsCache();
+                } else {
+                    // Seed default garments once if the cloud table is empty
+                    products = [...DEFAULT_PRODUCTS];
+                    const { error: seedError } = await supabaseClient
+                        .from('products')
+                        .upsert(DEFAULT_PRODUCTS);
+                    if (seedError) {
+                        console.warn('Could not seed default products:', seedError);
+                    }
+                    saveProductsCache();
+                }
             } catch (err) {
-                showToast('Browser storage full: Try using a smaller image file.');
+                console.error('Failed to load products from Supabase:', err);
+                try {
+                    const cached = localStorage.getItem(STORAGE_KEYS.PRODUCTS_CACHE);
+                    products = cached ? JSON.parse(cached) : [...DEFAULT_PRODUCTS];
+                } catch (_) {
+                    products = [...DEFAULT_PRODUCTS];
+                }
+                showToast('Showing cached/default stock — verify Supabase table & policies if needed.');
             }
+        }
+
+        async function uploadGarmentImageToStorage(fileOrDataUrl) {
+            if (!fileOrDataUrl) {
+                return 'https://placehold.co/800x1000/f4f2ed/141413?text=Studio+Garment';
+            }
+            if (!fileOrDataUrl.startsWith('data:')) {
+                return fileOrDataUrl;
+            }
+
+            const res = await fetch(fileOrDataUrl);
+            const blob = await res.blob();
+            const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+            const filePath = `items/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+            const { error: uploadError } = await supabaseClient.storage
+                .from(GARMENT_BUCKET)
+                .upload(filePath, blob, { contentType: blob.type, upsert: false });
+
+            if (uploadError) throw uploadError;
+
+            const { data } = supabaseClient.storage
+                .from(GARMENT_BUCKET)
+                .getPublicUrl(filePath);
+
+            return data.publicUrl;
         }
 
         function loadCustomerFromStorage() {
@@ -1730,7 +1793,7 @@
             reader.readAsDataURL(file);
         }
 
-        function handlePublishStock(event) {
+        async function handlePublishStock(event) {
             event.preventDefault();
             if (!isOwnerUnlocked) return;
 
@@ -1741,51 +1804,87 @@
             const sizesRaw = document.getElementById('prodSizes').value;
             const imageUrlInput = document.getElementById('prodImageUrl').value.trim();
             const description = document.getElementById('prodDescription').value.trim();
-
-            const finalImage = uploadedGarmentDataUrl || imageUrlInput || 'https://placehold.co/800x1000/f4f2ed/141413?text=Studio+Garment';
             const sizes = sizesRaw.split(',').map(s => s.trim()).filter(Boolean);
 
-            const newProduct = {
-                id: 'prod-' + Date.now(),
-                sku: 'ATL-' + Math.floor(100 + Math.random() * 900),
-                name,
-                category,
-                subcategory,
-                price: isNaN(price) ? 99.00 : price,
-                sizes: sizes.length ? sizes : ['S', 'M', 'L'],
-                image: finalImage,
-                description
-            };
+            try {
+                showToast('Uploading garment to global catalog...');
+                const rawSource = uploadedGarmentDataUrl || imageUrlInput;
+                const finalImage = await uploadGarmentImageToStorage(rawSource);
 
-            products.unshift(newProduct);
-            saveProductsToStorage();
-            renderCatalog();
-            renderOwnerStockList();
+                const newProduct = {
+                    id: 'prod-' + Date.now(),
+                    sku: 'ATL-' + Math.floor(100 + Math.random() * 900),
+                    name,
+                    category,
+                    subcategory,
+                    price: isNaN(price) ? 99.00 : price,
+                    sizes: sizes.length ? sizes : ['S', 'M', 'L'],
+                    image: finalImage,
+                    description
+                };
 
-            event.target.reset();
-            updateOwnerSubcategoryOptions();
-            uploadedGarmentDataUrl = '';
-            document.getElementById('uploadPreviewContainer').classList.add('hidden');
-            closeModal('ownerModal');
-            showToast(`Published "${newProduct.name}" to ${category} › ${subcategory}!`);
+                const { error } = await supabaseClient
+                    .from('products')
+                    .insert([newProduct]);
+
+                if (error) throw error;
+
+                products.unshift(newProduct);
+                saveProductsCache();
+                renderCatalog();
+                renderOwnerStockList();
+
+                event.target.reset();
+                updateOwnerSubcategoryOptions();
+                uploadedGarmentDataUrl = '';
+                document.getElementById('uploadPreviewContainer').classList.add('hidden');
+                closeModal('ownerModal');
+                showToast(`Published "${newProduct.name}" worldwide!`);
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to publish item. Check Supabase SQL policies & "garments" bucket.');
+            }
         }
 
-        function deleteProduct(productId) {
+        async function deleteProduct(productId) {
             if (!isOwnerUnlocked) return;
-            products = products.filter(p => p.id !== productId);
-            saveProductsToStorage();
-            renderCatalog();
-            renderOwnerStockList();
-            showToast('Garment removed from stock.');
+            try {
+                const { error } = await supabaseClient
+                    .from('products')
+                    .delete()
+                    .eq('id', productId);
+
+                if (error) throw error;
+
+                products = products.filter(p => p.id !== productId);
+                saveProductsCache();
+                renderCatalog();
+                renderOwnerStockList();
+                showToast('Garment removed from global stock.');
+            } catch (err) {
+                console.error(err);
+                showToast('Could not delete garment from cloud database.');
+            }
         }
 
-        function resetDemoCatalog() {
+        async function resetDemoCatalog() {
             if (!isOwnerUnlocked) return;
-            products = [...DEFAULT_PRODUCTS];
-            saveProductsToStorage();
-            renderCatalog();
-            renderOwnerStockList();
-            showToast('Restored default boutique sample stock.');
+            try {
+                showToast('Restoring sample stock in cloud...');
+                const { error } = await supabaseClient
+                    .from('products')
+                    .upsert(DEFAULT_PRODUCTS);
+
+                if (error) throw error;
+
+                await loadProductsFromCloud();
+                renderCatalog();
+                renderOwnerStockList();
+                showToast('Restored default boutique sample stock!');
+            } catch (err) {
+                console.error(err);
+                showToast('Could not restore sample stock in Supabase.');
+            }
         }
 
         function renderOwnerStockList() {
