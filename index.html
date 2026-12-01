@@ -497,6 +497,43 @@
     </footer>
 
     <!-- ===================================================================== -->
+    <!-- MODAL 0: MAIN ATTRACTION GIFT OFFER POPUP (EDITABLE IN OWNER PORTAL)  -->
+    <!-- ===================================================================== -->
+    <div id="promoPopupModal" class="fixed inset-0 z-50 hidden bg-obsidian/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-stone-900 rounded-3xl border-2 border-champagne-500/70 max-w-md w-full p-6 sm:p-8 shadow-2xl animate-fade-in relative text-center overflow-hidden">
+            <button type="button" onclick="dismissPromoPopup()" aria-label="Close offer popup" class="absolute top-4 right-4 p-2 rounded-xl text-stone-400 hover:text-obsidian dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div style="display:none" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-champagne-100 dark:bg-champagne-500/20 border border-champagne-500/40 text-[11px] font-bold uppercase tracking-wider text-champagne-600 dark:text-champagne-200 mb-4">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span id="promoPopupBadgeText">MAIN ATTRACTION</span>
+            </div>
+
+            <div class="w-16 h-16 rounded-2xl bg-obsidian text-champagne-200 border border-champagne-500/60 flex items-center justify-center mx-auto mb-4 shadow-md">
+                <i data-lucide="gift" class="w-8 h-8"></i>
+            </div>
+
+            <h3 id="promoPopupTitleText" class="font-serif text-2xl sm:text-3xl font-semibold text-obsidian dark:text-stone-50 leading-snug mb-3">
+                EVERY RS-1000 PURCHASE YOU GET ONE GIFT ITEM
+            </h3>
+
+            <p id="promoPopupSubtitleText" class="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed mb-6">
+                Shop your favorite outfits at GLAMOUR and claim your complimentary gift on every ₹1,000 purchase!
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button type="button" onclick="dismissPromoPopup()" class="flex-1 py-3 px-4 rounded-xl bg-obsidian hover:bg-stone-800 text-champagne-200 font-semibold text-xs sm:text-sm shadow-sm border border-champagne-500/40 transition-all">
+                    Explore Collection
+                </button>
+                <button type="button" onclick="dismissPromoPopup()" class="py-3 px-4 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 font-medium text-xs transition-colors">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
     <!-- MODAL 1: ZERO-API SPLIT-SCREEN GEMINI BRIDGE WORKSPACE                -->
     <!-- ===================================================================== -->
     <div id="tryOnBridgeModal" class="fixed inset-0 z-50 hidden bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
@@ -862,6 +899,44 @@
                 </div>
             </div>
 
+            <!-- Main Attraction Gift Offer Popup Settings -->
+            <div class="mt-6 pt-5 border-t border-stone-200 dark:border-stone-800 bg-alabaster dark:bg-stone-950 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h4 class="text-xs font-semibold text-obsidian dark:text-stone-100 flex items-center gap-1.5">
+                        <i data-lucide="gift" class="w-3.5 h-3.5 text-champagne-600 dark:text-champagne-200"></i>
+                        Main Attraction Popup Offer
+                    </h4>
+                    <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-stone-700 dark:text-stone-300 cursor-pointer">
+                        <input type="checkbox" id="promoPopupEnabledInput" checked class="w-3.5 h-3.5 rounded accent-obsidian">
+                        Show on Entry
+                    </label>
+                </div>
+
+                <div class="space-y-2.5">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">Badge Label</label>
+                        <input type="text" id="promoPopupBadgeInput" placeholder="MAIN ATTRACTION" class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">Main Attraction Headline *</label>
+                        <input type="text" id="promoPopupTitleInput" placeholder="EVERY RS-1000 PURCHASE YOU GET ONE GIFT ITEM" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs font-semibold text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">Offer Subtext</label>
+                        <input type="text" id="promoPopupSubtitleInput" placeholder="Shop your favorite outfits at GLAMOUR and claim your complimentary gift on every ₹1,000 purchase!" class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="previewPromoPopup()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-stone-800 hover:bg-stone-100 dark:hover:bg-stone-700 text-obsidian dark:text-stone-200 border border-stone-200 dark:border-stone-700 text-xs font-medium transition-colors">
+                        Preview Popup
+                    </button>
+                    <button type="button" onclick="savePromoPopupSettings()" class="px-4 py-2 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-xs font-semibold transition-colors">
+                        Save Offer Popup
+                    </button>
+                </div>
+            </div>
+
             <div class="mt-7 pt-6 border-t border-stone-200 dark:border-stone-800">
                 <h4 class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-3">Published Boutique Stock (<span id="ownerStockCount">0</span> items)</h4>
                 <div id="ownerStockList" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
@@ -1086,8 +1161,18 @@
             OWNER_PIN: 'atelier_zeroapi_owner_pin_v1',
             THEME: 'atelier_zeroapi_theme_v1',
             TUTORIAL_VIDEOS: 'atelier_zeroapi_tutorial_videos_v1',
-            TRENDING_IDS: 'atelier_zeroapi_trending_ids_v1'
+            TRENDING_IDS: 'atelier_zeroapi_trending_ids_v1',
+            PROMO_POPUP: 'atelier_zeroapi_promo_popup_v1'
         };
+
+        const DEFAULT_PROMO_POPUP = {
+            enabled: true,
+            badge: 'MAIN ATTRACTION',
+            title: 'EVERY RS-1000 PURCHASE YOU GET ONE GIFT ITEM',
+            subtitle: 'Shop your favorite outfits at GLAMOUR and claim your complimentary gift on every ₹1,000 purchase!'
+        };
+
+        let promoPopupConfig = { ...DEFAULT_PROMO_POPUP };
 
         let products = [];
         let activeCategory = 'All';
@@ -1120,6 +1205,8 @@
                 localStorage.setItem(STORAGE_KEYS.OWNER_PIN, 'Pijushdey@1');
             }
             initTheme();
+            loadPromoPopupSettings();
+            showPromoPopupOnEntry();
             loadTutorialVideosFromStorage();
             await loadProductsFromCloud();
             await loadCustomerFromStorage();
@@ -1131,6 +1218,77 @@
             renderOwnerStockList();
             lucide.createIcons();
         });
+
+        // =====================================================================
+        // MAIN ATTRACTION POPUP OFFER LOGIC
+        // =====================================================================
+        function loadPromoPopupSettings() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEYS.PROMO_POPUP);
+                if (stored) {
+                    promoPopupConfig = { ...DEFAULT_PROMO_POPUP, ...JSON.parse(stored) };
+                }
+            } catch (_) {
+                promoPopupConfig = { ...DEFAULT_PROMO_POPUP };
+            }
+            applyPromoPopupToDom();
+        }
+
+        function applyPromoPopupToDom() {
+            const badgeEl = document.getElementById('promoPopupBadgeText');
+            const titleEl = document.getElementById('promoPopupTitleText');
+            const subtitleEl = document.getElementById('promoPopupSubtitleText');
+            if (badgeEl) badgeEl.textContent = promoPopupConfig.badge || DEFAULT_PROMO_POPUP.badge;
+            if (titleEl) titleEl.textContent = promoPopupConfig.title || DEFAULT_PROMO_POPUP.title;
+            if (subtitleEl) subtitleEl.textContent = promoPopupConfig.subtitle || '';
+
+            const enabledInput = document.getElementById('promoPopupEnabledInput');
+            const badgeInput = document.getElementById('promoPopupBadgeInput');
+            const titleInput = document.getElementById('promoPopupTitleInput');
+            const subtitleInput = document.getElementById('promoPopupSubtitleInput');
+            if (enabledInput) enabledInput.checked = promoPopupConfig.enabled !== false;
+            if (badgeInput) badgeInput.value = promoPopupConfig.badge || '';
+            if (titleInput) titleInput.value = promoPopupConfig.title || '';
+            if (subtitleInput) subtitleInput.value = promoPopupConfig.subtitle || '';
+        }
+
+        function showPromoPopupOnEntry() {
+            if (promoPopupConfig.enabled === false) return;
+            openModal('promoPopupModal');
+        }
+
+        function dismissPromoPopup() {
+            closeModal('promoPopupModal');
+        }
+
+        function previewPromoPopup() {
+            const badge = document.getElementById('promoPopupBadgeInput').value.trim() || DEFAULT_PROMO_POPUP.badge;
+            const title = document.getElementById('promoPopupTitleInput').value.trim() || DEFAULT_PROMO_POPUP.title;
+            const subtitle = document.getElementById('promoPopupSubtitleInput').value.trim();
+
+            document.getElementById('promoPopupBadgeText').textContent = badge;
+            document.getElementById('promoPopupTitleText').textContent = title;
+            document.getElementById('promoPopupSubtitleText').textContent = subtitle;
+            openModal('promoPopupModal');
+        }
+
+        function savePromoPopupSettings() {
+            if (!isOwnerUnlocked) return;
+            const enabled = document.getElementById('promoPopupEnabledInput').checked;
+            const badge = document.getElementById('promoPopupBadgeInput').value.trim() || DEFAULT_PROMO_POPUP.badge;
+            const title = document.getElementById('promoPopupTitleInput').value.trim();
+            const subtitle = document.getElementById('promoPopupSubtitleInput').value.trim();
+
+            if (!title) {
+                showToast('Please enter the Main Attraction headline.');
+                return;
+            }
+
+            promoPopupConfig = { enabled, badge, title, subtitle };
+            localStorage.setItem(STORAGE_KEYS.PROMO_POPUP, JSON.stringify(promoPopupConfig));
+            applyPromoPopupToDom();
+            showToast('Main Attraction popup offer updated!');
+        }
 
         function initTheme() {
             const saved = localStorage.getItem(STORAGE_KEYS.THEME);
