@@ -814,14 +814,19 @@
                     <span>Feature in <strong>Trending Arrivals Dock</strong></span>
                 </label>
 
-                <div class="flex items-center justify-between pt-2">
+                <div class="flex items-center justify-between pt-2 gap-3">
                     <button type="button" onclick="resetDemoCatalog()" class="text-xs text-stone-500 dark:text-stone-400 hover:text-obsidian dark:hover:text-white underline">
                         Restore Sample Stock
                     </button>
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5">
-                        <i data-lucide="plus-circle" class="w-4 h-4 text-champagne-200"></i>
-                        Publish Garment
-                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="cancelProductEditBtn" onclick="cancelProductEdit()" class="hidden px-4 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 text-xs font-semibold">
+                            Cancel Edit
+                        </button>
+                        <button type="submit" id="publishProductBtn" class="px-5 py-2.5 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5">
+                            <i data-lucide="plus-circle" class="w-4 h-4 text-champagne-200"></i>
+                            Publish Garment
+                        </button>
+                    </div>
                 </div>
             </form>
 
@@ -1092,6 +1097,7 @@
         let pendingFavoriteProductId = null;
         let uploadedGarmentDataUrl = '';
         let isOwnerUnlocked = false;
+        let editingProductId = null;
         let latestCompositeBlob = null;
         let activeTutorialPlatform = 'pc';
         let tutorialVideos = { pc: '', mobile: '' };
@@ -2398,6 +2404,57 @@
             reader.readAsDataURL(file);
         }
 
+        function startProductEdit(productId) {
+            if (!isOwnerUnlocked) return;
+            const product = products.find(p => String(p.id) === String(productId));
+            if (!product) {
+                showToast('Could not find this product to edit.');
+                return;
+            }
+
+            editingProductId = product.id;
+            uploadedGarmentDataUrl = '';
+            document.getElementById('prodName').value = product.name || '';
+            document.getElementById('prodCategory').value = product.category || 'Gentswear';
+            updateOwnerSubcategoryOptions();
+            document.getElementById('prodSubcategory').value = product.subcategory || '';
+            document.getElementById('prodPrice').value = Number(product.price) || '';
+            document.getElementById('prodMrp').value = getProductMrp(product) || '';
+            document.getElementById('prodSizes').value = Array.isArray(product.sizes) ? product.sizes.join(', ') : '';
+            document.getElementById('prodColor').value = getProductColour(product) || '';
+            document.getElementById('prodDescription').value = getProductDescription(product);
+            document.getElementById('prodImageUrl').value = product.image || '';
+            document.getElementById('prodImageFile').value = '';
+            document.getElementById('uploadPreviewImg').src = product.image || '';
+            document.getElementById('uploadPreviewContainer').classList.toggle('hidden', !product.image);
+            document.getElementById('prodTrending').checked = getTrendingProductIds().includes(product.id);
+
+            document.getElementById('publishProductBtn').innerHTML =
+                '<i data-lucide="save" class="w-4 h-4 text-champagne-200"></i> Save Changes';
+            document.getElementById('cancelProductEditBtn').classList.remove('hidden');
+            document.getElementById('prodImageFile').required = false;
+            document.getElementById('prodImageUrl').placeholder = 'Keep current image or paste a replacement URL';
+            document.getElementById('publishStockForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            lucide.createIcons();
+            showToast('Edit the product details, then select Save Changes.');
+        }
+
+        function cancelProductEdit() {
+            editingProductId = null;
+            uploadedGarmentDataUrl = '';
+            const form = document.getElementById('publishStockForm');
+            form.reset();
+            document.getElementById('prodImageFile').required = true;
+            document.getElementById('prodImageUrl').placeholder = 'Or paste image URL (https://...)';
+            document.getElementById('uploadPreviewContainer').classList.add('hidden');
+            document.getElementById('uploadPreviewImg').src = '';
+            document.getElementById('cancelProductEditBtn').classList.add('hidden');
+            document.getElementById('publishProductBtn').innerHTML =
+                '<i data-lucide="plus-circle" class="w-4 h-4 text-champagne-200"></i> Publish Garment';
+            updateOwnerSubcategoryOptions();
+            lucide.createIcons();
+        }
+
         async function handlePublishStock(event) {
             event.preventDefault();
             if (!isOwnerUnlocked) return;
@@ -2413,47 +2470,75 @@
             const mrp = Number(document.getElementById('prodMrp')?.value || 0);
             const isTrending = document.getElementById('prodTrending')?.checked ?? true;
             const sizes = sizesRaw.split(',').map(s => s.trim()).filter(Boolean);
+            const editingProduct = editingProductId
+                ? products.find(p => String(p.id) === String(editingProductId))
+                : null;
+
+            if (!name || !category || !subcategory || !Number.isFinite(price) || price < 1 || !sizes.length || !description || !color) {
+                showToast('Please complete all required product fields.');
+                return;
+            }
 
             try {
-                showToast('Uploading garment to global catalog...');
-                const rawSource = uploadedGarmentDataUrl || imageUrlInput;
-                const finalImage = await uploadGarmentImageToStorage(rawSource);
+                showToast(editingProduct ? 'Saving product changes...' : 'Uploading garment to global catalog...');
+                const rawSource = uploadedGarmentDataUrl || imageUrlInput || editingProduct?.image || '';
+                const finalImage = rawSource
+                    ? await uploadGarmentImageToStorage(rawSource)
+                    : '';
 
-                const newProduct = {
-                    id: 'prod-' + Date.now(),
-                    sku: 'ATL-' + Math.floor(100 + Math.random() * 900),
+                const productData = {
                     name,
                     category,
                     subcategory,
-                    price: isNaN(price) ? 999 : price,
-                    sizes: sizes.length ? sizes : ['S', 'M', 'L'],
-                    image: finalImage,
+                    price,
+                    sizes,
                     description: `${description}\n[GLAMOUR_COLOR:${color}]${mrp > price ? `\n[GLAMOUR_MRP:${mrp}]` : ''}`
                 };
+                if (finalImage) productData.image = finalImage;
 
-                const { error } = await supabaseClient
-                    .from('products')
-                    .insert([newProduct]);
+                if (editingProduct) {
+                    const { data, error } = await supabaseClient
+                        .from('products')
+                        .update(productData)
+                        .eq('id', editingProductId)
+                        .select()
+                        .single();
 
-                if (error) throw error;
+                    if (error) throw error;
+                    const updatedProduct = data || { ...editingProduct, ...productData };
+                    products = products.map(p =>
+                        String(p.id) === String(editingProductId) ? updatedProduct : p
+                    );
+                    setProductTrendingFlag(editingProductId, isTrending);
+                    showToast(`Updated "${updatedProduct.name}" successfully!`);
+                } else {
+                    const newProduct = {
+                        id: 'prod-' + Date.now(),
+                        sku: 'ATL-' + Math.floor(100 + Math.random() * 900),
+                        ...productData,
+                        image: finalImage || 'https://placehold.co/800x1000/f4f2ed/141413?text=Studio+Garment'
+                    };
 
-                products.unshift(newProduct);
-                setProductTrendingFlag(newProduct.id, isTrending);
+                    const { error } = await supabaseClient
+                        .from('products')
+                        .insert([newProduct]);
+
+                    if (error) throw error;
+
+                    products.unshift(newProduct);
+                    setProductTrendingFlag(newProduct.id, isTrending);
+                    showToast(`Published "${newProduct.name}" worldwide!`);
+                }
+
                 saveProductsCache();
                 renderTrendingDock();
                 renderCatalog();
                 renderOwnerStockList();
-
-                event.target.reset();
-                updateOwnerSubcategoryOptions();
-                uploadedGarmentDataUrl = '';
-                document.getElementById('uploadPreviewContainer').classList.add('hidden');
-                closeModal('ownerModal');
-                showToast(`Published "${newProduct.name}" worldwide!`);
+                cancelProductEdit();
             } catch (err) {
-                console.error('Failed to publish garment:', err);
+                console.error('Failed to save garment:', err);
                 const detail = err?.message || err?.error_description || String(err);
-                showToast(`Failed to publish garment: ${detail}`);
+                showToast(`Failed to save garment: ${detail}`);
             }
         }
 
@@ -2523,9 +2608,14 @@
                             <p class="text-[11px] text-stone-500 dark:text-stone-400">${escapeHtml(p.category)}${p.subcategory ? ' › ' + escapeHtml(p.subcategory) : ''} • ${formatINR(p.price)} • ${escapeHtml(p.sku)}</p>
                         </div>
                     </div>
-                    <button type="button" onclick="deleteProduct('${p.id}')" class="p-1.5 text-stone-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors" title="Delete garment">
-                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                    </button>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="startProductEdit('${p.id}')" class="p-1.5 text-stone-500 hover:text-obsidian dark:hover:text-white rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors" title="Edit garment">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" onclick="deleteProduct('${p.id}')" class="p-1.5 text-stone-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors" title="Delete garment">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
                 </div>
             `).join('');
             lucide.createIcons();
