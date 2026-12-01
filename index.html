@@ -825,7 +825,7 @@
     <script>
         const SUPABASE_URL = 'https://iwgumzqfzknpxivbaerl.supabase.co';
         const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_NraIwZILYFw026SNJgPmRQ_UXB7Iz7K';
-        const GARMENT_BUCKET = 'garments';
+        const GARMENT_BUCKET = 'GARMENTS';
 
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
@@ -2246,8 +2246,9 @@
                 closeModal('ownerModal');
                 showToast(`Published "${newProduct.name}" worldwide!`);
             } catch (err) {
-                console.error(err);
-                showToast('Failed to publish item. Check Supabase SQL policies & "garments" bucket.');
+                console.error('Failed to publish garment:', err);
+                const detail = err?.message || err?.error_description || String(err);
+                showToast(`Failed to publish garment: ${detail}`);
             }
         }
 
