@@ -737,6 +737,29 @@
                     </div>
                 </div>
 
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Garment Colour *</label>
+                    <select id="prodColor" required class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                        <option value="" disabled selected>Select garment colour</option>
+                        <option value="Black">Black</option>
+                        <option value="White">White</option>
+                        <option value="Navy">Navy</option>
+                        <option value="Blue">Blue</option>
+                        <option value="Red">Red</option>
+                        <option value="Green">Green</option>
+                        <option value="Yellow">Yellow</option>
+                        <option value="Pink">Pink</option>
+                        <option value="Purple">Purple</option>
+                        <option value="Brown">Brown</option>
+                        <option value="Beige">Beige</option>
+                        <option value="Grey">Grey</option>
+                        <option value="Orange">Orange</option>
+                        <option value="Maroon">Maroon</option>
+                        <option value="Multicolour">Multicolour</option>
+                    </select>
+                    <p id="prodColorDetectStatus" class="mt-1.5 text-[11px] text-stone-500 dark:text-stone-400">Colour will be detected automatically from the garment image. Please verify the suggestion.</p>
+                </div>
+
                 <div class="bg-alabaster dark:bg-stone-950 p-4 rounded-2xl border border-stone-200 dark:border-stone-800 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-1">
                         <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300">High-Res Garment Image *</label>
@@ -745,7 +768,7 @@
                     <div class="flex items-center gap-3">
                         <input type="file" id="prodImageFile" accept="image/*" onchange="handleFileUploadPreview(event)" class="text-xs text-stone-600 dark:text-stone-300 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-obsidian file:text-white hover:file:bg-stone-800 cursor-pointer">
                     </div>
-                    <input type="url" id="prodImageUrl" placeholder="Or paste image URL (https://...)" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    <input type="url" id="prodImageUrl" placeholder="Or paste image URL (https://...)" onchange="detectGarmentColorFromUrl(this.value)" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
                     <div id="uploadPreviewContainer" class="hidden pt-1">
                         <img id="uploadPreviewImg" src="" alt="Garment Preview" class="h-28 w-24 object-cover rounded-xl border border-stone-200 bg-white">
                     </div>
@@ -1643,7 +1666,7 @@
                                 ${escapeHtml(product.name)}
                             </h3>
                             <p class="text-xs text-stone-500 dark:text-stone-400 line-clamp-2 mb-4">
-                                ${escapeHtml(product.description)}
+                                ${escapeHtml(getProductDescription(product))}
                             </p>
                         </div>
 
@@ -1729,7 +1752,7 @@
             document.getElementById('detailSku').textContent = `SKU: ${product.sku}`;
             document.getElementById('detailTitle').textContent = product.name;
             document.getElementById('detailPrice').textContent = formatINR(product.price);
-            document.getElementById('detailDescription').textContent = product.description;
+            document.getElementById('detailDescription').textContent = getProductDescription(product);
 
             renderSizeButtons(product.sizes);
             updateDetailFavoriteButton(product.id);
@@ -2187,6 +2210,88 @@
             showToast('Owner Portal PIN updated successfully!');
         }
 
+        function getProductDescription(product) {
+            return (product.description || '').replace(/\n\[GLAMOUR_COLOR:[^\]]+\]$/, '').trim();
+        }
+
+        function setDetectedGarmentColor(color) {
+            const select = document.getElementById('prodColor');
+            const status = document.getElementById('prodColorDetectStatus');
+            if (!select || !color) return;
+            select.value = color;
+            if (status) status.textContent = `Automatically detected: ${color}. Please verify or change if needed.`;
+        }
+
+        function classifyGarmentColor(r, g, b) {
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            const delta = max - min;
+            const light = (max + min) / 2;
+            const saturation = max === 0 ? 0 : delta / max;
+            if (light < 42) return 'Black';
+            if (light > 225 && saturation < 0.18) return 'White';
+            if (saturation < 0.16) return light < 145 ? 'Grey' : 'White';
+
+            let hue = 0;
+            if (delta !== 0) {
+                if (max === r) hue = 60 * (((g - b) / delta) % 6);
+                else if (max === g) hue = 60 * ((b - r) / delta + 2);
+                else hue = 60 * ((r - g) / delta + 4);
+            }
+            if (hue < 0) hue += 360;
+            if (light < 105 && hue >= 190 && hue <= 255) return 'Navy';
+            if (hue < 15 || hue >= 345) return light < 110 ? 'Maroon' : 'Red';
+            if (hue < 42) return light > 175 && saturation < 0.65 ? 'Beige' : 'Orange';
+            if (hue < 68) return 'Yellow';
+            if (hue < 165) return 'Green';
+            if (hue < 205) return 'Blue';
+            if (hue < 255) return 'Blue';
+            if (hue < 290) return 'Purple';
+            return 'Pink';
+        }
+
+        function detectGarmentColorFromImage(img) {
+            try {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                const w = 80, h = 80;
+                canvas.width = w;
+                canvas.height = h;
+                ctx.drawImage(img, 0, 0, w, h);
+                const pixels = ctx.getImageData(12, 8, 56, 64).data;
+                const buckets = new Map();
+                for (let i = 0; i < pixels.length; i += 4) {
+                    const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2], a = pixels[i + 3];
+                    if (a < 180) continue;
+                    // Quantize pixels so the most common garment tone outweighs small details.
+                    const key = `${Math.round(r / 32)},${Math.round(g / 32)},${Math.round(b / 32)}`;
+                    buckets.set(key, (buckets.get(key) || 0) + 1);
+                }
+                let bestKey = null, bestCount = 0;
+                for (const [key, count] of buckets) {
+                    if (count > bestCount) { bestKey = key; bestCount = count; }
+                }
+                if (!bestKey) throw new Error('No visible image pixels');
+                const [qr, qg, qb] = bestKey.split(',').map(Number);
+                setDetectedGarmentColor(classifyGarmentColor(qr * 32, qg * 32, qb * 32));
+            } catch (err) {
+                const status = document.getElementById('prodColorDetectStatus');
+                if (status) status.textContent = 'Could not detect colour automatically. Please select it manually.';
+                console.warn('Garment colour detection failed:', err);
+            }
+        }
+
+        function detectGarmentColorFromUrl(url) {
+            if (!url) return;
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => detectGarmentColorFromImage(img);
+            img.onerror = () => {
+                const status = document.getElementById('prodColorDetectStatus');
+                if (status) status.textContent = 'This image URL does not allow colour detection. Please select the colour manually.';
+            };
+            img.src = url;
+        }
+
         function handleFileUploadPreview(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -2194,7 +2299,9 @@
             const reader = new FileReader();
             reader.onload = function(e) {
                 uploadedGarmentDataUrl = e.target.result;
-                document.getElementById('uploadPreviewImg').src = uploadedGarmentDataUrl;
+                const preview = document.getElementById('uploadPreviewImg');
+                preview.onload = () => detectGarmentColorFromImage(preview);
+                preview.src = uploadedGarmentDataUrl;
                 document.getElementById('uploadPreviewContainer').classList.remove('hidden');
             };
             reader.readAsDataURL(file);
@@ -2211,6 +2318,7 @@
             const sizesRaw = document.getElementById('prodSizes').value;
             const imageUrlInput = document.getElementById('prodImageUrl').value.trim();
             const description = document.getElementById('prodDescription').value.trim();
+            const color = document.getElementById('prodColor').value;
             const isTrending = document.getElementById('prodTrending')?.checked ?? true;
             const sizes = sizesRaw.split(',').map(s => s.trim()).filter(Boolean);
 
@@ -2228,7 +2336,7 @@
                     price: isNaN(price) ? 999 : price,
                     sizes: sizes.length ? sizes : ['S', 'M', 'L'],
                     image: finalImage,
-                    description
+                    description: `${description}\n[GLAMOUR_COLOR:${color}]`
                 };
 
                 const { error } = await supabaseClient
