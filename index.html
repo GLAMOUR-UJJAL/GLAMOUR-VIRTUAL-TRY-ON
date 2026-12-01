@@ -188,6 +188,29 @@
             </div>
         </div>
 
+        <!-- Compact single-line Search & Filters directly below the GLAMOUR shop header -->
+        <div class="bg-[#fbf8f2]/95 dark:bg-[#161412]/95 border-t border-champagne-500/20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
+                <div class="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar">
+                    <div class="relative flex-[2] min-w-[150px]">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="searchInput" oninput="renderCatalog()" placeholder="Search products..." class="w-full pl-8 pr-3 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs text-obsidian dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-champagne-500/30 focus:border-champagne-500">
+                    </div>
+                    <select id="catalogColorFilter" onchange="renderCatalog()" aria-label="Filter by colour" class="flex-1 min-w-[105px] px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs">
+                        <option value="">Colour</option><option>Black</option><option>White</option><option>Red</option><option>Blue</option><option>Green</option><option>Yellow</option><option>Pink</option><option>Purple</option><option>Brown</option><option>Grey</option><option>Orange</option><option>Multicolour</option>
+                    </select>
+                    <select id="catalogSizeFilter" onchange="renderCatalog()" aria-label="Filter by size" class="flex-1 min-w-[85px] px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs">
+                        <option value="">Size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>Free Size</option>
+                    </select>
+                    <input id="catalogMinPrice" type="number" min="0" placeholder="Min ₹" oninput="renderCatalog()" aria-label="Minimum price" class="flex-1 min-w-[75px] px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs">
+                    <input id="catalogMaxPrice" type="number" min="0" placeholder="Max ₹" oninput="renderCatalog()" aria-label="Maximum price" class="flex-1 min-w-[75px] px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs">
+                    <button type="button" id="wishlistOnlyBtn" onclick="toggleCatalogQuickFilter('wishlist')" class="shrink-0 px-2.5 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-[11px] font-semibold whitespace-nowrap">♡ Wishlist</button>
+                    <button type="button" id="newArrivalsOnlyBtn" onclick="toggleCatalogQuickFilter('new')" class="shrink-0 px-2.5 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-[11px] font-semibold whitespace-nowrap">✦ New</button>
+                    <button type="button" onclick="clearCatalogFilters()" class="shrink-0 px-2.5 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-[11px] whitespace-nowrap">Clear</button>
+                </div>
+            </div>
+        </div>
+
         <!-- Subcategory Ribbon Bar (Dynamic per Selected Department or All) -->
         <div class="bg-[#f5efe4]/95 dark:bg-[#1c1a17]/95 border-t border-champagne-500/20">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar" id="subcategoryBar">
@@ -405,32 +428,9 @@
 
         <!-- CATALOG GRID SECTION -->
         <section id="catalogSection">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 bg-white/80 dark:bg-stone-900/80 backdrop-blur-sm p-4 sm:px-6 rounded-2xl border border-champagne-500/25 shadow-xs">
-                <div>
-                    <h2 class="font-serif text-2xl font-medium text-obsidian dark:text-stone-50" id="catalogHeading">All Available Stock</h2>
-                    <p class="text-xs text-stone-600 dark:text-stone-400 mt-0.5">Select any garment to inspect details, save to favorites, or click <strong>Try On in Gemini (Free)</strong> directly.</p>
-                </div>
-                <div class="flex items-center gap-2">
-                    <div class="relative flex-1 sm:w-72">
-                        <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="searchInput" oninput="renderCatalog()" placeholder="Search panjabi, anarkali, blazer, hoodie..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs text-obsidian dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-champagne-500/30 focus:border-champagne-500">
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
-                    <select id="catalogColorFilter" onchange="renderCatalog()" aria-label="Filter by colour" class="min-w-0 px-3 py-2 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs">
-                        <option value="">All colours</option><option>Black</option><option>White</option><option>Red</option><option>Blue</option><option>Green</option><option>Yellow</option><option>Pink</option><option>Purple</option><option>Brown</option><option>Grey</option><option>Orange</option><option>Multicolour</option>
-                    </select>
-                    <select id="catalogSizeFilter" onchange="renderCatalog()" aria-label="Filter by size" class="min-w-0 px-3 py-2 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs">
-                        <option value="">All sizes</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>Free Size</option>
-                    </select>
-                    <input id="catalogMinPrice" type="number" min="0" placeholder="Min ₹" oninput="renderCatalog()" aria-label="Minimum price" class="min-w-0 px-3 py-2 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs">
-                    <input id="catalogMaxPrice" type="number" min="0" placeholder="Max ₹" oninput="renderCatalog()" aria-label="Maximum price" class="min-w-0 px-3 py-2 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs">
-                </div>
-                <div class="flex flex-wrap gap-2 mt-3">
-                    <button type="button" id="wishlistOnlyBtn" onclick="toggleCatalogQuickFilter('wishlist')" class="px-3 py-1.5 rounded-full border border-stone-200 dark:border-stone-700 text-[11px] font-semibold">♡ My Wishlist</button>
-                    <button type="button" id="newArrivalsOnlyBtn" onclick="toggleCatalogQuickFilter('new')" class="px-3 py-1.5 rounded-full border border-stone-200 dark:border-stone-700 text-[11px] font-semibold">✦ New Arrivals</button>
-                    <button type="button" onclick="clearCatalogFilters()" class="px-3 py-1.5 rounded-full border border-stone-200 dark:border-stone-700 text-[11px]">Clear filters</button>
-                </div>
+            <div class="mb-6 bg-white/80 dark:bg-stone-900/80 backdrop-blur-sm p-4 sm:px-6 rounded-2xl border border-champagne-500/25 shadow-xs">
+                <h2 class="font-serif text-2xl font-medium text-obsidian dark:text-stone-50" id="catalogHeading">All Available Stock</h2>
+                <p class="text-xs text-stone-600 dark:text-stone-400 mt-0.5">Select any garment to inspect details, save to favorites, or click <strong>Try On in Gemini (Free)</strong> directly.</p>
             </div>
 
             <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
