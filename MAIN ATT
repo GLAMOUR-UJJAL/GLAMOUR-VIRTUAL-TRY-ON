@@ -1,0 +1,2852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="google-site-verification" content="53LU_0NcChfG5uKhZelR6ObxJ_t83q8vjr3w1_53CLA" />
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WSHP8RGS"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GLAMOUR // ZERO-API STUDIO | Luxury Virtual Try-On Boutique</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Supabase JS v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        alabaster: '#f8f5ef',
+                        champagne: {
+                            100: '#f6efe0',
+                            200: '#ebdcb9',
+                            500: '#c5a059',
+                            600: '#9e7b36',
+                        },
+                        obsidian: '#141312'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        /* Premium Garment Boutique Atmosphere Background (Light) */
+        body.boutique-atmosphere {
+            background-color: #f4efe6;
+            background-image:
+                radial-gradient(at 12% 8%, rgba(197, 160, 89, 0.14) 0px, transparent 48%),
+                radial-gradient(at 88% 15%, rgba(20, 19, 18, 0.06) 0px, transparent 52%),
+                radial-gradient(at 50% 85%, rgba(197, 160, 89, 0.10) 0px, transparent 55%),
+                repeating-linear-gradient(
+                    45deg,
+                    rgba(20, 19, 18, 0.014) 0px,
+                    rgba(20, 19, 18, 0.014) 1px,
+                    transparent 1px,
+                    transparent 12px
+                ),
+                url('https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1800&q=80');
+            background-attachment: fixed;
+        }
+        /* Premium Garment Boutique Atmosphere Background (Dark) */
+        html.dark body.boutique-atmosphere {
+            background-color: #0e0d0c;
+            background-image:
+                radial-gradient(at 12% 8%, rgba(197, 160, 89, 0.14) 0px, transparent 48%),
+                radial-gradient(at 88% 15%, rgba(235, 220, 185, 0.06) 0px, transparent 52%),
+                radial-gradient(at 50% 85%, rgba(197, 160, 89, 0.10) 0px, transparent 55%),
+                repeating-linear-gradient(
+                    45deg,
+                    rgba(255, 255, 255, 0.015) 0px,
+                    rgba(255, 255, 255, 0.015) 1px,
+                    transparent 1px,
+                    transparent 12px
+                ),
+                url('https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=1800&q=80');
+            background-attachment: fixed;
+        }
+        /* Editorial Storefront Hero Backdrop */
+        .hero-boutique-bg {
+            background:
+                linear-gradient(125deg, rgba(255, 253, 249, 0.96) 0%, rgba(248, 243, 233, 0.93) 58%, rgba(242, 232, 213, 0.92) 100%),
+                url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        html.dark .hero-boutique-bg {
+            background:
+                linear-gradient(125deg, rgba(20, 19, 18, 0.96) 0%, rgba(27, 25, 23, 0.94) 58%, rgba(36, 31, 24, 0.92) 100%),
+                url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        .studio-frame {
+            background: radial-gradient(circle at center, #fbf9f5 0%, #efe9de 100%);
+        }
+        html.dark .studio-frame {
+            background: radial-gradient(circle at center, #25221e 0%, #171513 100%);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.28s ease-out forwards;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="boutique-atmosphere text-obsidian dark:text-stone-100 font-sans antialiased selection:bg-obsidian selection:text-white flex flex-col min-h-screen transition-colors">
+
+    <!-- Top Announcement Bar -->
+    <div class="bg-obsidian text-stone-100 text-xs py-2.5 px-4 text-center tracking-wide flex flex-wrap items-center justify-center gap-2 border-b border-champagne-500/30">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-champagne-500/20 text-champagne-200 border border-champagne-500/40">
+            ZERO-API GEMINI BRIDGE
+        </span>
+        <span>100% Free Virtual Fitting: Upload your photo once, stitch with any garment, and paste or share directly into your own <strong>Gemini</strong> account.</span>
+    </div>
+
+    <!-- Sticky Navigation Header -->
+    <header class="sticky top-0 z-40 bg-[#fbf8f2]/90 dark:bg-[#161412]/90 backdrop-blur-md border-b border-champagne-500/25 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <a href="#" onclick="resetToCatalog(event)" class="flex items-center gap-3 group shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-obsidian text-champagne-200 border border-champagne-500/50 flex items-center justify-center font-serif text-lg font-semibold tracking-tighter group-hover:scale-105 transition-transform shadow-sm">
+                    G
+                </div>
+                <div>
+                    <span class="font-serif text-lg sm:text-xl font-semibold tracking-tight text-obsidian dark:text-stone-100 block leading-none">GLAMOUR</span>
+                    <span class="text-[9px] uppercase tracking-[0.22em] text-champagne-600 dark:text-champagne-200 font-semibold">WELCOME TO PARADISE</span>
+                </div>
+            </a>
+
+            <!-- Main Department Filter Pills (Desktop) -->
+            <nav class="hidden md:flex items-center gap-1.5 bg-[#efe9dd]/80 dark:bg-stone-800/80 p-1 rounded-full border border-champagne-500/25">
+                <button onclick="filterCategory('All')" data-cat="All" class="cat-btn active px-4 py-1.5 rounded-full text-xs font-medium transition-all bg-white dark:bg-obsidian text-obsidian dark:text-champagne-200 shadow-sm">
+                    All Stock
+                </button>
+                <button onclick="filterCategory('Gentswear')" data-cat="Gentswear" class="cat-btn px-4 py-1.5 rounded-full text-xs font-medium text-stone-700 dark:text-stone-300 hover:text-obsidian dark:hover:text-white transition-all">
+                    Gentswear
+                </button>
+                <button onclick="filterCategory('Ladieswear')" data-cat="Ladieswear" class="cat-btn px-4 py-1.5 rounded-full text-xs font-medium text-stone-700 dark:text-stone-300 hover:text-obsidian dark:hover:text-white transition-all">
+                    Ladieswear
+                </button>
+                <button onclick="filterCategory('Kids')" data-cat="Kids" class="cat-btn px-4 py-1.5 rounded-full text-xs font-medium text-stone-700 dark:text-stone-300 hover:text-obsidian dark:hover:text-white transition-all">
+                    Kids
+                </button>
+                <button onclick="filterCategory('Winter')" data-cat="Winter" class="cat-btn px-4 py-1.5 rounded-full text-xs font-medium text-stone-700 dark:text-stone-300 hover:text-obsidian dark:hover:text-white transition-all">
+                    Winter Collection
+                </button>
+            </nav>
+
+            <!-- Action Controls: Dark/Light Switch, Favorites, Protected Owner Portal & Customer Profile/Login -->
+            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <button onclick="toggleTheme()" id="themeToggleBtn" title="Switch Dark / Light Mode" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/90 dark:bg-stone-800 hover:bg-white dark:hover:bg-stone-700 text-obsidian dark:text-champagne-200 border border-champagne-500/30 shadow-sm transition-colors">
+                    <i data-lucide="moon" id="themeIcon" class="w-4 h-4 text-champagne-600 dark:text-champagne-200"></i>
+                </button>
+
+                <button onclick="openFavoritesModal()" title="My Saved Favorites" class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white/90 dark:bg-stone-800 hover:bg-white dark:hover:bg-stone-700 text-obsidian dark:text-stone-100 border border-champagne-500/30 shadow-sm transition-colors">
+                    <i data-lucide="heart" class="w-3.5 h-3.5 text-rose-500 fill-rose-500"></i>
+                    <span class="hidden lg:inline">Favorites</span>
+                    <span id="navFavoritesCount" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-champagne-100 text-obsidian">0</span>
+                </button>
+
+                <button onclick="requestOwnerAccess()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-white/90 dark:bg-stone-800 hover:bg-white dark:hover:bg-stone-700 text-obsidian dark:text-stone-100 border border-champagne-500/30 shadow-sm transition-colors">
+                    <i data-lucide="lock" id="ownerLockIcon" class="w-3.5 h-3.5 text-champagne-600 dark:text-champagne-200"></i>
+                    <span class="hidden sm:inline">Owner Portal</span>
+                    <span class="sm:hidden">Owner</span>
+                </button>
+
+                <button id="customerAuthBtn" onclick="openModal('customerModal')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-obsidian hover:bg-stone-800 text-white shadow-sm transition-all border border-champagne-500/30">
+                    <img id="navAvatarThumb" src="" alt="" class="hidden w-5 h-5 rounded-full object-cover border border-champagne-500/60">
+                    <i data-lucide="user" id="navUserIcon" class="w-4 h-4 text-champagne-200"></i>
+                    <span id="customerAuthLabel">Customer Login</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Compact single-line Search & Filters directly below the GLAMOUR shop header -->
+        <div class="bg-[#fbf8f2]/95 dark:bg-[#161412]/95 border-t border-champagne-500/20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
+                <div class="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar">
+                    <div class="relative flex-[2] min-w-[150px]">
+                        <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="searchInput" oninput="renderCatalog()" placeholder="Search products..." class="w-full pl-8 pr-3 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs text-obsidian dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-champagne-500/30 focus:border-champagne-500">
+                    </div>
+                    <select id="catalogColorFilter" onchange="renderCatalog()" aria-label="Filter by colour" class="flex-1 min-w-[105px] px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs">
+                        <option value="">Colour</option><option>Black</option><option>White</option><option>Red</option><option>Blue</option><option>Green</option><option>Yellow</option><option>Pink</option><option>Purple</option><option>Brown</option><option>Grey</option><option>Orange</option><option>Multicolour</option>
+                    </select>
+                    <select id="catalogSizeFilter" onchange="renderCatalog()" aria-label="Filter by size" class="flex-1 min-w-[85px] px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs">
+                        <option value="">Size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>Free Size</option>
+                    </select>
+                    <input id="catalogMinPrice" type="number" min="0" placeholder="Min ₹" oninput="renderCatalog()" aria-label="Minimum price" class="flex-1 min-w-[75px] px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs">
+                    <input id="catalogMaxPrice" type="number" min="0" placeholder="Max ₹" oninput="renderCatalog()" aria-label="Maximum price" class="flex-1 min-w-[75px] px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs">
+                    <button type="button" id="wishlistOnlyBtn" onclick="toggleCatalogQuickFilter('wishlist')" class="shrink-0 px-2.5 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-[11px] font-semibold whitespace-nowrap">♡ Wishlist</button>
+                    <button type="button" id="newArrivalsOnlyBtn" onclick="toggleCatalogQuickFilter('new')" class="shrink-0 px-2.5 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-[11px] font-semibold whitespace-nowrap">✦ New</button>
+                    <button type="button" onclick="clearCatalogFilters()" class="shrink-0 px-2.5 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-[11px] whitespace-nowrap">Clear</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Subcategory Ribbon Bar (Dynamic per Selected Department or All) -->
+        <div class="bg-[#f5efe4]/95 dark:bg-[#1c1a17]/95 border-t border-champagne-500/20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar" id="subcategoryBar">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+
+        <!-- Mobile Department Scroller -->
+        <div class="md:hidden flex items-center gap-1.5 overflow-x-auto px-4 py-2 border-t border-stone-200/60 dark:border-stone-800 bg-[#fbf8f2] dark:bg-[#161412] no-scrollbar">
+            <button onclick="filterCategory('All')" data-cat="All" class="cat-btn active shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-obsidian text-white">All Stock</button>
+            <button onclick="filterCategory('Gentswear')" data-cat="Gentswear" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-stone-200/70 dark:bg-stone-800 text-stone-700 dark:text-stone-300">Gentswear</button>
+            <button onclick="filterCategory('Ladieswear')" data-cat="Ladieswear" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-stone-200/70 dark:bg-stone-800 text-stone-700 dark:text-stone-300">Ladieswear</button>
+            <button onclick="filterCategory('Kids')" data-cat="Kids" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-stone-200/70 dark:bg-stone-800 text-stone-700 dark:text-stone-300">Kids</button>
+            <button onclick="filterCategory('Winter')" data-cat="Winter" class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-stone-200/70 dark:bg-stone-800 text-stone-700 dark:text-stone-300">Winter Collection</button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Customer Lookbook & Favorites Status Strip -->
+        <div id="customerWelcomeBar" class="hidden mb-6 bg-white/95 dark:bg-stone-900/95 backdrop-blur-sm border border-champagne-500/30 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in">
+            <div class="flex items-center gap-3.5">
+                <div class="relative shrink-0">
+                    <img id="welcomeAvatarImg" src="https://placehold.co/100x120/f4f2ed/141413?text=Photo" alt="Your Lookbook Avatar" class="w-12 h-14 rounded-xl object-cover border border-champagne-500/50 bg-stone-100">
+                    <span id="photoStatusDot" class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 border-2 border-white" title="Upload your photo to enable instant try-on"></span>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <p class="text-sm font-medium text-obsidian dark:text-stone-100">
+                            Welcome, <span id="customerEmailDisplay" class="font-semibold">customer@example.com</span>
+                        </p>
+                        <span id="photoReadyBadge" class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                            No Photo Uploaded
+                        </span>
+                        <button onclick="openFavoritesModal()" class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors">
+                            <span id="welcomeSavedCount">0</span> Saved Favorites
+                        </button>
+                    </div>
+                    <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">
+                        Save your favorite outfits to your account or click <strong>Try On in Gemini (Free)</strong> to preview your look.
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 self-end sm:self-center flex-wrap">
+                <button onclick="openFavoritesModal()" class="text-xs font-medium px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition-colors inline-flex items-center gap-1.5">
+                    <i data-lucide="heart" class="w-3.5 h-3.5 fill-rose-500 text-rose-500"></i>
+                    <span>My Favorites</span>
+                </button>
+                <button onclick="openModal('customerModal')" class="text-xs font-medium px-3 py-1.5 rounded-xl bg-champagne-100 hover:bg-champagne-200 text-obsidian border border-champagne-500/30 transition-colors inline-flex items-center gap-1.5">
+                    <i data-lucide="camera" class="w-3.5 h-3.5 text-champagne-600"></i>
+                    <span id="updatePhotoBtnText">Upload Lookbook Photo</span>
+                </button>
+                <button onclick="logoutCustomer()" class="text-xs text-stone-500 dark:text-stone-400 hover:text-red-600 px-2.5 py-1.5 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors">
+                    Sign Out
+                </button>
+            </div>
+        </div>
+
+        <!-- Hero Editorial Banner -->
+        <section id="heroBanner" class="mb-10 hero-boutique-bg rounded-3xl border border-champagne-500/35 p-6 sm:p-10 shadow-md relative overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                <div class="lg:col-span-8">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/85 dark:bg-stone-900/85 border border-champagne-500/40 text-xs font-medium text-obsidian dark:text-champagne-200 mb-4 shadow-xs">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-champagne-600 dark:text-champagne-200"></i>
+                        Luxury Showroom • Zero-API Cost Virtual Fitting
+                    </div>
+                    <h1 class="font-serif text-3xl sm:text-5xl font-medium tracking-tight text-obsidian dark:text-stone-50 mb-4 leading-[1.12]">
+                        Choose Yours and Try Virtually
+                    </h1>
+                    <p class="text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed mb-6 max-w-2xl">
+                        Explore curated collections across <strong>Gentswear</strong>, <strong>Ladieswear</strong>, <strong>Kids</strong>, and <strong>Winter Wear</strong>. Log in with your email to save favorites, upload your full-body photo once, and preview your look in <strong>gemini.google.com</strong>.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <button onclick="document.getElementById('catalogSection').scrollIntoView({behavior:'smooth'})" class="px-5 py-2.5 rounded-xl bg-obsidian text-white text-sm font-medium hover:bg-stone-800 transition-all shadow-sm border border-champagne-500/30">
+                            Browse Collection
+                        </button>
+                        <button onclick="openModal('customerModal')" class="px-5 py-2.5 rounded-xl bg-white/90 dark:bg-stone-800/90 text-obsidian dark:text-stone-100 text-sm font-medium hover:bg-white dark:hover:bg-stone-700 border border-champagne-500/40 transition-all inline-flex items-center gap-2 shadow-xs">
+                            <i data-lucide="camera" class="w-4 h-4 text-champagne-600 dark:text-champagne-200"></i>
+                            Set Up My Try-On Photo
+                        </button>
+                        <button onclick="document.getElementById('howToVideoSection').scrollIntoView({behavior:'smooth'})" class="px-5 py-2.5 rounded-xl bg-champagne-100 dark:bg-champagne-500/20 text-obsidian dark:text-champagne-200 text-sm font-medium hover:bg-champagne-200 dark:hover:bg-champagne-500/30 border border-champagne-500/40 transition-all inline-flex items-center gap-2 shadow-xs">
+                            <i data-lucide="play-circle" class="w-4 h-4 text-champagne-600 dark:text-champagne-200"></i>
+                            How to Try On Video
+                        </button>
+                    </div>
+                </div>
+                <!-- Mini 3-Step Visual Workflow Card -->
+                <div class="lg:col-span-4 bg-white/85 dark:bg-stone-900/85 backdrop-blur-md rounded-2xl border border-champagne-500/30 p-5 space-y-3.5 shadow-sm">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-champagne-600 dark:text-champagne-200">How Zero-API Try-On Works</p>
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-full bg-obsidian text-champagne-200 text-xs flex items-center justify-center shrink-0 font-semibold">1</span>
+                        <p class="text-xs text-stone-700 dark:text-stone-300 leading-relaxed"><strong class="text-obsidian dark:text-white">Upload Photo Once:</strong> Log in with your email &amp; save your full-body photo in your browser.</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-full bg-obsidian text-champagne-200 text-xs flex items-center justify-center shrink-0 font-semibold">2</span>
+                        <p class="text-xs text-stone-700 dark:text-stone-300 leading-relaxed"><strong class="text-obsidian dark:text-white">1-Click Split-Canvas Stitch:</strong> We merge your photo (Left) + garment (Right) and copy or share the image.</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-full bg-obsidian text-champagne-200 text-xs flex items-center justify-center shrink-0 font-semibold">3</span>
+                        <p class="text-xs text-stone-700 dark:text-stone-300 leading-relaxed"><strong class="text-obsidian dark:text-white">Launch &amp; Paste/Share:</strong> Open Gemini with the prompt in the URL and paste (<kbd class="px-1.5 py-0.5 bg-white dark:bg-stone-800 border border-stone-300 dark:border-stone-700 rounded text-[10px]">Ctrl+V</kbd>) or share the image on mobile.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TRENDING ARRIVALS DOCK -->
+        <section id="trendingArrivalsDock" class="mb-10 bg-white/90 dark:bg-stone-900/90 backdrop-blur-sm rounded-3xl border border-champagne-500/35 p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-obsidian text-champagne-200 flex items-center justify-center shadow-xs">
+                        <i data-lucide="flame" class="w-4 h-4 text-champagne-200"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h2 class="font-serif text-xl sm:text-2xl font-medium text-obsidian dark:text-stone-50">Trending Arrivals</h2>
+                            <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-champagne-100 text-obsidian border border-champagne-500/30">New Drop</span>
+                        </div>
+                        <p class="text-xs text-stone-500 dark:text-stone-400">Latest showroom highlights curated for instant virtual fitting</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="scrollTrendingDock(-1)" aria-label="Scroll left" class="w-8 h-8 rounded-xl bg-alabaster dark:bg-stone-800 hover:bg-champagne-100 dark:hover:bg-stone-700 border border-champagne-500/30 flex items-center justify-center text-obsidian dark:text-stone-200 transition-colors">
+                        <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                    </button>
+                    <button type="button" onclick="scrollTrendingDock(1)" aria-label="Scroll right" class="w-8 h-8 rounded-xl bg-alabaster dark:bg-stone-800 hover:bg-champagne-100 dark:hover:bg-stone-700 border border-champagne-500/30 flex items-center justify-center text-obsidian dark:text-stone-200 transition-colors">
+                        <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="trendingDockList" class="flex items-stretch gap-4 overflow-x-auto no-scrollbar pb-1 scroll-smooth">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- PRODUCT DETAIL VIEW -->
+        <section id="productDetailView" class="hidden mb-12 animate-fade-in">
+            <button onclick="closeProductDetail()" class="inline-flex items-center gap-2 text-xs font-medium text-stone-700 dark:text-stone-300 hover:text-obsidian dark:hover:text-white mb-6 px-3.5 py-2 rounded-xl bg-white/95 dark:bg-stone-900/95 border border-champagne-500/30 shadow-sm transition-colors">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                Back to Boutique Catalog
+            </button>
+
+            <div class="bg-white/95 dark:bg-stone-900/95 backdrop-blur-sm rounded-3xl border border-champagne-500/30 shadow-md overflow-hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-12">
+                    <div class="lg:col-span-6 studio-frame flex items-center justify-center p-6 sm:p-10 border-b lg:border-b-0 lg:border-r border-stone-200 dark:border-stone-800">
+                        <img id="detailProductImage"
+                             src=""
+                             alt="Studio Garment"
+                             class="w-full max-w-md h-auto max-h-[520px] object-contain rounded-2xl shadow-sm"
+                             onerror="this.src='https://placehold.co/800x1000/f4f2ed/141413?text=Studio+Garment'">
+                    </div>
+
+                    <div class="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span id="detailCategory" class="text-xs font-semibold uppercase tracking-wider text-champagne-600 dark:text-champagne-200">Gentswear • Shirts</span>
+                                <span id="detailSku" class="text-xs font-mono text-stone-400">SKU: ATL-101</span>
+                            </div>
+
+                            <h2 id="detailTitle" class="font-serif text-2xl sm:text-4xl font-medium text-obsidian dark:text-stone-50 mb-2">Product Title</h2>
+                            <div class="flex items-baseline gap-3 mb-6">
+                                <span id="detailPrice" class="text-2xl font-semibold text-obsidian dark:text-stone-100">₹2,450</span>
+                                <span class="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">Ready to Try On</span>
+                            </div>
+
+                            <p id="detailDescription" class="text-sm text-stone-600 dark:text-stone-300 leading-relaxed mb-6">
+                                Garment description.
+                            </p>
+
+                            <div class="mb-7">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-xs font-semibold uppercase tracking-wider text-stone-700 dark:text-stone-300">Select Size</span>
+                                    <span id="selectedSizeText" class="text-xs text-stone-500 dark:text-stone-400">Selected: M</span>
+                                </div>
+                                <div id="detailSizesContainer" class="flex flex-wrap gap-2"></div>
+                            </div>
+
+                            <div class="bg-gradient-to-br from-champagne-100/90 via-alabaster to-stone-100 dark:from-stone-800 dark:via-stone-900 dark:to-stone-800 border border-champagne-500/40 rounded-2xl p-5 mb-6">
+                                <div class="flex items-center justify-between gap-2 mb-2">
+                                    <span class="text-xs font-bold uppercase tracking-wider text-obsidian dark:text-champagne-200 flex items-center gap-1.5">
+                                        <i data-lucide="sparkles" class="w-4 h-4 text-champagne-600 dark:text-champagne-200"></i>
+                                        Zero-API Virtual Fitting Room
+                                    </span>
+                                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-stone-950 text-obsidian dark:text-stone-200 border border-stone-200 dark:border-stone-700">100% Free</span>
+                                </div>
+                                <p class="text-xs text-stone-600 dark:text-stone-300 leading-relaxed mb-4">
+                                    Stitches your saved portrait side-by-side with this garment, copies the composite image to your clipboard, and prepares your Gemini prompt.
+                                </p>
+                                <button onclick="launchZeroApiTryOn(selectedProduct.id)" class="w-full py-3.5 px-5 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-sm font-semibold shadow-md transition-all flex items-center justify-center gap-2.5 group">
+                                    <i data-lucide="wand-2" class="w-4 h-4 text-champagne-200 group-hover:rotate-12 transition-transform"></i>
+                                    Try On in Gemini (Free)
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-stone-100 dark:border-stone-800">
+                            <button id="detailFavoriteBtn" onclick="saveToCustomerWardrobe()" class="flex-1 py-3 px-4 rounded-xl bg-white dark:bg-stone-800 hover:bg-stone-50 dark:hover:bg-stone-700 text-obsidian dark:text-stone-100 border border-stone-200 dark:border-stone-700 text-xs font-semibold transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="heart" class="w-4 h-4 text-champagne-600 dark:text-champagne-200"></i>
+                                <span id="detailFavoriteBtnText">Save to Favorites</span>
+                            </button>
+                            <button onclick="reserveItem()" class="flex-1 py-3 px-4 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-obsidian dark:text-stone-100 text-xs font-semibold transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                                Reserve in Boutique
+                            </button>
+                            <button onclick="shareProductOnWhatsApp()" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                WhatsApp Enquiry
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CATALOG GRID SECTION -->
+        <section id="catalogSection">
+            <div class="mb-6 bg-white/80 dark:bg-stone-900/80 backdrop-blur-sm p-4 sm:px-6 rounded-2xl border border-champagne-500/25 shadow-xs">
+                <h2 class="font-serif text-2xl font-medium text-obsidian dark:text-stone-50" id="catalogHeading">All Available Stock</h2>
+                <p class="text-xs text-stone-600 dark:text-stone-400 mt-0.5">Select any garment to inspect details, save to favorites, or click <strong>Try On in Gemini (Free)</strong> directly.</p>
+            </div>
+
+            <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+
+            <div id="emptyCatalogState" class="hidden text-center py-16 bg-white/95 dark:bg-stone-900/95 rounded-3xl border border-champagne-500/30 shadow-sm">
+                <i data-lucide="search-x" class="w-10 h-10 text-stone-300 mx-auto mb-3"></i>
+                <h3 class="text-base font-medium text-obsidian dark:text-stone-100">No garments match your filter</h3>
+                <p class="text-xs text-stone-500 dark:text-stone-400 mt-1 mb-4">Try clearing your search or switching departments/subcategories.</p>
+                <button onclick="resetToCatalog()" class="px-4 py-2 rounded-xl bg-obsidian text-white text-xs font-medium">Reset Filters</button>
+            </div>
+        </section>
+
+        <!-- HOW TO TRY ON VIDEO SECTION (PC & MOBILE) -->
+        <section id="howToVideoSection" class="mt-14 bg-white/90 dark:bg-stone-900/90 backdrop-blur-sm rounded-3xl border border-champagne-500/30 p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-champagne-600 dark:text-champagne-200">Video Walkthrough</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-medium text-obsidian dark:text-stone-50">How to Try On (PC &amp; Mobile)</h2>
+                    <p class="text-xs text-stone-600 dark:text-stone-400 mt-0.5">Watch the guide for your device or upload your own PC &amp; Mobile videos inside the Owner Portal.</p>
+                </div>
+                <div class="inline-flex bg-[#efe9dd] dark:bg-stone-800 p-1 rounded-xl border border-champagne-500/25 self-start sm:self-auto">
+                    <button type="button" id="videoTabPc" onclick="switchTutorialPlatform('pc')" class="px-4 py-2 rounded-lg text-xs font-semibold bg-obsidian text-champagne-200 transition-all inline-flex items-center gap-1.5">
+                        <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+                        PC Guide
+                    </button>
+                    <button type="button" id="videoTabMobile" onclick="switchTutorialPlatform('mobile')" class="px-4 py-2 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-300 transition-all inline-flex items-center gap-1.5">
+                        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                        Mobile Guide
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-alabaster dark:bg-stone-950 rounded-2xl border border-stone-200 dark:border-stone-800 p-4">
+                <div id="tutorialVideoContainer" class="w-full max-w-3xl mx-auto aspect-video rounded-xl bg-obsidian flex flex-col items-center justify-center text-center p-6 overflow-hidden relative">
+                    <!-- Populated via JS -->
+                </div>
+                <p id="tutorialVideoCaption" class="text-xs text-stone-600 dark:text-stone-400 text-center mt-3">
+                    PC Walkthrough: Upload your photo once, stitch any garment, open Gemini with the prompt, and press Ctrl+V to paste the image.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#fbf8f2]/95 dark:bg-[#161412]/95 border-t border-champagne-500/25 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-600 dark:text-stone-400">
+            <div class="flex items-center gap-2">
+                <span class="font-serif font-semibold text-obsidian dark:text-stone-100 text-sm">GLAMOUR // ZERO-API STUDIO</span>
+                <span>• Luxury Garment Boutique &amp; Personal Gemini Fitting Room</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="openFavoritesModal()" class="hover:text-obsidian dark:hover:text-white underline underline-offset-4">My Saved Favorites</button>
+                <button onclick="openModal('customerModal')" class="hover:text-obsidian dark:hover:text-white underline underline-offset-4">My Account &amp; Photo</button>
+                <button onclick="requestOwnerAccess()" class="hover:text-obsidian dark:hover:text-white underline underline-offset-4">Owner Stock Portal</button>
+            </div>
+            <div class="w-full text-center pt-3 border-t border-champagne-500/20">
+                <p class="text-xs text-stone-700 dark:text-stone-300">
+                    If you want to buy then visit store:
+                    <a href="https://maps.app.goo.gl/mPrna2gPm1Ku1zNEA" target="_blank" rel="noopener noreferrer" class="font-semibold text-champagne-600 dark:text-champagne-200 underline underline-offset-4">Visit Store Location</a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 0: MAIN ATTRACTION GIFT OFFER POPUP (EDITABLE IN OWNER PORTAL)  -->
+    <!-- ===================================================================== -->
+    <div id="promoPopupModal" class="fixed inset-0 z-50 hidden bg-obsidian/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-stone-900 rounded-3xl border-2 border-champagne-500/70 max-w-md w-full p-6 sm:p-8 shadow-2xl animate-fade-in relative text-center overflow-hidden">
+            <button type="button" onclick="dismissPromoPopup()" aria-label="Close offer popup" class="absolute top-4 right-4 p-2 rounded-xl text-stone-400 hover:text-obsidian dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-champagne-100 dark:bg-champagne-500/20 border border-champagne-500/40 text-[11px] font-bold uppercase tracking-wider text-champagne-600 dark:text-champagne-200 mb-4">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span id="promoPopupBadgeText">MAIN ATTRACTION</span>
+            </div>
+
+            <div class="w-16 h-16 rounded-2xl bg-obsidian text-champagne-200 border border-champagne-500/60 flex items-center justify-center mx-auto mb-4 shadow-md">
+                <i data-lucide="gift" class="w-8 h-8"></i>
+            </div>
+
+            <h3 id="promoPopupTitleText" class="font-serif text-2xl sm:text-3xl font-semibold text-obsidian dark:text-stone-50 leading-snug mb-3">
+                EVERY RS-1000 PURCHASE YOU GET ONE GIFT ITEM
+            </h3>
+
+            <p id="promoPopupSubtitleText" class="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed mb-6">
+                Shop your favorite outfits at GLAMOUR and claim your complimentary gift on every ₹1,000 purchase!
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-2.5">
+                <button type="button" onclick="dismissPromoPopup()" class="flex-1 py-3 px-4 rounded-xl bg-obsidian hover:bg-stone-800 text-champagne-200 font-semibold text-xs sm:text-sm shadow-sm border border-champagne-500/40 transition-all">
+                    Explore Collection
+                </button>
+                <button type="button" onclick="dismissPromoPopup()" class="py-3 px-4 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 font-medium text-xs transition-colors">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: ZERO-API SPLIT-SCREEN GEMINI BRIDGE WORKSPACE                -->
+    <!-- ===================================================================== -->
+    <div id="tryOnBridgeModal" class="fixed inset-0 z-50 hidden bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 max-w-3xl w-full p-6 sm:p-8 shadow-2xl my-auto animate-fade-in max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-stone-100 dark:border-stone-800 mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-obsidian text-champagne-200 flex items-center justify-center">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-xl sm:text-2xl font-semibold text-obsidian dark:text-stone-50">Zero-API Gemini Try-On Bridge</h3>
+                        <p class="text-xs text-stone-500 dark:text-stone-400">Split-screen canvas generated locally • Zero server cost</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('tryOnBridgeModal')" class="p-2 rounded-xl text-stone-400 hover:text-obsidian dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Live Composite Canvas Preview -->
+            <div class="bg-alabaster dark:bg-stone-950 rounded-2xl border border-stone-200 dark:border-stone-800 p-4 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span id="clipboardStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
+                        Composite Image Ready
+                    </span>
+                    <button onclick="copyCompositeCanvasToClipboard()" class="text-xs font-medium text-obsidian dark:text-champagne-200 hover:text-champagne-600 underline underline-offset-4 inline-flex items-center gap-1">
+                        <i data-lucide="copy" class="w-3 h-3"></i>
+                        Copy Image
+                    </button>
+                </div>
+
+                <div class="flex justify-center bg-white dark:bg-stone-900 rounded-xl border border-stone-200/80 dark:border-stone-800 p-2 overflow-hidden">
+                    <canvas id="tryOnCompositeCanvas" class="max-w-full h-auto max-h-[340px] rounded-lg shadow-sm"></canvas>
+                </div>
+                <p id="corsNoticeText" class="hidden text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-1.5 mt-2">
+                    Note: External garment URL restricted direct canvas pixel export; a clean studio placeholder was stitched. Upload local garment files in Owner Portal for full pixel export.
+                </p>
+            </div>
+
+            <!-- Tailored Prompt Box -->
+            <div class="mb-6">
+                <div class="flex items-center justify-between mb-1.5">
+                    <label class="text-xs font-semibold uppercase tracking-wider text-stone-700 dark:text-stone-300">Tailored Gemini Try-On Prompt</label>
+                    <button onclick="copyTryOnPrompt()" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-champagne-100 hover:bg-champagne-200 text-obsidian text-xs font-semibold border border-champagne-500/30 transition-colors">
+                        <i data-lucide="clipboard-copy" class="w-3.5 h-3.5 text-champagne-600"></i>
+                        Copy Try-On Prompt
+                    </button>
+                </div>
+                <textarea id="tryOnPromptBox" readonly rows="2" class="w-full p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-xs text-stone-800 dark:text-stone-200 font-medium leading-relaxed focus:outline-none">Virtually dress the person on the left in the exact outfit shown on the right. Keep the person's face, body proportions, pose, lighting, and background completely unchanged, ensuring natural fabric folds and a realistic fit.</textarea>
+            </div>
+
+            <!-- Step-by-Step Instructions + Launch Button -->
+            <div class="bg-obsidian text-white rounded-2xl p-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4 text-xs">
+                    <div class="bg-white/10 rounded-xl p-3 border border-white/10 flex items-center gap-3">
+                        <span class="w-6 h-6 rounded-full bg-champagne-500 text-obsidian font-bold flex items-center justify-center shrink-0">1</span>
+                        <div>
+                            <p class="font-semibold text-champagne-200">Prompt Sent in Gemini URL</p>
+                            <p class="text-stone-300 text-[11px]">Opens Gemini with your prompt attached; tap "Copy Try-On Prompt" if needed.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white/10 rounded-xl p-3 border border-white/10 flex items-center gap-3">
+                        <span class="w-6 h-6 rounded-full bg-champagne-500 text-obsidian font-bold flex items-center justify-center shrink-0">2</span>
+                        <div>
+                            <p class="font-semibold text-champagne-200">Paste or Share Image on Phone</p>
+                            <p class="text-stone-300 text-[11px]">Use "Share Image" to send straight to the Gemini app, or paste/download PNG.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <a id="openGeminiLink" href="https://gemini.google.com/app" target="_blank" rel="noopener noreferrer" onclick="openGeminiWithPrompt(event)" class="flex-1 py-3 px-5 rounded-xl bg-champagne-500 hover:bg-champagne-600 text-obsidian font-semibold text-sm text-center shadow-md transition-all flex items-center justify-center gap-2">
+                        <span>Copy Image &amp; Open Gemini</span>
+                        <i data-lucide="external-link" class="w-4 h-4"></i>
+                    </a>
+                    <button id="shareCompositeBtn" onclick="shareCompositeImage()" class="py-3 px-4 rounded-xl bg-champagne-100 hover:bg-champagne-200 text-obsidian text-xs font-semibold transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="share-2" class="w-4 h-4 text-champagne-600"></i>
+                        Share Image
+                    </button>
+                    <button onclick="downloadCompositeImage()" class="py-3 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-medium border border-white/20 transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        Download PNG
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: CUSTOMER EMAIL LOGIN & PROFILE PHOTO UPLOAD                  -->
+    <!-- ===================================================================== -->
+    <div id="customerModal" class="fixed inset-0 z-50 hidden bg-obsidian/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 max-w-md w-full p-6 sm:p-8 shadow-2xl my-auto animate-fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <div class="w-10 h-10 rounded-2xl bg-obsidian text-champagne-200 flex items-center justify-center">
+                    <i data-lucide="user-check" class="w-5 h-5"></i>
+                </div>
+                <button onclick="closeModal('customerModal')" class="p-2 rounded-xl text-stone-400 hover:text-obsidian dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <h3 class="font-serif text-2xl font-semibold text-obsidian dark:text-stone-50 mb-1">Customer Account &amp; Lookbook</h3>
+            <p class="text-xs text-stone-500 dark:text-stone-400 leading-relaxed mb-5">
+                Sign in with your email to save your favorite outfits in your account. You can also upload a full-body photo now or later for virtual try-on.
+            </p>
+
+            <form onsubmit="handleCustomerSave(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Email Address *</label>
+                    <input type="email" id="customerEmailInput" required placeholder="you@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                </div>
+
+                <div class="bg-alabaster dark:bg-stone-950 p-4 rounded-2xl border border-stone-200 dark:border-stone-800">
+                    <div class="flex items-center justify-between mb-2">
+                        <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300">Your Full-Body Try-On Photo</label>
+                        <span class="text-[10px] text-stone-400">(Optional for saving favorites)</span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="w-20 h-24 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 overflow-hidden flex items-center justify-center shrink-0">
+                            <img id="customerPhotoPreview" src="https://placehold.co/200x260/f4f2ed/78716c?text=Your+Photo" alt="Lookbook Avatar" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1 space-y-2">
+                            <input type="file" id="customerPhotoFile" accept="image/*" onchange="handleCustomerPhotoSelect(event)" class="block w-full text-xs text-stone-600 dark:text-stone-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-obsidian file:text-white hover:file:bg-stone-800 cursor-pointer">
+                            <p class="text-[11px] text-stone-500 dark:text-stone-400 leading-snug">
+                                Best results: Front-facing photo with good lighting against a simple background.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-sm font-semibold shadow-sm transition-all">
+                    Sign In &amp; Save Account
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2B: CUSTOMER SAVED FAVORITES / LOOKBOOK MODAL                   -->
+    <!-- ===================================================================== -->
+    <div id="favoritesModal" class="fixed inset-0 z-50 hidden bg-obsidian/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 max-w-2xl w-full p-6 sm:p-8 shadow-2xl my-auto animate-fade-in max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-stone-100 dark:border-stone-800 mb-5">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 border border-rose-200 dark:border-rose-800 flex items-center justify-center">
+                        <i data-lucide="heart" class="w-5 h-5 fill-rose-500 text-rose-500"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-serif text-xl sm:text-2xl font-semibold text-obsidian dark:text-stone-50">My Saved Favorites</h3>
+                        <p id="favoritesAccountSubtitle" class="text-xs text-stone-500 dark:text-stone-400">Saved outfits in your account</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('favoritesModal')" class="p-2 rounded-xl text-stone-400 hover:text-obsidian dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div id="favoritesListContainer" class="space-y-3">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: OWNER PORTAL SECURITY LOCK (PIN / PASSWORD)                  -->
+    <!-- ===================================================================== -->
+    <div id="ownerLockModal" class="fixed inset-0 z-50 hidden bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 max-w-sm w-full p-6 sm:p-8 shadow-2xl animate-fade-in text-center">
+            <div class="w-12 h-12 rounded-2xl bg-obsidian text-champagne-200 border border-champagne-500/40 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="shield-check" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-serif text-2xl font-semibold text-obsidian dark:text-stone-50 mb-1">Owner Portal Locked</h3>
+            <p class="text-xs text-stone-500 dark:text-stone-400 mb-5">
+                Enter the boutique administrator PIN to publish or manage clothing stock.
+            </p>
+
+            <form onsubmit="handleOwnerPinUnlock(event)" class="space-y-4" autocomplete="off">
+                <div>
+                    <input type="password" id="ownerPinInput" required maxlength="32" autocomplete="off" name="owner-access-code" placeholder="Enter Password" class="w-full px-4 py-3 rounded-xl bg-white dark:bg-stone-950 border border-stone-300 dark:border-stone-700 text-center text-lg font-mono tracking-[0.35em] text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    <p id="pinErrorMsg" class="hidden text-xs text-red-600 font-medium mt-1.5">Incorrect PIN. Please try again.</p>
+                </div>
+
+                <div class="flex gap-2 pt-1">
+                    <button type="button" onclick="closeModal('ownerLockModal')" class="flex-1 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-xs font-medium text-stone-700 dark:text-stone-200">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-xs font-semibold shadow-sm">
+                        Unlock Portal
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: SHOP OWNER STOCK PORTAL (UNLOCKED)                           -->
+    <!-- ===================================================================== -->
+    <div id="ownerModal" class="fixed inset-0 z-50 hidden bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 max-w-2xl w-full p-6 sm:p-8 shadow-2xl my-auto animate-fade-in max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-stone-100 dark:border-stone-800 mb-6">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-obsidian text-champagne-200 flex items-center justify-center">
+                        <i data-lucide="store" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h3 class="font-serif text-xl font-semibold text-obsidian dark:text-stone-50">Shop Owner Stock Portal</h3>
+                            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Unlocked</span>
+                        </div>
+                        <p class="text-xs text-stone-500 dark:text-stone-400">Publish new garments &amp; manage global boutique inventory</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="lockOwnerPortal()" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-stone-100 dark:bg-stone-800 hover:bg-red-50 text-stone-700 dark:text-stone-200 hover:text-red-700 border border-stone-200 dark:border-stone-700 transition-colors inline-flex items-center gap-1">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        Lock
+                    </button>
+                    <button onclick="closeModal('ownerModal')" class="p-2 rounded-xl text-stone-400 hover:text-obsidian dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5">
+                <div class="rounded-2xl bg-alabaster dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3"><p class="text-[10px] uppercase tracking-wide text-stone-500">Products</p><p id="ownerDashProducts" class="text-xl font-semibold">0</p></div>
+                <div class="rounded-2xl bg-alabaster dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3"><p class="text-[10px] uppercase tracking-wide text-stone-500">Size options</p><p id="ownerDashSizes" class="text-xl font-semibold">0</p></div>
+                <div class="rounded-2xl bg-alabaster dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3"><p class="text-[10px] uppercase tracking-wide text-stone-500">Departments</p><p id="ownerDashDepartments" class="text-xl font-semibold">0</p></div>
+                <div class="rounded-2xl bg-alabaster dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3"><p class="text-[10px] uppercase tracking-wide text-stone-500">Quantity tracking</p><p class="text-xs font-semibold mt-1">Not configured</p></div>
+            </div>
+            <p class="text-[11px] text-stone-500 dark:text-stone-400 mb-4">Inventory overview updates from your current product catalogue. Exact low-stock alerts need per-size quantity tracking in the database.</p>
+            <form id="publishStockForm" onsubmit="handlePublishStock(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="sm:col-span-1">
+                        <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Product Title *</label>
+                        <input type="text" id="prodName" required placeholder="e.g., Silk Embroidered Panjabi" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Department *</label>
+                        <select id="prodCategory" required onchange="updateOwnerSubcategoryOptions()" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                            <option value="Gentswear">Gentswear</option>
+                            <option value="Ladieswear">Ladieswear</option>
+                            <option value="Kids">Kids</option>
+                            <option value="Winter">Winter Collection</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Subcategory *</label>
+                        <select id="prodSubcategory" required class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                            <!-- Populated dynamically via JS -->
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Selling Price (INR ₹) *</label>
+                        <input type="number" id="prodPrice" required min="1" step="1" placeholder="1499" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Original Price / MRP (optional)</label>
+                        <input type="number" id="prodMrp" min="1" step="1" placeholder="e.g. 1999 (for sale)" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Available Sizes *</label>
+                        <input type="text" id="prodSizes" required value="XS, S, M, L, XL" placeholder="S, M, L, XL" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Garment Colour *</label>
+                    <select id="prodColor" required class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                        <option value="" disabled selected>Select garment colour</option>
+                        <option value="Black">Black</option>
+                        <option value="White">White</option>
+                        <option value="Navy">Navy</option>
+                        <option value="Blue">Blue</option>
+                        <option value="Red">Red</option>
+                        <option value="Green">Green</option>
+                        <option value="Yellow">Yellow</option>
+                        <option value="Pink">Pink</option>
+                        <option value="Purple">Purple</option>
+                        <option value="Brown">Brown</option>
+                        <option value="Beige">Beige</option>
+                        <option value="Grey">Grey</option>
+                        <option value="Orange">Orange</option>
+                        <option value="Maroon">Maroon</option>
+                        <option value="Multicolour">Multicolour</option>
+                    </select>
+                    <p id="prodColorDetectStatus" class="mt-1.5 text-[11px] text-stone-500 dark:text-stone-400">Colour will be detected automatically from the garment image. Please verify the suggestion.</p>
+                    <label class="mt-2 inline-flex items-center gap-2 text-xs text-stone-700 dark:text-stone-300 cursor-pointer">
+                        <input id="manualColorOverride" type="checkbox" onchange="setManualGarmentColor(this.checked)" class="rounded border-stone-300 text-obsidian focus:ring-obsidian">
+                        Choose colour manually (turn off automatic detection)
+                    </label>
+                </div>
+
+                <div class="bg-alabaster dark:bg-stone-950 p-4 rounded-2xl border border-stone-200 dark:border-stone-800 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-1">
+                        <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300">High-Res Garment Image *</label>
+                        <span class="text-[11px] text-champagne-600 dark:text-champagne-200 font-medium">Uploads to Supabase Storage for global access</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <input type="file" id="prodImageFile" accept="image/*" onchange="handleFileUploadPreview(event)" class="text-xs text-stone-600 dark:text-stone-300 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-obsidian file:text-white hover:file:bg-stone-800 cursor-pointer">
+                    </div>
+                    <input type="url" id="prodImageUrl" placeholder="Or paste image URL (https://...)" onchange="detectGarmentColorFromUrl(this.value)" class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    <div id="uploadPreviewContainer" class="hidden pt-1">
+                        <img id="uploadPreviewImg" src="" alt="Garment Preview" class="h-28 w-24 object-cover rounded-xl border border-stone-200 bg-white">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Description *</label>
+                    <textarea id="prodDescription" rows="2" required placeholder="Describe silhouette, fabric texture, and styling..." class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian"></textarea>
+                </div>
+
+                <label class="flex items-center gap-2.5 text-xs font-medium text-stone-700 dark:text-stone-300 cursor-pointer select-none">
+                    <input type="checkbox" id="prodTrending" checked class="w-4 h-4 rounded accent-obsidian">
+                    <span>Feature in <strong>Trending Arrivals Dock</strong></span>
+                </label>
+
+                <div class="flex items-center justify-between pt-2 gap-3">
+                    <button type="button" onclick="resetDemoCatalog()" class="text-xs text-stone-500 dark:text-stone-400 hover:text-obsidian dark:hover:text-white underline">
+                        Restore Sample Stock
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" id="cancelProductEditBtn" onclick="cancelProductEdit()" class="hidden px-4 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-200 text-xs font-semibold">
+                            Cancel Edit
+                        </button>
+                        <button type="submit" id="publishProductBtn" class="px-5 py-2.5 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-xs font-semibold shadow-sm transition-all flex items-center gap-1.5">
+                            <i data-lucide="plus-circle" class="w-4 h-4 text-champagne-200"></i>
+                            Publish Garment
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- How-To Try-On Videos Upload / URL Settings (PC & Mobile) -->
+            <div class="mt-7 pt-6 border-t border-stone-200 dark:border-stone-800 bg-alabaster dark:bg-stone-950 rounded-2xl p-4 space-y-4">
+                <h4 class="text-xs font-semibold text-obsidian dark:text-stone-100 flex items-center gap-1.5">
+                    <i data-lucide="video" class="w-3.5 h-3.5 text-champagne-600 dark:text-champagne-200"></i>
+                    How-To Try-On Videos (PC &amp; Mobile)
+                </h4>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="space-y-1.5">
+                        <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300">PC Tutorial Video (.mp4 / .webm or path/URL)</label>
+                        <input type="file" id="pcVideoFile" accept="video/mp4,video/webm,video/*" onchange="handleTutorialVideoFile(event, 'pc')" class="block w-full text-[11px] text-stone-600 dark:text-stone-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-obsidian file:text-white cursor-pointer">
+                        <input type="text" id="pcVideoUrlInput" placeholder="./pc-howto.mp4 or https://..." class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-obsidian dark:text-stone-100 focus:outline-none">
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300">Mobile Tutorial Video (.mp4 / .webm or path/URL)</label>
+                        <input type="file" id="mobileVideoFile" accept="video/mp4,video/webm,video/*" onchange="handleTutorialVideoFile(event, 'mobile')" class="block w-full text-[11px] text-stone-600 dark:text-stone-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-obsidian file:text-white cursor-pointer">
+                        <input type="text" id="mobileVideoUrlInput" placeholder="./mobile-howto.mp4 or https://..." class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-obsidian dark:text-stone-100 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="button" onclick="saveTutorialVideos()" class="px-4 py-2 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-xs font-semibold transition-colors">
+                        Save Tutorial Videos
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Attraction Gift Offer Popup Settings -->
+            <div class="mt-6 pt-5 border-t border-stone-200 dark:border-stone-800 bg-alabaster dark:bg-stone-950 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <h4 class="text-xs font-semibold text-obsidian dark:text-stone-100 flex items-center gap-1.5">
+                        <i data-lucide="gift" class="w-3.5 h-3.5 text-champagne-600 dark:text-champagne-200"></i>
+                        Main Attraction Popup Offer
+                    </h4>
+                    <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-stone-700 dark:text-stone-300 cursor-pointer">
+                        <input type="checkbox" id="promoPopupEnabledInput" checked class="w-3.5 h-3.5 rounded accent-obsidian">
+                        Show on Entry
+                    </label>
+                </div>
+
+                <div class="space-y-2.5">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">Badge Label</label>
+                        <input type="text" id="promoPopupBadgeInput" placeholder="MAIN ATTRACTION" class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">Main Attraction Headline *</label>
+                        <input type="text" id="promoPopupTitleInput" placeholder="EVERY RS-1000 PURCHASE YOU GET ONE GIFT ITEM" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs font-semibold text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300 mb-1">Offer Subtext</label>
+                        <input type="text" id="promoPopupSubtitleInput" placeholder="Shop your favorite outfits at GLAMOUR and claim your complimentary gift on every ₹1,000 purchase!" class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-1">
+                    <button type="button" onclick="previewPromoPopup()" class="px-3.5 py-2 rounded-xl bg-white dark:bg-stone-800 hover:bg-stone-100 dark:hover:bg-stone-700 text-obsidian dark:text-stone-200 border border-stone-200 dark:border-stone-700 text-xs font-medium transition-colors">
+                        Preview Popup
+                    </button>
+                    <button type="button" onclick="savePromoPopupSettings()" class="px-4 py-2 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-xs font-semibold transition-colors">
+                        Save Offer Popup
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-7 pt-6 border-t border-stone-200 dark:border-stone-800">
+                <h4 class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-3">Published Boutique Stock (<span id="ownerStockCount">0</span> items)</h4>
+                <div id="ownerStockList" class="space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="mt-6 pt-5 border-t border-stone-200 dark:border-stone-800 bg-alabaster dark:bg-stone-950 rounded-2xl p-4">
+                <h4 class="text-xs font-semibold text-obsidian dark:text-stone-100 mb-2 flex items-center gap-1.5">
+                    <i data-lucide="key-round" class="w-3.5 h-3.5 text-champagne-600 dark:text-champagne-200"></i>
+                    Change Owner Portal PIN
+                </h4>
+                <form onsubmit="handleChangeOwnerPin(event)" class="flex flex-col sm:flex-row gap-2">
+                    <input type="password" id="newOwnerPinInput" required minlength="4" maxlength="12" placeholder="Enter new PIN (min 4 chars)" class="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs font-mono text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-stone-800 hover:bg-obsidian text-white text-xs font-semibold transition-colors">
+                        Update PIN
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification Banner -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-obsidian text-white px-4 py-3 rounded-2xl shadow-xl border border-champagne-500/40 flex items-center gap-3 text-xs animate-fade-in">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-champagne-200 shrink-0"></i>
+        <span id="toastMessage">Action completed.</span>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://iwgumzqfzknpxivbaerl.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_NraIwZILYFw026SNJgPmRQ_UXB7Iz7K';
+        const GARMENT_BUCKET = 'GARMENTS';
+
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+        const CATEGORY_TREE = {
+            Gentswear: [
+                'Shirts',
+                'T-Shirts',
+                'Jeans',
+                'Cotton Jeans',
+                'Formal',
+                'Blazer',
+                'Cargo',
+                'Tracksuit',
+                'Panjabi'
+            ],
+            Ladieswear: [
+                'Churidar',
+                'Tops',
+                'Shirts',
+                'Jeans',
+                'Leggings',
+                'Anarkali',
+                'Gown',
+                'Maxi',
+                'Co-ord Set'
+            ],
+            Kids: [
+                'Shirt Pant Combo',
+                'Shirt',
+                'Jeans'
+            ],
+            Winter: [
+                'Sweatshirt',
+                'Woolen Sweater',
+                'Hoodie',
+                'Winter Cap',
+                'Jackets',
+                'Muffler'
+            ]
+        };
+
+        const DEFAULT_PRODUCTS = [
+            {
+                id: 'prod-101',
+                sku: 'ATL-GW-101',
+                name: 'Organic Poplin Relaxed Oxford Shirt',
+                category: 'Gentswear',
+                subcategory: 'Shirts',
+                price: 1499,
+                sizes: ['S', 'M', 'L', 'XL'],
+                image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=800&q=85',
+                description: 'Crisp 100% organic long-staple cotton poplin shirt with mother-of-pearl buttons and tailored drape.'
+            },
+            {
+                id: 'prod-102',
+                sku: 'ATL-GW-102',
+                name: 'Tailored Italian Wool Slim Blazer',
+                category: 'Gentswear',
+                subcategory: 'Blazer',
+                price: 4999,
+                sizes: ['38', '40', '42', '44'],
+                image: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=800&q=85',
+                description: 'Structured single-breasted blazer crafted from breathable virgin wool with sharp notch lapels.'
+            },
+            {
+                id: 'prod-103',
+                sku: 'ATL-GW-103',
+                name: 'Selvedge Tapered Indigo Jeans',
+                category: 'Gentswear',
+                subcategory: 'Jeans',
+                price: 2199,
+                sizes: ['30', '32', '34', '36'],
+                image: 'https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=800&q=85',
+                description: '13oz washed Japanese denim jeans engineered for everyday comfort and clean ankle taper.'
+            },
+            {
+                id: 'prod-104',
+                sku: 'ATL-GW-104',
+                name: 'Artisanal Jacquard Silk Panjabi',
+                category: 'Gentswear',
+                subcategory: 'Panjabi',
+                price: 2499,
+                sizes: ['S', 'M', 'L', 'XL', 'XXL'],
+                image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=800&q=85',
+                description: 'Festive mandarin-collar Panjabi woven in rich cotton-silk blend with tonal placket embroidery.'
+            },
+            {
+                id: 'prod-201',
+                sku: 'ATL-LW-201',
+                name: 'Royal Embroidered Georgette Anarkali',
+                category: 'Ladieswear',
+                subcategory: 'Anarkali',
+                price: 3899,
+                sizes: ['XS', 'S', 'M', 'L', 'XL'],
+                image: 'https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=800&q=85',
+                description: 'Floor-grazing flared Anarkali silhouette featuring delicate zari border detailing and flowing dupatta.'
+            },
+            {
+                id: 'prod-202',
+                sku: 'ATL-LW-202',
+                name: 'Minimalist Silk-Touch Evening Gown',
+                category: 'Ladieswear',
+                subcategory: 'Gown',
+                price: 4299,
+                sizes: ['XS', 'S', 'M', 'L'],
+                image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=800&q=85',
+                description: 'Bias-cut fluid satin-touch gown with clean scoop neckline for effortless evening elegance.'
+            },
+            {
+                id: 'prod-203',
+                sku: 'ATL-LW-203',
+                name: 'Linen Relaxed Tailored Co-ord Set',
+                category: 'Ladieswear',
+                subcategory: 'Co-ord Set',
+                price: 2699,
+                sizes: ['XS', 'S', 'M', 'L'],
+                image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=85',
+                description: 'Matching relaxed-fit linen shirt and high-waisted wide-leg trousers in warm sand tone.'
+            },
+            {
+                id: 'prod-204',
+                sku: 'ATL-LW-204',
+                name: 'Pleated Chiffon Resort Maxi Dress',
+                category: 'Ladieswear',
+                subcategory: 'Maxi',
+                price: 2899,
+                sizes: ['S', 'M', 'L'],
+                image: 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=800&q=85',
+                description: 'Sun-draped tiered maxi silhouette crafted from airy chiffon with cinched waist.'
+            },
+            {
+                id: 'prod-301',
+                sku: 'ATL-KD-301',
+                name: 'Junior Smart Shirt & Chino Pant Combo',
+                category: 'Kids',
+                subcategory: 'Shirt Pant Combo',
+                price: 1299,
+                sizes: ['4Y', '6Y', '8Y', '10Y', '12Y'],
+                image: 'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=800&q=85',
+                description: 'Soft breathable cotton button-down shirt paired with stretch-waist tailored chinos.'
+            },
+            {
+                id: 'prod-302',
+                sku: 'ATL-KD-302',
+                name: 'Kids Soft-Stretch Classic Denim Jeans',
+                category: 'Kids',
+                subcategory: 'Jeans',
+                price: 999,
+                sizes: ['4Y', '6Y', '8Y', '10Y'],
+                image: 'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?auto=format&fit=crop&w=800&q=85',
+                description: 'Durable soft-washed denim with adjustable inner waistband for active all-day comfort.'
+            },
+            {
+                id: 'prod-401',
+                sku: 'ATL-WN-401',
+                name: 'Structured Double-Breasted Wool Coat',
+                category: 'Winter',
+                subcategory: 'Jackets',
+                price: 5499,
+                sizes: ['XS', 'S', 'M', 'L', 'XL'],
+                image: 'https://images.unsplash.com/photo-1539533018447-63fcce2678e3?auto=format&fit=crop&w=800&q=85',
+                description: 'Heavyweight virgin wool overcoat designed for crisp winter layering with sharp lapels.'
+            },
+            {
+                id: 'prod-402',
+                sku: 'ATL-WN-402',
+                name: 'Merino Ribbed Mock-Neck Woolen Sweater',
+                category: 'Winter',
+                subcategory: 'Woolen Sweater',
+                price: 2199,
+                sizes: ['XS', 'S', 'M', 'L', 'XL'],
+                image: 'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?auto=format&fit=crop&w=800&q=85',
+                description: 'Fine-gauge extra-fine Merino woolen sweater with warm ribbed collar and cuffs.'
+            },
+            {
+                id: 'prod-403',
+                sku: 'ATL-WN-403',
+                name: 'Heavyweight Fleece Atelier Hoodie',
+                category: 'Winter',
+                subcategory: 'Hoodie',
+                price: 1799,
+                sizes: ['S', 'M', 'L', 'XL'],
+                image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=800&q=85',
+                description: '460gsm brushed organic cotton fleece hoodie with double-lined hood and relaxed drop shoulders.'
+            }
+        ];
+
+        const STORAGE_KEYS = {
+            PRODUCTS_CACHE: 'atelier_zeroapi_products_cache_v1',
+            CUSTOMER: 'atelier_zeroapi_customer_v1',
+            CUSTOMER_ACCOUNTS: 'atelier_zeroapi_customer_accounts_v1',
+            OWNER_PIN: 'atelier_zeroapi_owner_pin_v1',
+            THEME: 'atelier_zeroapi_theme_v1',
+            TUTORIAL_VIDEOS: 'atelier_zeroapi_tutorial_videos_v1',
+            TRENDING_IDS: 'atelier_zeroapi_trending_ids_v1',
+            PROMO_POPUP: 'atelier_zeroapi_promo_popup_v1'
+        };
+
+        const DEFAULT_PROMO_POPUP = {
+            enabled: true,
+            badge: 'MAIN ATTRACTION',
+            title: 'EVERY RS-1000 PURCHASE YOU GET ONE GIFT ITEM',
+            subtitle: 'Shop your favorite outfits at GLAMOUR and claim your complimentary gift on every ₹1,000 purchase!'
+        };
+
+        let promoPopupConfig = { ...DEFAULT_PROMO_POPUP };
+
+        let products = [];
+        let activeCategory = 'All';
+        let activeSubcategory = 'All';
+        let catalogQuickFilter = '';
+        let selectedProduct = null;
+        let selectedSize = 'M';
+        let currentCustomer = null;
+        let pendingCustomerPhotoDataUrl = '';
+        let pendingTryOnProductId = null;
+        let pendingFavoriteProductId = null;
+        let uploadedGarmentDataUrl = '';
+        let isOwnerUnlocked = false;
+        let editingProductId = null;
+        let latestCompositeBlob = null;
+        let activeTutorialPlatform = 'pc';
+        let tutorialVideos = { pc: '', mobile: '' };
+
+        function formatINR(amount) {
+            const num = Number(amount) || 0;
+            return '₹' + num.toLocaleString('en-IN', {
+                minimumFractionDigits: num % 1 === 0 ? 0 : 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            const existingOwnerPin = localStorage.getItem(STORAGE_KEYS.OWNER_PIN);
+            if (!existingOwnerPin || existingOwnerPin === '1234') {
+                localStorage.setItem(STORAGE_KEYS.OWNER_PIN, 'Pijushdey@1');
+            }
+            initTheme();
+            loadPromoPopupSettings();
+            showPromoPopupOnEntry();
+            loadTutorialVideosFromStorage();
+            await loadProductsFromCloud();
+            await loadCustomerFromStorage();
+            updateOwnerSubcategoryOptions();
+            renderSubcategoryBar();
+            renderTrendingDock();
+            renderCatalog();
+            renderTutorialVideoPlayer();
+            renderOwnerStockList();
+            lucide.createIcons();
+        });
+
+        // =====================================================================
+        // MAIN ATTRACTION POPUP OFFER LOGIC
+        // =====================================================================
+        function loadPromoPopupSettings() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEYS.PROMO_POPUP);
+                if (stored) {
+                    promoPopupConfig = { ...DEFAULT_PROMO_POPUP, ...JSON.parse(stored) };
+                }
+            } catch (_) {
+                promoPopupConfig = { ...DEFAULT_PROMO_POPUP };
+            }
+            applyPromoPopupToDom();
+        }
+
+        function applyPromoPopupToDom() {
+            const badgeEl = document.getElementById('promoPopupBadgeText');
+            const titleEl = document.getElementById('promoPopupTitleText');
+            const subtitleEl = document.getElementById('promoPopupSubtitleText');
+            if (badgeEl) badgeEl.textContent = promoPopupConfig.badge || DEFAULT_PROMO_POPUP.badge;
+            if (titleEl) titleEl.textContent = promoPopupConfig.title || DEFAULT_PROMO_POPUP.title;
+            if (subtitleEl) subtitleEl.textContent = promoPopupConfig.subtitle || '';
+
+            const enabledInput = document.getElementById('promoPopupEnabledInput');
+            const badgeInput = document.getElementById('promoPopupBadgeInput');
+            const titleInput = document.getElementById('promoPopupTitleInput');
+            const subtitleInput = document.getElementById('promoPopupSubtitleInput');
+            if (enabledInput) enabledInput.checked = promoPopupConfig.enabled !== false;
+            if (badgeInput) badgeInput.value = promoPopupConfig.badge || '';
+            if (titleInput) titleInput.value = promoPopupConfig.title || '';
+            if (subtitleInput) subtitleInput.value = promoPopupConfig.subtitle || '';
+        }
+
+        function showPromoPopupOnEntry() {
+            if (promoPopupConfig.enabled === false) return;
+            openModal('promoPopupModal');
+        }
+
+        function dismissPromoPopup() {
+            closeModal('promoPopupModal');
+        }
+
+        function previewPromoPopup() {
+            const badge = document.getElementById('promoPopupBadgeInput').value.trim() || DEFAULT_PROMO_POPUP.badge;
+            const title = document.getElementById('promoPopupTitleInput').value.trim() || DEFAULT_PROMO_POPUP.title;
+            const subtitle = document.getElementById('promoPopupSubtitleInput').value.trim();
+
+            document.getElementById('promoPopupBadgeText').textContent = badge;
+            document.getElementById('promoPopupTitleText').textContent = title;
+            document.getElementById('promoPopupSubtitleText').textContent = subtitle;
+            openModal('promoPopupModal');
+        }
+
+        function savePromoPopupSettings() {
+            if (!isOwnerUnlocked) return;
+            const enabled = document.getElementById('promoPopupEnabledInput').checked;
+            const badge = document.getElementById('promoPopupBadgeInput').value.trim() || DEFAULT_PROMO_POPUP.badge;
+            const title = document.getElementById('promoPopupTitleInput').value.trim();
+            const subtitle = document.getElementById('promoPopupSubtitleInput').value.trim();
+
+            if (!title) {
+                showToast('Please enter the Main Attraction headline.');
+                return;
+            }
+
+            promoPopupConfig = { enabled, badge, title, subtitle };
+            localStorage.setItem(STORAGE_KEYS.PROMO_POPUP, JSON.stringify(promoPopupConfig));
+            applyPromoPopupToDom();
+            showToast('Main Attraction popup offer updated!');
+        }
+
+        function initTheme() {
+            const saved = localStorage.getItem(STORAGE_KEYS.THEME);
+            const isDark = saved === 'dark';
+            document.documentElement.classList.toggle('dark', isDark);
+            updateThemeIcon(isDark);
+        }
+
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+            updateThemeIcon(isDark);
+            lucide.createIcons();
+        }
+
+        function updateThemeIcon(isDark) {
+            const icon = document.getElementById('themeIcon');
+            if (icon) {
+                icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            }
+        }
+
+        function loadTutorialVideosFromStorage() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEYS.TUTORIAL_VIDEOS);
+                if (stored) {
+                    tutorialVideos = JSON.parse(stored);
+                }
+            } catch (err) {
+                console.error(err);
+            }
+            const pcInput = document.getElementById('pcVideoUrlInput');
+            const mobileInput = document.getElementById('mobileVideoUrlInput');
+            if (pcInput && tutorialVideos.pc && !tutorialVideos.pc.startsWith('data:')) {
+                pcInput.value = tutorialVideos.pc;
+            }
+            if (mobileInput && tutorialVideos.mobile && !tutorialVideos.mobile.startsWith('data:')) {
+                mobileInput.value = tutorialVideos.mobile;
+            }
+        }
+
+        function handleTutorialVideoFile(event, platform) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                tutorialVideos[platform] = e.target.result;
+                if (platform === 'pc') {
+                    document.getElementById('pcVideoUrlInput').value = file.name;
+                } else {
+                    document.getElementById('mobileVideoUrlInput').value = file.name;
+                }
+                showToast(`Loaded ${platform.toUpperCase()} tutorial video (${file.name}). Click "Save Tutorial Videos" to apply.`);
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveTutorialVideos() {
+            const pcUrl = document.getElementById('pcVideoUrlInput').value.trim();
+            const mobileUrl = document.getElementById('mobileVideoUrlInput').value.trim();
+
+            if (pcUrl && !tutorialVideos.pc.startsWith('data:')) {
+                tutorialVideos.pc = pcUrl;
+            }
+            if (mobileUrl && !tutorialVideos.mobile.startsWith('data:')) {
+                tutorialVideos.mobile = mobileUrl;
+            }
+
+            try {
+                localStorage.setItem(STORAGE_KEYS.TUTORIAL_VIDEOS, JSON.stringify(tutorialVideos));
+                renderTutorialVideoPlayer();
+                showToast('How-to try-on videos saved for PC & Mobile!');
+            } catch (err) {
+                showToast('Video file is too large for browser storage. Host the .mp4 on GitHub and paste its URL instead.');
+            }
+        }
+
+        function switchTutorialPlatform(platform) {
+            activeTutorialPlatform = platform;
+            const pcTab = document.getElementById('videoTabPc');
+            const mobileTab = document.getElementById('videoTabMobile');
+
+            if (platform === 'pc') {
+                pcTab.className = 'px-4 py-2 rounded-lg text-xs font-semibold bg-obsidian text-champagne-200 transition-all inline-flex items-center gap-1.5';
+                mobileTab.className = 'px-4 py-2 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-300 transition-all inline-flex items-center gap-1.5';
+            } else {
+                mobileTab.className = 'px-4 py-2 rounded-lg text-xs font-semibold bg-obsidian text-champagne-200 transition-all inline-flex items-center gap-1.5';
+                pcTab.className = 'px-4 py-2 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-300 transition-all inline-flex items-center gap-1.5';
+            }
+
+            renderTutorialVideoPlayer();
+            lucide.createIcons();
+        }
+
+        function renderTutorialVideoPlayer() {
+            const container = document.getElementById('tutorialVideoContainer');
+            const caption = document.getElementById('tutorialVideoCaption');
+            const src = tutorialVideos[activeTutorialPlatform];
+
+            if (activeTutorialPlatform === 'pc') {
+                caption.textContent = 'PC Walkthrough: Upload your photo once, stitch any garment, open Gemini with the prompt, and press Ctrl+V to paste the image.';
+            } else {
+                caption.textContent = 'Mobile Walkthrough: Upload your photo, stitch any garment, open Gemini with the prompt, and tap Share Image or Download PNG.';
+            }
+
+            if (src) {
+                container.innerHTML = `
+                    <video src="${src}" controls playsinline class="w-full h-full object-contain rounded-xl bg-black"></video>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="w-12 h-12 rounded-2xl bg-champagne-500/20 border border-champagne-500/40 flex items-center justify-center mb-3">
+                        <i data-lucide="video" class="w-6 h-6 text-champagne-200"></i>
+                    </div>
+                    <p class="text-sm font-semibold text-champagne-200 mb-1">
+                        No ${activeTutorialPlatform === 'pc' ? 'PC' : 'Mobile'} How-To Video Uploaded Yet
+                    </p>
+                    <p class="text-xs text-stone-300 max-w-md mb-4">
+                        Open the <strong>Owner Portal</strong> and upload or link your ${activeTutorialPlatform === 'pc' ? 'PC' : 'Mobile'} walkthrough video (.mp4 / .webm).
+                    </p>
+                    <button type="button" onclick="requestOwnerAccess()" class="px-4 py-2 rounded-xl bg-champagne-500 hover:bg-champagne-600 text-obsidian text-xs font-semibold transition-colors">
+                        Upload ${activeTutorialPlatform === 'pc' ? 'PC' : 'Mobile'} Video in Owner Portal
+                    </button>
+                `;
+                lucide.createIcons();
+            }
+        }
+
+        function isMobileDevice() {
+            return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+        }
+
+        function saveProductsCache() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.PRODUCTS_CACHE, JSON.stringify(products));
+            } catch (err) {
+                // Ignore local cache quota errors
+            }
+        }
+
+        async function loadProductsFromCloud() {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('products')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                if (data && data.length > 0) {
+                    products = data.map(row => ({
+                        ...row,
+                        price: Number(row.price),
+                        sizes: Array.isArray(row.sizes) ? row.sizes : ['S', 'M', 'L', 'XL']
+                    }));
+                    saveProductsCache();
+                } else {
+                    products = [...DEFAULT_PRODUCTS];
+                    const { error: seedError } = await supabaseClient
+                        .from('products')
+                        .upsert(DEFAULT_PRODUCTS);
+                    if (seedError) {
+                        console.warn('Could not seed default products:', seedError);
+                    }
+                    saveProductsCache();
+                }
+            } catch (err) {
+                console.error('Failed to load products from Supabase:', err);
+                try {
+                    const cached = localStorage.getItem(STORAGE_KEYS.PRODUCTS_CACHE);
+                    products = cached ? JSON.parse(cached) : [...DEFAULT_PRODUCTS];
+                } catch (_) {
+                    products = [...DEFAULT_PRODUCTS];
+                }
+                showToast('Showing cached/default stock — verify Supabase table & policies if needed.');
+            }
+        }
+
+        async function uploadGarmentImageToStorage(fileOrDataUrl) {
+            if (!fileOrDataUrl) {
+                return 'https://placehold.co/800x1000/f4f2ed/141413?text=Studio+Garment';
+            }
+            if (!fileOrDataUrl.startsWith('data:')) {
+                return fileOrDataUrl;
+            }
+
+            const res = await fetch(fileOrDataUrl);
+            const blob = await res.blob();
+            const ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+            const filePath = `items/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+            const { error: uploadError } = await supabaseClient.storage
+                .from(GARMENT_BUCKET)
+                .upload(filePath, blob, { contentType: blob.type, upsert: false });
+
+            if (uploadError) throw uploadError;
+
+            const { data } = supabaseClient.storage
+                .from(GARMENT_BUCKET)
+                .getPublicUrl(filePath);
+
+            return data.publicUrl;
+        }
+
+        // =====================================================================
+        // TRENDING ARRIVALS DOCK LOGIC
+        // =====================================================================
+        function getTrendingProductIds() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.TRENDING_IDS);
+                return raw ? JSON.parse(raw) : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function setProductTrendingFlag(productId, isTrending) {
+            const current = new Set(getTrendingProductIds());
+            if (isTrending) {
+                current.add(productId);
+            } else {
+                current.delete(productId);
+            }
+            localStorage.setItem(STORAGE_KEYS.TRENDING_IDS, JSON.stringify([...current]));
+        }
+
+        function renderTrendingDock() {
+            const dockList = document.getElementById('trendingDockList');
+            if (!dockList) return;
+
+            const pinnedIds = getTrendingProductIds();
+            let trendingItems = products.filter(p => pinnedIds.includes(p.id));
+            if (trendingItems.length === 0) {
+                trendingItems = products.slice(0, 8);
+            }
+
+            dockList.innerHTML = trendingItems.map(product => {
+                const isFav = isProductFavorited(product.id);
+                return `
+                    <div class="w-56 sm:w-60 shrink-0 bg-alabaster dark:bg-stone-950 rounded-2xl border border-champagne-500/25 overflow-hidden flex flex-col justify-between group hover:border-champagne-500/70 transition-all">
+                        <div>
+                            <div onclick="openProductDetail('${product.id}')" class="relative aspect-[4/4] w-full overflow-hidden cursor-pointer bg-white dark:bg-stone-900">
+                                <img src="${product.image}"
+                                     alt="${escapeHtml(product.name)}"
+                                     loading="lazy"
+                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                     onerror="this.src='https://placehold.co/400x400/f4f2ed/141413?text=New+Arrival'">
+                                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-obsidian/85 text-champagne-200">
+                                    Trending
+                                </span>
+                                <button type="button"
+                                        onclick="event.stopPropagation(); toggleFavoriteProduct('${product.id}')"
+                                        title="${isFav ? 'Remove from Favorites' : 'Save to Favorites'}"
+                                        class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/90 dark:bg-stone-900/90 border border-stone-200 dark:border-stone-700 flex items-center justify-center shadow-xs hover:scale-110 transition-transform">
+                                    <i data-lucide="heart" class="w-3.5 h-3.5 ${isFav ? 'fill-rose-500 text-rose-500' : 'text-stone-600 dark:text-stone-300'}"></i>
+                                </button>
+                            </div>
+                            <div onclick="openProductDetail('${product.id}')" class="p-3 cursor-pointer">
+                                <p class="text-[10px] font-semibold uppercase tracking-wider text-champagne-600 dark:text-champagne-200 truncate">
+                                    ${escapeHtml(product.category)}${product.subcategory ? ' • ' + escapeHtml(product.subcategory) : ''}
+                                </p>
+                                <h3 class="text-xs font-semibold text-obsidian dark:text-stone-100 truncate mt-0.5">
+                                    ${escapeHtml(product.name)}
+                                </h3>
+                                <p class="text-sm font-bold text-obsidian dark:text-stone-100 mt-1">${formatINR(product.price)}</p>
+                            </div>
+                        </div>
+                        <div class="px-3 pb-3">
+                            <button onclick="launchZeroApiTryOn('${product.id}')" class="w-full py-2 px-2.5 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-[11px] font-semibold transition-all flex items-center justify-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-3 h-3 text-champagne-200"></i>
+                                Try On Free
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function scrollTrendingDock(direction) {
+            const dockList = document.getElementById('trendingDockList');
+            if (!dockList) return;
+            dockList.scrollBy({ left: direction * 280, behavior: 'smooth' });
+        }
+
+        // =====================================================================
+        // CUSTOMER ACCOUNTS & SAVED FAVORITES LOGIC
+        // =====================================================================
+        function getSavedCustomerAccounts() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.CUSTOMER_ACCOUNTS);
+                return raw ? JSON.parse(raw) : {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function persistCustomerAccount(customerObj) {
+            if (!customerObj || !customerObj.email) return;
+            const emailKey = customerObj.email.toLowerCase();
+            try {
+                localStorage.setItem(STORAGE_KEYS.CUSTOMER, JSON.stringify(customerObj));
+                const accounts = getSavedCustomerAccounts();
+                accounts[emailKey] = {
+                    email: customerObj.email,
+                    photo: customerObj.photo || '',
+                    savedIds: Array.isArray(customerObj.savedIds) ? customerObj.savedIds : []
+                };
+                localStorage.setItem(STORAGE_KEYS.CUSTOMER_ACCOUNTS, JSON.stringify(accounts));
+            } catch (err) {
+                // Fallback without heavy photo if storage limit reached
+                try {
+                    const accounts = getSavedCustomerAccounts();
+                    accounts[emailKey] = {
+                        email: customerObj.email,
+                        photo: '',
+                        savedIds: Array.isArray(customerObj.savedIds) ? customerObj.savedIds : []
+                    };
+                    localStorage.setItem(STORAGE_KEYS.CUSTOMER_ACCOUNTS, JSON.stringify(accounts));
+                } catch (_) {}
+            }
+            syncFavoritesToCloud(customerObj);
+        }
+
+        async function syncFavoritesToCloud(customerObj) {
+            if (!customerObj || !customerObj.email) return;
+            try {
+                await supabaseClient
+                    .from('customer_favorites')
+                    .upsert({
+                        email: customerObj.email.toLowerCase(),
+                        saved_ids: customerObj.savedIds || [],
+                        updated_at: new Date().toISOString()
+                    });
+            } catch (_) {
+                // Optional cloud table; local account storage already succeeded
+            }
+        }
+
+        async function fetchCloudFavoritesForEmail(email) {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('customer_favorites')
+                    .select('saved_ids')
+                    .eq('email', email.toLowerCase())
+                    .maybeSingle();
+                if (!error && data && Array.isArray(data.saved_ids)) {
+                    return data.saved_ids;
+                }
+            } catch (_) {}
+            return null;
+        }
+
+        async function loadCustomerFromStorage() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEYS.CUSTOMER);
+                if (stored) {
+                    currentCustomer = JSON.parse(stored);
+                    currentCustomer.savedIds = Array.isArray(currentCustomer.savedIds) ? currentCustomer.savedIds : [];
+                    const cloudIds = await fetchCloudFavoritesForEmail(currentCustomer.email);
+                    if (cloudIds) {
+                        currentCustomer.savedIds = Array.from(new Set([...currentCustomer.savedIds, ...cloudIds]));
+                        persistCustomerAccount(currentCustomer);
+                    }
+                    updateCustomerUI();
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function isProductFavorited(productId) {
+            return Boolean(currentCustomer && Array.isArray(currentCustomer.savedIds) && currentCustomer.savedIds.includes(productId));
+        }
+
+        function toggleFavoriteProduct(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            if (!currentCustomer || !currentCustomer.email) {
+                pendingFavoriteProductId = productId;
+                openModal('customerModal');
+                showToast('Sign in with your email to save favorites to your account!');
+                return;
+            }
+
+            currentCustomer.savedIds = Array.isArray(currentCustomer.savedIds) ? currentCustomer.savedIds : [];
+            const idx = currentCustomer.savedIds.indexOf(productId);
+            if (idx === -1) {
+                currentCustomer.savedIds.push(productId);
+                showToast(`Saved "${product.name}" to ${currentCustomer.email}'s favorites!`);
+            } else {
+                currentCustomer.savedIds.splice(idx, 1);
+                showToast(`Removed "${product.name}" from your favorites.`);
+            }
+
+            persistCustomerAccount(currentCustomer);
+            updateCustomerUI();
+            renderTrendingDock();
+            renderCatalog();
+            if (selectedProduct && selectedProduct.id === productId) {
+                updateDetailFavoriteButton(productId);
+            }
+            if (!document.getElementById('favoritesModal').classList.contains('hidden')) {
+                renderFavoritesModalList();
+            }
+        }
+
+        function updateDetailFavoriteButton(productId) {
+            const btnText = document.getElementById('detailFavoriteBtnText');
+            const btn = document.getElementById('detailFavoriteBtn');
+            if (!btnText || !btn) return;
+            const isFav = isProductFavorited(productId);
+            btnText.textContent = isFav ? 'Saved in Favorites' : 'Save to Favorites';
+            const icon = btn.querySelector('svg, i');
+            if (icon) {
+                if (isFav) {
+                    icon.classList.add('fill-rose-500', 'text-rose-500');
+                } else {
+                    icon.classList.remove('fill-rose-500', 'text-rose-500');
+                }
+            }
+        }
+
+        function openFavoritesModal() {
+            if (!currentCustomer || !currentCustomer.email) {
+                openModal('customerModal');
+                showToast('Sign in with your email to view your saved favorites.');
+                return;
+            }
+            renderFavoritesModalList();
+            openModal('favoritesModal');
+        }
+
+        function renderFavoritesModalList() {
+            const container = document.getElementById('favoritesListContainer');
+            const subtitle = document.getElementById('favoritesAccountSubtitle');
+            if (!container || !currentCustomer) return;
+
+            subtitle.textContent = `Saved in ${currentCustomer.email}`;
+            const savedProducts = (currentCustomer.savedIds || [])
+                .map(id => products.find(p => p.id === id))
+                .filter(Boolean);
+
+            if (savedProducts.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 bg-alabaster dark:bg-stone-950 rounded-2xl border border-stone-200 dark:border-stone-800">
+                        <i data-lucide="heart" class="w-8 h-8 text-stone-300 mx-auto mb-2"></i>
+                        <p class="text-sm font-medium text-obsidian dark:text-stone-100">No saved favorites yet</p>
+                        <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">Tap the heart icon on any outfit to save it to your account.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = savedProducts.map(item => `
+                <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-alabaster dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+                    <div onclick="closeModal('favoritesModal'); openProductDetail('${item.id}')" class="flex items-center gap-3 min-w-0 cursor-pointer">
+                        <img src="${item.image}" alt="" class="w-12 h-14 object-cover rounded-xl bg-white border border-stone-200 shrink-0">
+                        <div class="min-w-0">
+                            <p class="text-xs font-semibold text-obsidian dark:text-stone-100 truncate">${escapeHtml(item.name)}</p>
+                            <p class="text-[11px] text-stone-500 dark:text-stone-400">${escapeHtml(item.category)}${item.subcategory ? ' • ' + escapeHtml(item.subcategory) : ''}</p>
+                            <p class="text-xs font-bold text-obsidian dark:text-champagne-200 mt-0.5">${formatINR(item.price)}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" onclick="closeModal('favoritesModal'); launchZeroApiTryOn('${item.id}')" class="px-3 py-1.5 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-[11px] font-semibold">
+                            Try On
+                        </button>
+                        <button type="button" onclick="toggleFavoriteProduct('${item.id}')" title="Remove favorite" class="p-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderSubcategoryBar() {
+            const bar = document.getElementById('subcategoryBar');
+            let subcats = [];
+
+            if (activeCategory === 'All') {
+                subcats = [
+                    'Shirts', 'T-Shirts', 'Jeans', 'Blazer', 'Cargo', 'Panjabi',
+                    'Churidar', 'Tops', 'Anarkali', 'Gown', 'Maxi', 'Co-ord Set',
+                    'Shirt Pant Combo', 'Sweatshirt', 'Woolen Sweater', 'Hoodie', 'Jackets', 'Muffler'
+                ];
+            } else {
+                subcats = CATEGORY_TREE[activeCategory] || [];
+            }
+
+            const allBtnClass = activeSubcategory === 'All'
+                ? 'bg-obsidian text-champagne-200 border-obsidian shadow-xs'
+                : 'bg-white/80 dark:bg-stone-800/80 text-stone-700 dark:text-stone-300 border-champagne-500/25 hover:bg-white dark:hover:bg-stone-700 hover:text-obsidian dark:hover:text-white';
+
+            const pillsHtml = [
+                `<button onclick="filterSubcategory('All')" class="shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold border transition-all ${allBtnClass}">
+                    All ${activeCategory === 'All' ? 'Styles' : escapeHtml(activeCategory)}
+                </button>`
+            ];
+
+            subcats.forEach(sub => {
+                const isSelected = activeSubcategory === sub;
+                const cls = isSelected
+                    ? 'bg-obsidian text-champagne-200 border-obsidian shadow-xs'
+                    : 'bg-white/80 dark:bg-stone-800/80 text-stone-700 dark:text-stone-300 border-champagne-500/25 hover:bg-white dark:hover:bg-stone-700 hover:text-obsidian dark:hover:text-white';
+                pillsHtml.push(`
+                    <button onclick="filterSubcategory('${escapeHtml(sub)}')" class="shrink-0 px-3 py-1 rounded-full text-[11px] font-medium border transition-all ${cls}">
+                        ${escapeHtml(sub)}
+                    </button>
+                `);
+            });
+
+            bar.innerHTML = pillsHtml.join('');
+        }
+
+        function renderCatalog() {
+            const grid = document.getElementById('productGrid');
+            const emptyState = document.getElementById('emptyCatalogState');
+            const searchQuery = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+            const colorFilter = (document.getElementById('catalogColorFilter')?.value || '').toLowerCase();
+            const sizeFilter = (document.getElementById('catalogSizeFilter')?.value || '').toLowerCase();
+            const minPrice = Number(document.getElementById('catalogMinPrice')?.value || 0);
+            const maxPriceValue = document.getElementById('catalogMaxPrice')?.value;
+            const maxPrice = maxPriceValue === '' || maxPriceValue == null ? Infinity : Number(maxPriceValue);
+
+            let filtered = products.filter(p => {
+                const matchesCategory = activeCategory === 'All' || p.category === activeCategory;
+                const matchesSubcategory = activeSubcategory === 'All' || (p.subcategory || '').toLowerCase() === activeSubcategory.toLowerCase();
+                const description = (p.description || '').toLowerCase();
+                const matchesQuery = !searchQuery ||
+                    (p.name || '').toLowerCase().includes(searchQuery) ||
+                    description.includes(searchQuery) ||
+                    (p.category || '').toLowerCase().includes(searchQuery) ||
+                    (p.subcategory || '').toLowerCase().includes(searchQuery);
+                const matchesColour = !colorFilter || getProductColour(p).toLowerCase() === colorFilter;
+                const matchesSize = !sizeFilter || (Array.isArray(p.sizes) && p.sizes.some(s => String(s).toLowerCase() === sizeFilter));
+                const price = Number(p.price) || 0;
+                const matchesPrice = price >= minPrice && price <= maxPrice;
+                const matchesWishlist = catalogQuickFilter !== 'wishlist' || isProductFavorited(p.id);
+                return matchesCategory && matchesSubcategory && matchesQuery && matchesColour && matchesSize && matchesPrice && matchesWishlist;
+            });
+            if (catalogQuickFilter === 'new') filtered = filtered.slice(0, 8);
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(product => {
+                const isFav = isProductFavorited(product.id);
+                return `
+                <article class="group bg-white/95 dark:bg-stone-900/95 backdrop-blur-xs rounded-3xl border border-champagne-500/25 overflow-hidden shadow-sm hover:shadow-md hover:border-champagne-500/60 transition-all flex flex-col">
+                    <div onclick="openProductDetail('${product.id}')" class="studio-frame aspect-[4/5] w-full overflow-hidden flex items-center justify-center p-4 cursor-pointer relative">
+                        <img src="${product.image}"
+                             alt="${escapeHtml(product.name)}"
+                             loading="lazy"
+                             class="w-full h-full object-cover rounded-2xl group-hover:scale-[1.03] transition-transform duration-500"
+                             onerror="this.src='https://placehold.co/600x750/f4f2ed/141413?text=Studio+Garment'">
+                        ${product.subcategory ? `
+                        <span class="absolute top-6 left-6 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-obsidian/85 text-champagne-200 backdrop-blur-xs">
+                            ${escapeHtml(product.subcategory)}
+                        </span>` : ''}
+                        <button type="button"
+                                onclick="event.stopPropagation(); toggleFavoriteProduct('${product.id}')"
+                                title="${isFav ? 'Remove from Favorites' : 'Save to Favorites'}"
+                                class="absolute top-6 right-6 w-8 h-8 rounded-full bg-white/90 dark:bg-stone-900/90 border border-stone-200 dark:border-stone-700 flex items-center justify-center shadow-sm hover:scale-110 transition-transform">
+                            <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-rose-500 text-rose-500' : 'text-stone-600 dark:text-stone-300'}"></i>
+                        </button>
+                    </div>
+
+                    <div class="p-5 flex-1 flex flex-col justify-between">
+                        <div onclick="openProductDetail('${product.id}')" class="cursor-pointer">
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                                <span class="text-[11px] font-semibold uppercase tracking-wider text-champagne-600 dark:text-champagne-200">
+                                    ${escapeHtml(product.category)}${product.subcategory ? ' • ' + escapeHtml(product.subcategory) : ''}
+                                </span>
+                                <span class="text-[11px] text-stone-400">${product.sizes.join(' · ')}</span>
+                            </div>
+                            <h3 class="font-medium text-obsidian dark:text-stone-100 text-base leading-snug group-hover:text-stone-700 dark:group-hover:text-champagne-200 transition-colors mb-1.5">
+                                ${escapeHtml(product.name)}
+                            </h3>
+                            <p class="text-xs text-stone-500 dark:text-stone-400 line-clamp-2 mb-4">
+                                ${escapeHtml(getProductDescription(product))}
+                            </p>
+                        </div>
+
+                        <div class="pt-3 border-t border-stone-100 dark:border-stone-800 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold text-obsidian dark:text-stone-100 text-base">${formatINR(product.price)} ${getProductMrp(product) ? `<span class="ml-1 text-xs text-stone-400 line-through font-normal">${formatINR(getProductMrp(product))}</span><span class="ml-1 text-[10px] text-emerald-700 font-semibold">SALE</span>` : ''}</span>
+                                <button onclick="openProductDetail('${product.id}')" class="text-xs text-stone-500 dark:text-stone-400 hover:text-obsidian dark:hover:text-white underline underline-offset-4">
+                                    Details
+                                </button>
+                            </div>
+                            <button onclick="launchZeroApiTryOn('${product.id}')" class="w-full py-2.5 px-3 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-xs font-semibold shadow-sm transition-all flex items-center justify-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-champagne-200"></i>
+                                Try On in Gemini (Free)
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function updateCatalogHeading() {
+            const heading = document.getElementById('catalogHeading');
+            if (activeCategory === 'All' && activeSubcategory === 'All') {
+                heading.textContent = 'All Available Stock';
+            } else if (activeCategory !== 'All' && activeSubcategory === 'All') {
+                heading.textContent = `${activeCategory} Collection`;
+            } else if (activeCategory === 'All' && activeSubcategory !== 'All') {
+                heading.textContent = `${activeSubcategory} Collection`;
+            } else {
+                heading.textContent = `${activeCategory} — ${activeSubcategory}`;
+            }
+        }
+
+        function filterCategory(category) {
+            activeCategory = category;
+            activeSubcategory = 'All';
+            updateCatalogHeading();
+
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                const isMatch = btn.dataset.cat === category;
+                if (isMatch) {
+                    btn.classList.add('bg-white', 'text-obsidian', 'shadow-sm');
+                    btn.classList.remove('text-stone-700');
+                } else {
+                    btn.classList.remove('bg-white', 'text-obsidian', 'shadow-sm');
+                    btn.classList.add('text-stone-700');
+                }
+            });
+
+            renderSubcategoryBar();
+            closeProductDetail();
+            renderCatalog();
+        }
+
+        function filterSubcategory(subcategory) {
+            activeSubcategory = subcategory;
+            updateCatalogHeading();
+            renderSubcategoryBar();
+            closeProductDetail();
+            renderCatalog();
+        }
+
+        function resetToCatalog(e) {
+            if (e) e.preventDefault();
+            document.getElementById('searchInput').value = '';
+            filterCategory('All');
+        }
+
+        function openProductDetail(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            selectedProduct = product;
+            selectedSize = product.sizes[Math.floor(product.sizes.length / 2)] || product.sizes[0] || 'M';
+
+            document.getElementById('detailProductImage').src = product.image;
+            document.getElementById('detailCategory').textContent = product.subcategory
+                ? `${product.category} • ${product.subcategory}`
+                : product.category;
+            document.getElementById('detailSku').textContent = `SKU: ${product.sku}`;
+            document.getElementById('detailTitle').textContent = product.name;
+            const mrp = getProductMrp(product);
+            document.getElementById('detailPrice').innerHTML = `${formatINR(product.price)}${mrp ? ` <span class="ml-2 text-base text-stone-400 line-through font-normal">${formatINR(mrp)}</span> <span class="text-xs text-emerald-700 font-semibold">SALE</span>` : ''}`;
+            document.getElementById('detailDescription').textContent = getProductDescription(product);
+
+            renderSizeButtons(product.sizes);
+            updateDetailFavoriteButton(product.id);
+
+            document.getElementById('heroBanner').classList.add('hidden');
+            document.getElementById('productDetailView').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            lucide.createIcons();
+        }
+
+        function closeProductDetail() {
+            selectedProduct = null;
+            document.getElementById('productDetailView').classList.add('hidden');
+            document.getElementById('heroBanner').classList.remove('hidden');
+        }
+
+        function renderSizeButtons(sizes) {
+            const container = document.getElementById('detailSizesContainer');
+            document.getElementById('selectedSizeText').textContent = `Selected: ${selectedSize}`;
+            container.innerHTML = sizes.map(size => {
+                const isSelected = size === selectedSize;
+                return `
+                    <button type="button" onclick="selectSize('${escapeHtml(size)}')"
+                            class="px-4 py-2 rounded-xl text-xs font-semibold border transition-all ${
+                                isSelected
+                                ? 'bg-obsidian text-white border-obsidian shadow-sm'
+                                : 'bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:border-stone-400'
+                            }">
+                        ${escapeHtml(size)}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectSize(size) {
+            selectedSize = size;
+            if (selectedProduct) renderSizeButtons(selectedProduct.sizes);
+        }
+
+        function handleCustomerPhotoSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const maxDim = 900;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) {
+                            h = Math.round((h * maxDim) / w);
+                            w = maxDim;
+                        } else {
+                            w = Math.round((w * maxDim) / h);
+                            h = maxDim;
+                        }
+                    }
+                    const offscreen = document.createElement('canvas');
+                    offscreen.width = w;
+                    offscreen.height = h;
+                    const ctx = offscreen.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    pendingCustomerPhotoDataUrl = offscreen.toDataURL('image/jpeg', 0.88);
+                    document.getElementById('customerPhotoPreview').src = pendingCustomerPhotoDataUrl;
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function handleCustomerSave(event) {
+            event.preventDefault();
+            const email = document.getElementById('customerEmailInput').value.trim();
+            if (!email) return;
+
+            const existingAccounts = getSavedCustomerAccounts();
+            const existingAccount = existingAccounts[email.toLowerCase()] || {};
+            const cloudIds = await fetchCloudFavoritesForEmail(email);
+
+            const photoToSave =
+                pendingCustomerPhotoDataUrl ||
+                (currentCustomer && currentCustomer.email.toLowerCase() === email.toLowerCase() ? currentCustomer.photo : '') ||
+                existingAccount.photo ||
+                '';
+
+            if (pendingTryOnProductId && !photoToSave) {
+                showToast('Please upload your full-body photo to generate your virtual fit!');
+                return;
+            }
+
+            const mergedSavedIds = Array.from(new Set([
+                ...(existingAccount.savedIds || []),
+                ...(cloudIds || []),
+                ...(currentCustomer && currentCustomer.email.toLowerCase() === email.toLowerCase() ? (currentCustomer.savedIds || []) : [])
+            ]));
+
+            currentCustomer = {
+                email,
+                photo: photoToSave,
+                savedIds: mergedSavedIds
+            };
+
+            persistCustomerAccount(currentCustomer);
+            updateCustomerUI();
+            renderTrendingDock();
+            renderCatalog();
+            closeModal('customerModal');
+            showToast(`Signed in as ${currentCustomer.email}!`);
+
+            if (pendingFavoriteProductId) {
+                const favId = pendingFavoriteProductId;
+                pendingFavoriteProductId = null;
+                if (!currentCustomer.savedIds.includes(favId)) {
+                    toggleFavoriteProduct(favId);
+                }
+            }
+
+            if (pendingTryOnProductId) {
+                const prodId = pendingTryOnProductId;
+                pendingTryOnProductId = null;
+                launchZeroApiTryOn(prodId);
+            }
+        }
+
+        function logoutCustomer() {
+            currentCustomer = null;
+            pendingCustomerPhotoDataUrl = '';
+            localStorage.removeItem(STORAGE_KEYS.CUSTOMER);
+            updateCustomerUI();
+            renderTrendingDock();
+            renderCatalog();
+            showToast('Signed out of customer account.');
+        }
+
+        function updateCustomerUI() {
+            const authLabel = document.getElementById('customerAuthLabel');
+            const welcomeBar = document.getElementById('customerWelcomeBar');
+            const navThumb = document.getElementById('navAvatarThumb');
+            const navUserIcon = document.getElementById('navUserIcon');
+            const navFavCount = document.getElementById('navFavoritesCount');
+            const welcomeFavCount = document.getElementById('welcomeSavedCount');
+
+            const savedCount = currentCustomer && Array.isArray(currentCustomer.savedIds) ? currentCustomer.savedIds.length : 0;
+            if (navFavCount) navFavCount.textContent = savedCount;
+            if (welcomeFavCount) welcomeFavCount.textContent = savedCount;
+
+            if (currentCustomer) {
+                authLabel.textContent = currentCustomer.email.split('@')[0];
+                welcomeBar.classList.remove('hidden');
+                document.getElementById('customerEmailDisplay').textContent = currentCustomer.email;
+                document.getElementById('customerEmailInput').value = currentCustomer.email;
+
+                if (currentCustomer.photo) {
+                    document.getElementById('welcomeAvatarImg').src = currentCustomer.photo;
+                    document.getElementById('customerPhotoPreview').src = currentCustomer.photo;
+                    navThumb.src = currentCustomer.photo;
+                    navThumb.classList.remove('hidden');
+                    navUserIcon.classList.add('hidden');
+
+                    document.getElementById('photoStatusDot').className = 'absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white';
+                    const badge = document.getElementById('photoReadyBadge');
+                    badge.textContent = 'Photo Ready';
+                    badge.className = 'text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+                    document.getElementById('updatePhotoBtnText').textContent = 'Change Photo';
+                } else {
+                    document.getElementById('welcomeAvatarImg').src = 'https://placehold.co/100x120/f4f2ed/141413?text=Photo';
+                    document.getElementById('customerPhotoPreview').src = 'https://placehold.co/200x260/f4f2ed/78716c?text=Your+Photo';
+                    navThumb.classList.add('hidden');
+                    navUserIcon.classList.remove('hidden');
+
+                    document.getElementById('photoStatusDot').className = 'absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-amber-400 border-2 border-white';
+                    const badge = document.getElementById('photoReadyBadge');
+                    badge.textContent = 'No Photo Uploaded';
+                    badge.className = 'text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+                    document.getElementById('updatePhotoBtnText').textContent = 'Upload Lookbook Photo';
+                }
+            } else {
+                authLabel.textContent = 'Customer Login';
+                welcomeBar.classList.add('hidden');
+                navThumb.classList.add('hidden');
+                navUserIcon.classList.remove('hidden');
+            }
+        }
+
+        function getGeminiUrlWithPrompt() {
+            const promptText = document.getElementById('tryOnPromptBox').value.trim();
+            return `https://gemini.google.com/app?q=${encodeURIComponent(promptText)}`;
+        }
+
+        async function launchZeroApiTryOn(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            if (!currentCustomer || !currentCustomer.email || !currentCustomer.photo) {
+                pendingTryOnProductId = product.id;
+                if (currentCustomer?.email) {
+                    document.getElementById('customerEmailInput').value = currentCustomer.email;
+                }
+                openModal('customerModal');
+                showToast('Quick step: Enter your email & upload your photo to generate your fit!');
+                return;
+            }
+
+            openModal('tryOnBridgeModal');
+            document.getElementById('corsNoticeText').classList.add('hidden');
+
+            await renderCompositeCanvas(currentCustomer.photo, product.image, product.name);
+            await copyCompositeCanvasToClipboard();
+
+            const geminiLink = document.getElementById('openGeminiLink');
+            if (geminiLink) {
+                geminiLink.href = getGeminiUrlWithPrompt();
+            }
+        }
+
+        function openGeminiWithPrompt(event) {
+            if (event) event.preventDefault();
+            const targetUrl = getGeminiUrlWithPrompt();
+
+            copyCompositeCanvasToClipboard().finally(() => {
+                window.open(targetUrl, '_blank', 'noopener,noreferrer');
+                if (isMobileDevice()) {
+                    showToast('Opened Gemini — if paste does not attach on phone, tap "Share Image"!');
+                } else {
+                    showToast('Opening Gemini with prompt — press Ctrl+V to paste your copied image!');
+                }
+            });
+        }
+
+        function loadImageForCanvas(src, useCors = true) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                if (useCors && !src.startsWith('data:')) {
+                    img.crossOrigin = 'anonymous';
+                }
+                img.onload = () => resolve(img);
+                img.onerror = (err) => reject(err);
+                img.src = src;
+            });
+        }
+
+        function drawFittedPanel(ctx, img, x, y, w, h, labelText) {
+            ctx.fillStyle = '#faf9f6';
+            ctx.fillRect(x, y, w, h);
+
+            const headerH = 38;
+            ctx.fillStyle = '#141413';
+            ctx.fillRect(x, y, w, headerH);
+
+            ctx.fillStyle = '#ede0c4';
+            ctx.font = '600 13px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(labelText, x + w / 2, y + headerH / 2);
+
+            const availY = y + headerH + 10;
+            const availH = h - headerH - 20;
+            const availX = x + 10;
+            const availW = w - 20;
+
+            const scale = Math.min(availW / img.width, availH / img.height);
+            const drawW = img.width * scale;
+            const drawH = img.height * scale;
+            const drawX = availX + (availW - drawW) / 2;
+            const drawY = availY + (availH - drawH) / 2;
+
+            ctx.drawImage(img, drawX, drawY, drawW, drawH);
+        }
+
+        async function renderCompositeCanvas(personSrc, garmentSrc, garmentName) {
+            const canvas = document.getElementById('tryOnCompositeCanvas');
+            const ctx = canvas.getContext('2d');
+
+            const canvasW = 1200;
+            const canvasH = 760;
+            canvas.width = canvasW;
+            canvas.height = canvasH;
+
+            ctx.fillStyle = '#edeae4';
+            ctx.fillRect(0, 0, canvasW, canvasH);
+
+            const halfW = (canvasW - 18) / 2;
+
+            try {
+                const personImg = await loadImageForCanvas(personSrc, false);
+                drawFittedPanel(ctx, personImg, 6, 6, halfW, canvasH - 12, 'PERSON');
+            } catch (e) {
+                ctx.fillStyle = '#f4f2ed';
+                ctx.fillRect(6, 6, halfW, canvasH - 12);
+            }
+
+            try {
+                const garmentImg = await loadImageForCanvas(garmentSrc, true);
+                drawFittedPanel(ctx, garmentImg, halfW + 12, 6, halfW, canvasH - 12, 'OUTFIT');
+            } catch (corsErr) {
+                document.getElementById('corsNoticeText').classList.remove('hidden');
+                const rx = halfW + 12;
+                ctx.fillStyle = '#faf9f6';
+                ctx.fillRect(rx, 6, halfW, canvasH - 12);
+                ctx.fillStyle = '#141413';
+                ctx.fillRect(rx, 6, halfW, 38);
+                ctx.fillStyle = '#ede0c4';
+                ctx.font = '600 13px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('OUTFIT', rx + halfW / 2, 25);
+
+                ctx.fillStyle = '#141413';
+                ctx.font = '600 20px "Playfair Display", serif';
+                ctx.fillText(garmentName, rx + halfW / 2, canvasH / 2);
+            }
+
+            latestCompositeBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+        }
+
+        async function copyCompositeCanvasToClipboard() {
+            const canvas = document.getElementById('tryOnCompositeCanvas');
+            const badge = document.getElementById('clipboardStatusBadge');
+
+            try {
+                const blob = latestCompositeBlob || await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                if (!blob) throw new Error('Canvas blob failed');
+                latestCompositeBlob = blob;
+
+                if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+                    throw new Error('ClipboardItem unsupported');
+                }
+
+                await navigator.clipboard.write([
+                    new ClipboardItem({ 'image/png': blob })
+                ]);
+
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200';
+                badge.innerHTML = '<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i> Composite Image Copied to Clipboard!';
+                lucide.createIcons();
+                return true;
+            } catch (err) {
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+                badge.innerHTML = '<i data-lucide="share-2" class="w-3.5 h-3.5 text-amber-600"></i> Phone clipboard blocked — tap "Share Image" or "Download PNG"';
+                lucide.createIcons();
+                return false;
+            }
+        }
+
+        async function shareCompositeImage() {
+            const canvas = document.getElementById('tryOnCompositeCanvas');
+            const blob = latestCompositeBlob || await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            if (!blob) {
+                showToast('Unable to prepare image for sharing.');
+                return;
+            }
+
+            const file = new File([blob], 'atelier-gemini-tryon-composite.png', { type: 'image/png' });
+            const promptText = document.getElementById('tryOnPromptBox').value.trim();
+
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({
+                        files: [file],
+                        title: 'ATELIER Virtual Try-On',
+                        text: promptText
+                    });
+                    showToast('Shared composite image — select Gemini to attach it!');
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+
+            downloadCompositeImage();
+        }
+
+        function copyTryOnPrompt() {
+            const promptBox = document.getElementById('tryOnPromptBox');
+            promptBox.select();
+            promptBox.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('Try-On prompt copied! Paste it into Gemini with your image.');
+            } catch (err) {
+                showToast('Select the prompt text above and press Ctrl+C.');
+            }
+        }
+
+        function downloadCompositeImage() {
+            const canvas = document.getElementById('tryOnCompositeCanvas');
+            try {
+                const link = document.createElement('a');
+                link.download = 'atelier-gemini-tryon-composite.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('Composite PNG downloaded! Attach it in Gemini from your files/gallery.');
+            } catch (err) {
+                showToast('Unable to export canvas image.');
+            }
+        }
+
+        function updateOwnerSubcategoryOptions() {
+            const dept = document.getElementById('prodCategory').value;
+            const subSelect = document.getElementById('prodSubcategory');
+            const options = CATEGORY_TREE[dept] || [];
+            subSelect.innerHTML = options.map(sub => `<option value="${escapeHtml(sub)}">${escapeHtml(sub)}</option>`).join('');
+        }
+
+        function requestOwnerAccess() {
+            if (isOwnerUnlocked) {
+                renderOwnerStockList();
+                openModal('ownerModal');
+            } else {
+                document.getElementById('ownerPinInput').value = '';
+                document.getElementById('pinErrorMsg').classList.add('hidden');
+                openModal('ownerLockModal');
+                setTimeout(() => document.getElementById('ownerPinInput').focus(), 100);
+            }
+        }
+
+        function handleOwnerPinUnlock(event) {
+            event.preventDefault();
+            const enteredPin = document.getElementById('ownerPinInput').value.trim();
+            const savedPin = localStorage.getItem(STORAGE_KEYS.OWNER_PIN) || 'Pijushdey@1';
+
+            if (enteredPin === savedPin) {
+                isOwnerUnlocked = true;
+                document.getElementById('ownerLockIcon').setAttribute('data-lucide', 'unlock');
+                closeModal('ownerLockModal');
+                renderOwnerStockList();
+                openModal('ownerModal');
+                lucide.createIcons();
+                showToast('Owner Stock Portal unlocked.');
+            } else {
+                document.getElementById('pinErrorMsg').classList.remove('hidden');
+                document.getElementById('ownerPinInput').value = '';
+                document.getElementById('ownerPinInput').focus();
+            }
+        }
+
+        function lockOwnerPortal() {
+            isOwnerUnlocked = false;
+            document.getElementById('ownerLockIcon').setAttribute('data-lucide', 'lock');
+            closeModal('ownerModal');
+            lucide.createIcons();
+            showToast('Owner Portal locked.');
+        }
+
+        function handleChangeOwnerPin(event) {
+            event.preventDefault();
+            const newPin = document.getElementById('newOwnerPinInput').value.trim();
+            if (newPin.length < 4) {
+                showToast('PIN must be at least 4 characters.');
+                return;
+            }
+            localStorage.setItem(STORAGE_KEYS.OWNER_PIN, newPin);
+            document.getElementById('newOwnerPinInput').value = '';
+            showToast('Owner Portal PIN updated successfully!');
+        }
+
+        function getProductDescription(product) {
+            return (product.description || '')
+                .replace(/\n?\[GLAMOUR_COLOR:[^\]]+\]/g, '')
+                .replace(/\n?\[GLAMOUR_MRP:[^\]]+\]/g, '')
+                .trim();
+        }
+
+        function getProductColour(product) {
+            const match = (product.description || '').match(/\[GLAMOUR_COLOR:([^\]]+)\]/i);
+            return match ? match[1].trim() : '';
+        }
+
+        function getProductMrp(product) {
+            const match = (product.description || '').match(/\[GLAMOUR_MRP:([0-9.]+)\]/i);
+            const mrp = match ? Number(match[1]) : 0;
+            return mrp > Number(product.price || 0) ? mrp : 0;
+        }
+
+        function toggleCatalogQuickFilter(filter) {
+            catalogQuickFilter = catalogQuickFilter === filter ? '' : filter;
+            const wishlistBtn = document.getElementById('wishlistOnlyBtn');
+            const arrivalsBtn = document.getElementById('newArrivalsOnlyBtn');
+            wishlistBtn?.classList.toggle('bg-obsidian', catalogQuickFilter === 'wishlist');
+            wishlistBtn?.classList.toggle('text-white', catalogQuickFilter === 'wishlist');
+            arrivalsBtn?.classList.toggle('bg-obsidian', catalogQuickFilter === 'new');
+            arrivalsBtn?.classList.toggle('text-white', catalogQuickFilter === 'new');
+            renderCatalog();
+        }
+
+        function clearCatalogFilters() {
+            ['searchInput','catalogColorFilter','catalogSizeFilter','catalogMinPrice','catalogMaxPrice'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            catalogQuickFilter = '';
+            document.getElementById('wishlistOnlyBtn')?.classList.remove('bg-obsidian','text-white');
+            document.getElementById('newArrivalsOnlyBtn')?.classList.remove('bg-obsidian','text-white');
+            activeCategory = 'All';
+            activeSubcategory = 'All';
+            updateCatalogHeading();
+            renderSubcategoryBar();
+            renderCatalog();
+        }
+
+        function shareProductOnWhatsApp() {
+            if (!selectedProduct) return;
+            const p = selectedProduct;
+            const message = `Hello GLAMOUR, I am interested in ${p.name} (SKU: ${p.sku}), price ${formatINR(p.price)}, size ${selectedSize}. Please share availability and purchase details.`;
+            window.open('https://wa.me/919475138049?text=' + encodeURIComponent(message), '_blank', 'noopener');
+        }
+
+        function setDetectedGarmentColor(color) {
+            const select = document.getElementById('prodColor');
+            const status = document.getElementById('prodColorDetectStatus');
+            if (!select || !color) return;
+            select.value = color;
+            if (status) status.textContent = `Automatically detected: ${color}. Please verify or change if needed.`;
+        }
+
+        function classifyGarmentColor(r, g, b) {
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            const delta = max - min;
+            const light = (max + min) / 2;
+            const saturation = max === 0 ? 0 : delta / max;
+            if (light < 42) return 'Black';
+            if (light > 225 && saturation < 0.18) return 'White';
+            if (saturation < 0.16) return light < 145 ? 'Grey' : 'White';
+
+            let hue = 0;
+            if (delta !== 0) {
+                if (max === r) hue = 60 * (((g - b) / delta) % 6);
+                else if (max === g) hue = 60 * ((b - r) / delta + 2);
+                else hue = 60 * ((r - g) / delta + 4);
+            }
+            if (hue < 0) hue += 360;
+            if (light < 105 && hue >= 190 && hue <= 255) return 'Navy';
+            if (hue < 15 || hue >= 345) return light < 110 ? 'Maroon' : 'Red';
+            if (hue < 42) return light > 175 && saturation < 0.65 ? 'Beige' : 'Orange';
+            if (hue < 68) return 'Yellow';
+            if (hue < 165) return 'Green';
+            if (hue < 205) return 'Blue';
+            if (hue < 255) return 'Blue';
+            if (hue < 290) return 'Purple';
+            return 'Pink';
+        }
+
+        function setManualGarmentColor(enabled) {
+            const status = document.getElementById('prodColorDetectStatus');
+            if (status) {
+                status.textContent = enabled
+                    ? 'Manual colour selection is on. Your selected colour will be saved without automatic changes.'
+                    : 'Automatic colour detection is on. You can still change the colour manually at any time.';
+            }
+        }
+
+        function detectGarmentColorFromImage(img) {
+            if (document.getElementById('manualColorOverride')?.checked) {
+                const status = document.getElementById('prodColorDetectStatus');
+                if (status) status.textContent = 'Manual colour selection is on. Automatic detection was skipped.';
+                return;
+            }
+            try {
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                const w = 80, h = 80;
+                canvas.width = w;
+                canvas.height = h;
+                ctx.drawImage(img, 0, 0, w, h);
+                const pixels = ctx.getImageData(12, 8, 56, 64).data;
+                const buckets = new Map();
+                for (let i = 0; i < pixels.length; i += 4) {
+                    const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2], a = pixels[i + 3];
+                    if (a < 180) continue;
+                    // Quantize pixels so the most common garment tone outweighs small details.
+                    const key = `${Math.round(r / 32)},${Math.round(g / 32)},${Math.round(b / 32)}`;
+                    buckets.set(key, (buckets.get(key) || 0) + 1);
+                }
+                let bestKey = null, bestCount = 0;
+                for (const [key, count] of buckets) {
+                    if (count > bestCount) { bestKey = key; bestCount = count; }
+                }
+                if (!bestKey) throw new Error('No visible image pixels');
+                const [qr, qg, qb] = bestKey.split(',').map(Number);
+                setDetectedGarmentColor(classifyGarmentColor(qr * 32, qg * 32, qb * 32));
+            } catch (err) {
+                const status = document.getElementById('prodColorDetectStatus');
+                if (status) status.textContent = 'Could not detect colour automatically. Please select it manually.';
+                console.warn('Garment colour detection failed:', err);
+            }
+        }
+
+        function detectGarmentColorFromUrl(url) {
+            if (!url) return;
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => detectGarmentColorFromImage(img);
+            img.onerror = () => {
+                const status = document.getElementById('prodColorDetectStatus');
+                if (status) status.textContent = 'This image URL does not allow colour detection. Please select the colour manually.';
+            };
+            img.src = url;
+        }
+
+        function handleFileUploadPreview(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedGarmentDataUrl = e.target.result;
+                const preview = document.getElementById('uploadPreviewImg');
+                preview.onload = () => detectGarmentColorFromImage(preview);
+                preview.src = uploadedGarmentDataUrl;
+                document.getElementById('uploadPreviewContainer').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function startProductEdit(productId) {
+            if (!isOwnerUnlocked) return;
+            const product = products.find(p => String(p.id) === String(productId));
+            if (!product) {
+                showToast('Could not find this product to edit.');
+                return;
+            }
+
+            editingProductId = product.id;
+            uploadedGarmentDataUrl = '';
+            document.getElementById('prodName').value = product.name || '';
+            document.getElementById('prodCategory').value = product.category || 'Gentswear';
+            updateOwnerSubcategoryOptions();
+            document.getElementById('prodSubcategory').value = product.subcategory || '';
+            document.getElementById('prodPrice').value = Number(product.price) || '';
+            document.getElementById('prodMrp').value = getProductMrp(product) || '';
+            document.getElementById('prodSizes').value = Array.isArray(product.sizes) ? product.sizes.join(', ') : '';
+            document.getElementById('prodColor').value = getProductColour(product) || '';
+            document.getElementById('prodDescription').value = getProductDescription(product);
+            document.getElementById('prodImageUrl').value = product.image || '';
+            document.getElementById('prodImageFile').value = '';
+            document.getElementById('uploadPreviewImg').src = product.image || '';
+            document.getElementById('uploadPreviewContainer').classList.toggle('hidden', !product.image);
+            document.getElementById('prodTrending').checked = getTrendingProductIds().includes(product.id);
+
+            document.getElementById('publishProductBtn').innerHTML =
+                '<i data-lucide="save" class="w-4 h-4 text-champagne-200"></i> Save Changes';
+            document.getElementById('cancelProductEditBtn').classList.remove('hidden');
+            document.getElementById('prodImageFile').required = false;
+            document.getElementById('prodImageUrl').placeholder = 'Keep current image or paste a replacement URL';
+            document.getElementById('publishStockForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            lucide.createIcons();
+            showToast('Edit the product details, then select Save Changes.');
+        }
+
+        function cancelProductEdit() {
+            editingProductId = null;
+            uploadedGarmentDataUrl = '';
+            const form = document.getElementById('publishStockForm');
+            form.reset();
+            document.getElementById('manualColorOverride').checked = false;
+            document.getElementById('prodImageFile').required = true;
+            document.getElementById('prodImageUrl').placeholder = 'Or paste image URL (https://...)';
+            document.getElementById('uploadPreviewContainer').classList.add('hidden');
+            document.getElementById('uploadPreviewImg').src = '';
+            document.getElementById('cancelProductEditBtn').classList.add('hidden');
+            document.getElementById('publishProductBtn').innerHTML =
+                '<i data-lucide="plus-circle" class="w-4 h-4 text-champagne-200"></i> Publish Garment';
+            updateOwnerSubcategoryOptions();
+            lucide.createIcons();
+        }
+
+        async function handlePublishStock(event) {
+            event.preventDefault();
+            if (!isOwnerUnlocked) return;
+
+            const name = document.getElementById('prodName').value.trim();
+            const category = document.getElementById('prodCategory').value;
+            const subcategory = document.getElementById('prodSubcategory').value;
+            const price = parseFloat(document.getElementById('prodPrice').value);
+            const sizesRaw = document.getElementById('prodSizes').value;
+            const imageUrlInput = document.getElementById('prodImageUrl').value.trim();
+            const description = document.getElementById('prodDescription').value.trim();
+            const color = document.getElementById('prodColor').value;
+            const mrp = Number(document.getElementById('prodMrp')?.value || 0);
+            const isTrending = document.getElementById('prodTrending')?.checked ?? true;
+            const sizes = sizesRaw.split(',').map(s => s.trim()).filter(Boolean);
+            const editingProduct = editingProductId
+                ? products.find(p => String(p.id) === String(editingProductId))
+                : null;
+
+            if (!name || !category || !subcategory || !Number.isFinite(price) || price < 1 || !sizes.length || !description || !color) {
+                showToast('Please complete all required product fields.');
+                return;
+            }
+
+            try {
+                showToast(editingProduct ? 'Saving product changes...' : 'Uploading garment to global catalog...');
+                const rawSource = uploadedGarmentDataUrl || imageUrlInput || editingProduct?.image || '';
+                const finalImage = rawSource
+                    ? await uploadGarmentImageToStorage(rawSource)
+                    : '';
+
+                const productData = {
+                    name,
+                    category,
+                    subcategory,
+                    price,
+                    sizes,
+                    description: `${description}\n[GLAMOUR_COLOR:${color}]${mrp > price ? `\n[GLAMOUR_MRP:${mrp}]` : ''}`
+                };
+                if (finalImage) productData.image = finalImage;
+
+                if (editingProduct) {
+                    const { data, error } = await supabaseClient
+                        .from('products')
+                        .update(productData)
+                        .eq('id', editingProductId)
+                        .select()
+                        .single();
+
+                    if (error) throw error;
+                    const updatedProduct = data || { ...editingProduct, ...productData };
+                    products = products.map(p =>
+                        String(p.id) === String(editingProductId) ? updatedProduct : p
+                    );
+                    setProductTrendingFlag(editingProductId, isTrending);
+                    showToast(`Updated "${updatedProduct.name}" successfully!`);
+                } else {
+                    const newProduct = {
+                        id: 'prod-' + Date.now(),
+                        sku: 'ATL-' + Math.floor(100 + Math.random() * 900),
+                        ...productData,
+                        image: finalImage || 'https://placehold.co/800x1000/f4f2ed/141413?text=Studio+Garment'
+                    };
+
+                    const { error } = await supabaseClient
+                        .from('products')
+                        .insert([newProduct]);
+
+                    if (error) throw error;
+
+                    products.unshift(newProduct);
+                    setProductTrendingFlag(newProduct.id, isTrending);
+                    showToast(`Published "${newProduct.name}" worldwide!`);
+                }
+
+                saveProductsCache();
+                renderTrendingDock();
+                renderCatalog();
+                renderOwnerStockList();
+                cancelProductEdit();
+            } catch (err) {
+                console.error('Failed to save garment:', err);
+                const detail = err?.message || err?.error_description || String(err);
+                showToast(`Failed to save garment: ${detail}`);
+            }
+        }
+
+        async function deleteProduct(productId) {
+            if (!isOwnerUnlocked) return;
+            try {
+                const { error } = await supabaseClient
+                    .from('products')
+                    .delete()
+                    .eq('id', productId);
+
+                if (error) throw error;
+
+                products = products.filter(p => p.id !== productId);
+                setProductTrendingFlag(productId, false);
+                saveProductsCache();
+                renderTrendingDock();
+                renderCatalog();
+                renderOwnerStockList();
+                showToast('Garment removed from global stock.');
+            } catch (err) {
+                console.error(err);
+                showToast('Could not delete garment from cloud database.');
+            }
+        }
+
+        async function resetDemoCatalog() {
+            if (!isOwnerUnlocked) return;
+            try {
+                showToast('Restoring sample stock in cloud...');
+                const { error } = await supabaseClient
+                    .from('products')
+                    .upsert(DEFAULT_PRODUCTS);
+
+                if (error) throw error;
+
+                await loadProductsFromCloud();
+                renderTrendingDock();
+                renderCatalog();
+                renderOwnerStockList();
+                showToast('Restored default boutique sample stock!');
+            } catch (err) {
+                console.error(err);
+                showToast('Could not restore sample stock in Supabase.');
+            }
+        }
+
+        function renderOwnerStockList() {
+            const list = document.getElementById('ownerStockList');
+            const countEl = document.getElementById('ownerStockCount');
+            countEl.textContent = products.length;
+            const sizeOptions = products.reduce((sum, p) => sum + (Array.isArray(p.sizes) ? p.sizes.length : 0), 0);
+            const departments = new Set(products.map(p => p.category).filter(Boolean)).size;
+            const dashProducts = document.getElementById('ownerDashProducts');
+            const dashSizes = document.getElementById('ownerDashSizes');
+            const dashDepartments = document.getElementById('ownerDashDepartments');
+            if (dashProducts) dashProducts.textContent = products.length;
+            if (dashSizes) dashSizes.textContent = sizeOptions;
+            if (dashDepartments) dashDepartments.textContent = departments;
+
+            list.innerHTML = products.map(p => `
+                <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-alabaster dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <img src="${p.image}" alt="" class="w-10 h-12 object-cover rounded-lg bg-white border border-stone-200 shrink-0">
+                        <div class="min-w-0">
+                            <p class="text-xs font-semibold text-obsidian dark:text-stone-100 truncate">${escapeHtml(p.name)}</p>
+                            <p class="text-[11px] text-stone-500 dark:text-stone-400">${escapeHtml(p.category)}${p.subcategory ? ' › ' + escapeHtml(p.subcategory) : ''} • ${formatINR(p.price)} • ${escapeHtml(p.sku)}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="startProductEdit('${p.id}')" class="p-1.5 text-stone-500 hover:text-obsidian dark:hover:text-white rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors" title="Edit garment">
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" onclick="deleteProduct('${p.id}')" class="p-1.5 text-stone-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors" title="Delete garment">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function saveToCustomerWardrobe() {
+            if (!selectedProduct) return;
+            toggleFavoriteProduct(selectedProduct.id);
+        }
+
+        function reserveItem() {
+            if (!selectedProduct) return;
+            const userNote = currentCustomer ? ` for ${currentCustomer.email}` : '';
+            showToast(`Reserved ${selectedProduct.name} (Size ${selectedSize})${userNote}!`);
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+
+            // Always lock the Owner Portal when it is closed.
+            if (modalId === 'ownerModal') {
+                isOwnerUnlocked = false;
+                const lockIcon = document.getElementById('ownerLockIcon');
+                if (lockIcon) {
+                    lockIcon.setAttribute('data-lucide', 'lock');
+                    lucide.createIcons();
+                }
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3800);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
