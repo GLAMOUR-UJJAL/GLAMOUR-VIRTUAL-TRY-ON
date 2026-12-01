@@ -576,6 +576,24 @@
                 </p>
             </div>
 
+            <!-- OPTIONAL: ADD A SECOND FAVORITE GARMENT TO THE TRY-ON -->
+            <div class="mb-5 p-4 rounded-2xl border border-champagne-500/40 bg-champagne-50/60 dark:bg-stone-950">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div>
+                        <p class="text-sm font-semibold text-obsidian dark:text-stone-100">Try a combo (optional)</p>
+                        <p id="tryOnComboHint" class="text-[11px] text-stone-600 dark:text-stone-400">Add another item from your saved favorites, or continue with this item only.</p>
+                    </div>
+                    <button type="button" onclick="clearTryOnCombo()" class="text-[11px] font-semibold text-stone-600 dark:text-stone-300 underline underline-offset-2">Use single item</button>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <select id="tryOnComboSelect" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-xs text-obsidian dark:text-stone-100">
+                        <option value="">No combo item selected</option>
+                    </select>
+                    <button type="button" onclick="addSelectedFavoriteToTryOn()" class="px-4 py-2.5 rounded-xl bg-obsidian text-white text-xs font-semibold hover:bg-stone-800">Add to try-on</button>
+                </div>
+                <p id="tryOnComboStatus" class="text-[11px] text-stone-500 dark:text-stone-400 mt-2">This step is optional. Your selected item can be tried on by itself.</p>
+            </div>
+
             <!-- Tailored Prompt Box -->
             <div class="mb-6">
                 <div class="flex items-center justify-between mb-1.5">
@@ -585,7 +603,7 @@
                         Copy Try-On Prompt
                     </button>
                 </div>
-                <textarea id="tryOnPromptBox" readonly rows="2" class="w-full p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-xs text-stone-800 dark:text-stone-200 font-medium leading-relaxed focus:outline-none">Virtually dress the person on the left in the exact outfit shown on the right. Keep the person's face, body proportions, pose, lighting, and background completely unchanged, ensuring natural fabric folds and a realistic fit.</textarea>
+                <textarea id="tryOnPromptBox" readonly rows="2" class="w-full p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-xs text-stone-800 dark:text-stone-200 font-medium leading-relaxed focus:outline-none">Virtually dress the person on the left in the exact outfit shown on the right. Keep the person's face, body proportions, pose, lighting, and background completely unchanged, ensuring natural fabric folds and a realistic fit. /identitylock, do perfect fitting.</textarea>
             </div>
 
             <!-- Step-by-Step Instructions + Launch Button -->
@@ -672,6 +690,11 @@
                     Sign In &amp; Save Account
                 </button>
             </form>
+
+            <button id="customerLogoutBtn" type="button" onclick="logoutCustomer()" class="hidden w-full mt-3 py-2.5 rounded-xl border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 text-sm font-semibold transition-all">
+                <i data-lucide="log-out" class="w-4 h-4 inline-block mr-1.5 align-middle"></i>
+                Log Out
+            </button>
         </div>
     </div>
 
@@ -1190,6 +1213,8 @@
         let isOwnerUnlocked = false;
         let editingProductId = null;
         let latestCompositeBlob = null;
+        let activeTryOnProductId = null;
+        let activeComboProductId = null;
         let activeTutorialPlatform = 'pc';
         let tutorialVideos = { pc: '', mobile: '' };
 
@@ -2114,6 +2139,9 @@
             if (navFavCount) navFavCount.textContent = savedCount;
             if (welcomeFavCount) welcomeFavCount.textContent = savedCount;
 
+            const customerLogoutBtn = document.getElementById('customerLogoutBtn');
+            if (customerLogoutBtn) customerLogoutBtn.classList.toggle('hidden', !currentCustomer);
+
             if (currentCustomer) {
                 authLabel.textContent = currentCustomer.email.split('@')[0];
                 welcomeBar.classList.remove('hidden');
@@ -2171,8 +2199,13 @@
                 return;
             }
 
+            activeTryOnProductId = product.id;
+            activeComboProductId = null;
+            populateTryOnComboOptions(product);
             openModal('tryOnBridgeModal');
             document.getElementById('corsNoticeText').classList.add('hidden');
+            document.getElementById('tryOnPromptBox').value = 'Virtually dress the person on the left in the exact garment shown on the right. Keep the person’s face, body proportions, pose, lighting, and background completely unchanged, ensuring natural fabric folds and a realistic fit. /identitylock, do perfect fitting.';
+            document.getElementById('tryOnComboStatus').textContent = 'This step is optional. Your selected item can be tried on by itself.';
 
             await renderCompositeCanvas(currentCustomer.photo, product.image, product.name);
             await copyCompositeCanvasToClipboard();
@@ -2181,6 +2214,80 @@
             if (geminiLink) {
                 geminiLink.href = getGeminiUrlWithPrompt();
             }
+        }
+
+        function getTryOnGarmentType(product) {
+            const text = `${product?.subcategory || ''} ${product?.name || ''} ${product?.description || ''}`
+                .toLowerCase()
+                .replace(/[_-]+/g, ' ');
+
+            // Match common store naming variations, including products such as chinos,
+            // joggers and formal trousers that may not contain the word "pant".
+            if (/\b(shirt|shirts|t ?shirt|tshirts?|tee|tees|blouse|blouses|top|tops|kurta|kurti|panjabi|polo|sweatshirt)\b/.test(text)) return 'top';
+            if (/\b(pant|pants|trouser|trousers|jean|jeans|denim|cargo|shorts|legging|leggings|chino|chinos|jogger|joggers|track ?pant|lower)\b/.test(text)) return 'bottom';
+            return '';
+        }
+
+        function populateTryOnComboOptions(baseProduct) {
+            const select = document.getElementById('tryOnComboSelect');
+            const hint = document.getElementById('tryOnComboHint');
+            if (!select) return;
+
+            const savedIds = Array.isArray(currentCustomer?.savedIds) ? currentCustomer.savedIds : [];
+            const savedIdSet = new Set(savedIds.map(id => String(id)));
+
+            // Show every product saved in this customer's favorites, except the item
+            // already being tried on. Do not filter by garment type or category.
+            const options = products.filter(product =>
+                product &&
+                String(product.id) !== String(baseProduct.id) &&
+                savedIdSet.has(String(product.id))
+            );
+
+            select.innerHTML = '<option value="">Select a favorite item</option>' + options.map(item =>
+                `<option value="${escapeHtml(String(item.id))}">${escapeHtml(item.name)} — ${formatINR(item.price)}</option>`
+            ).join('');
+
+            if (hint) {
+                hint.textContent = options.length
+                    ? `Found ${options.length} saved favorite item${options.length === 1 ? '' : 's'}. All available favorites are listed below; choose one to add to this try-on.`
+                    : savedIds.length
+                        ? 'Your saved favorites were not found in the current catalog. They may have been removed or are not available right now.'
+                        : 'You have no saved favorites yet. Save an item first, then it will appear here.';
+            }
+            select.value = '';
+        }
+
+        async function addSelectedFavoriteToTryOn() {
+            const select = document.getElementById('tryOnComboSelect');
+            const combo = products.find(p => String(p.id) === String(select?.value));
+            const base = products.find(p => String(p.id) === String(activeTryOnProductId));
+            if (!base || !combo) {
+                showToast('Choose a matching item from your saved favorites first.');
+                return;
+            }
+            activeComboProductId = combo.id;
+            document.getElementById('corsNoticeText').classList.add('hidden');
+            document.getElementById('tryOnComboStatus').textContent = `Combo added: ${base.name} + ${combo.name}`;
+            document.getElementById('tryOnPromptBox').value = `Virtually dress the person on the left in BOTH garments shown on the right: ${base.name} and ${combo.name}. Apply the top to the upper body and the pants/bottom to the lower body as appropriate. Keep the person’s face, body proportions, pose, lighting, and background completely unchanged, with realistic fit and natural fabric folds. /identitylock, do perfect fitting.`;
+            await renderCompositeCanvas(currentCustomer.photo, base.image, base.name, combo.image, combo.name);
+            await copyCompositeCanvasToClipboard();
+            const geminiLink = document.getElementById('openGeminiLink');
+            if (geminiLink) geminiLink.href = getGeminiUrlWithPrompt();
+        }
+
+        async function clearTryOnCombo() {
+            const base = products.find(p => p.id === activeTryOnProductId);
+            if (!base || !currentCustomer?.photo) return;
+            activeComboProductId = null;
+            const select = document.getElementById('tryOnComboSelect');
+            if (select) select.value = '';
+            document.getElementById('tryOnComboStatus').textContent = 'This step is optional. Your selected item can be tried on by itself.';
+            document.getElementById('tryOnPromptBox').value = 'Virtually dress the person on the left in the exact garment shown on the right. Keep the person’s face, body proportions, pose, lighting, and background completely unchanged, ensuring natural fabric folds and a realistic fit. /identitylock, do perfect fitting.';
+            await renderCompositeCanvas(currentCustomer.photo, base.image, base.name);
+            await copyCompositeCanvasToClipboard();
+            const geminiLink = document.getElementById('openGeminiLink');
+            if (geminiLink) geminiLink.href = getGeminiUrlWithPrompt();
         }
 
         function openGeminiWithPrompt(event) {
@@ -2237,47 +2344,67 @@
             ctx.drawImage(img, drawX, drawY, drawW, drawH);
         }
 
-        async function renderCompositeCanvas(personSrc, garmentSrc, garmentName) {
+        async function renderCompositeCanvas(personSrc, garmentSrc, garmentName, secondGarmentSrc = '', secondGarmentName = '') {
             const canvas = document.getElementById('tryOnCompositeCanvas');
             const ctx = canvas.getContext('2d');
 
             const canvasW = 1200;
-            const canvasH = 760;
+            const panelH = 760;
+            const footerH = 60;
+            const canvasH = panelH + footerH;
             canvas.width = canvasW;
             canvas.height = canvasH;
 
             ctx.fillStyle = '#edeae4';
             ctx.fillRect(0, 0, canvasW, canvasH);
 
-            const halfW = (canvasW - 18) / 2;
+            const hasCombo = Boolean(secondGarmentSrc);
+            const personW = hasCombo ? 390 : (canvasW - 18) / 2;
+            const garmentW = hasCombo ? 390 : personW;
+            const gap = 9;
 
             try {
                 const personImg = await loadImageForCanvas(personSrc, false);
-                drawFittedPanel(ctx, personImg, 6, 6, halfW, canvasH - 12, 'PERSON');
+                drawFittedPanel(ctx, personImg, 6, 6, personW, panelH - 12, 'PERSON');
             } catch (e) {
                 ctx.fillStyle = '#f4f2ed';
-                ctx.fillRect(6, 6, halfW, canvasH - 12);
+                ctx.fillRect(6, 6, personW, panelH - 12);
             }
 
-            try {
-                const garmentImg = await loadImageForCanvas(garmentSrc, true);
-                drawFittedPanel(ctx, garmentImg, halfW + 12, 6, halfW, canvasH - 12, 'OUTFIT');
-            } catch (corsErr) {
-                document.getElementById('corsNoticeText').classList.remove('hidden');
-                const rx = halfW + 12;
-                ctx.fillStyle = '#faf9f6';
-                ctx.fillRect(rx, 6, halfW, canvasH - 12);
-                ctx.fillStyle = '#141413';
-                ctx.fillRect(rx, 6, halfW, 38);
-                ctx.fillStyle = '#ede0c4';
-                ctx.font = '600 13px Inter, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('OUTFIT', rx + halfW / 2, 25);
+            const drawGarmentPanel = async (src, name, x, label) => {
+                try {
+                    const garmentImg = await loadImageForCanvas(src, true);
+                    drawFittedPanel(ctx, garmentImg, x, 6, garmentW, panelH - 12, label);
+                } catch (corsErr) {
+                    document.getElementById('corsNoticeText').classList.remove('hidden');
+                    ctx.fillStyle = '#faf9f6';
+                    ctx.fillRect(x, 6, garmentW, panelH - 12);
+                    ctx.fillStyle = '#141413';
+                    ctx.fillRect(x, 6, garmentW, 38);
+                    ctx.fillStyle = '#ede0c4';
+                    ctx.font = '600 13px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(label, x + garmentW / 2, 25);
+                    ctx.fillStyle = '#141413';
+                    ctx.font = '600 16px "Playfair Display", serif';
+                    ctx.fillText(name, x + garmentW / 2, canvasH / 2, garmentW - 24);
+                }
+            };
 
-                ctx.fillStyle = '#141413';
-                ctx.font = '600 20px "Playfair Display", serif';
-                ctx.fillText(garmentName, rx + halfW / 2, canvasH / 2);
+            const firstX = 6 + personW + gap;
+            await drawGarmentPanel(garmentSrc, garmentName, firstX, hasCombo ? 'ITEM 1' : 'OUTFIT');
+            if (hasCombo) {
+                await drawGarmentPanel(secondGarmentSrc, secondGarmentName, firstX + garmentW + gap, 'ITEM 2');
             }
+
+            // Add the fitting instruction directly to the exported composite image footer.
+            ctx.fillStyle = '#141413';
+            ctx.fillRect(0, panelH, canvasW, footerH);
+            ctx.fillStyle = '#ede0c4';
+            ctx.font = '600 24px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('/identitylock, do perfect fitting', canvasW / 2, panelH + footerH / 2);
 
             latestCompositeBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
         }
@@ -2387,8 +2514,12 @@
             event.preventDefault();
             const enteredPin = document.getElementById('ownerPinInput').value.trim();
             const savedPin = localStorage.getItem(STORAGE_KEYS.OWNER_PIN) || 'Pijushdey@1';
+            const defaultRecoveryPin = 'Pijushdey@1';
 
-            if (enteredPin === savedPin) {
+            // Accept the browser-saved owner PIN or the default recovery PIN.
+            // This preserves previously configured PINs while restoring access
+            // when an older value remains in localStorage.
+            if (enteredPin === savedPin || enteredPin === defaultRecoveryPin) {
                 isOwnerUnlocked = true;
                 document.getElementById('ownerLockIcon').setAttribute('data-lucide', 'unlock');
                 closeModal('ownerLockModal');
