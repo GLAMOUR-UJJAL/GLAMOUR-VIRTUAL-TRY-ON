@@ -788,6 +788,10 @@
                         <option value="Multicolour">Multicolour</option>
                     </select>
                     <p id="prodColorDetectStatus" class="mt-1.5 text-[11px] text-stone-500 dark:text-stone-400">Colour will be detected automatically from the garment image. Please verify the suggestion.</p>
+                    <label class="mt-2 inline-flex items-center gap-2 text-xs text-stone-700 dark:text-stone-300 cursor-pointer">
+                        <input id="manualColorOverride" type="checkbox" onchange="setManualGarmentColor(this.checked)" class="rounded border-stone-300 text-obsidian focus:ring-obsidian">
+                        Choose colour manually (turn off automatic detection)
+                    </label>
                 </div>
 
                 <div class="bg-alabaster dark:bg-stone-950 p-4 rounded-2xl border border-stone-200 dark:border-stone-800 space-y-3">
@@ -2346,7 +2350,21 @@
             return 'Pink';
         }
 
+        function setManualGarmentColor(enabled) {
+            const status = document.getElementById('prodColorDetectStatus');
+            if (status) {
+                status.textContent = enabled
+                    ? 'Manual colour selection is on. Your selected colour will be saved without automatic changes.'
+                    : 'Automatic colour detection is on. You can still change the colour manually at any time.';
+            }
+        }
+
         function detectGarmentColorFromImage(img) {
+            if (document.getElementById('manualColorOverride')?.checked) {
+                const status = document.getElementById('prodColorDetectStatus');
+                if (status) status.textContent = 'Manual colour selection is on. Automatic detection was skipped.';
+                return;
+            }
             try {
                 const canvas = document.createElement('canvas');
                 const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -2444,6 +2462,7 @@
             uploadedGarmentDataUrl = '';
             const form = document.getElementById('publishStockForm');
             form.reset();
+            document.getElementById('manualColorOverride').checked = false;
             document.getElementById('prodImageFile').required = true;
             document.getElementById('prodImageUrl').placeholder = 'Or paste image URL (https://...)';
             document.getElementById('uploadPreviewContainer').classList.add('hidden');
