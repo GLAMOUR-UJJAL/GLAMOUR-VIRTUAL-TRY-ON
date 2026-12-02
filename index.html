@@ -24,8 +24,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Supabase JS v2 -->
+    <!-- Supabase JS v2 (existing product backend) -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Firebase compat SDK (customer authentication only) -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -121,6 +124,44 @@
         .no-scrollbar {
             -ms-overflow-style: none;
             scrollbar-width: none;
+        }
+        body.product-detail-mode > header,
+        body.product-detail-mode > footer {
+            display: none;
+        }
+        body.product-detail-mode main > section:not(#productDetailView) {
+            display: none !important;
+        }
+        body.product-detail-mode main {
+            max-width: 100%;
+            padding-top: 1.5rem;
+            padding-bottom: 2rem;
+        }
+        #productLoadingOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: rgba(20, 19, 18, .78);
+            backdrop-filter: blur(8px);
+        }
+        #productLoadingOverlay[hidden] { display: none; }
+        #productDetailView.detail-enter { animation: glamourDetailEnter .72s cubic-bezier(.2,.75,.25,1) both; }
+        @keyframes glamourDetailEnter {
+            from { opacity: 0; transform: translateY(22px) scale(.985); filter: blur(5px); }
+            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        #detailProductImage { transition: transform .8s cubic-bezier(.2,.7,.2,1), opacity .45s ease; }
+        #detailProductImage:hover { transform: scale(1.035); }
+        .detail-spec-card { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+        .detail-spec-card:hover { transform: translateY(-3px); border-color: rgba(190,160,105,.65); box-shadow: 0 12px 28px rgba(30,24,16,.07); }
+        .detail-section-reveal { animation: glamourDetailEnter .65s .12s both; }
+        @media (prefers-reduced-motion: reduce) {
+            #productDetailView.detail-enter, .detail-section-reveal { animation: none !important; }
+            #detailProductImage, .detail-spec-card { transition: none !important; }
         }
     </style>
 </head>
@@ -354,10 +395,16 @@
 
         <!-- PRODUCT DETAIL VIEW -->
         <section id="productDetailView" class="hidden mb-12 animate-fade-in">
-            <button onclick="closeProductDetail()" class="inline-flex items-center gap-2 text-xs font-medium text-stone-700 dark:text-stone-300 hover:text-obsidian dark:hover:text-white mb-6 px-3.5 py-2 rounded-xl bg-white/95 dark:bg-stone-900/95 border border-champagne-500/30 shadow-sm transition-colors">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                Back to Boutique Catalog
-            </button>
+            <div class="flex flex-wrap items-center gap-2 mb-6">
+                <button type="button" onclick="closeProductDetail()" class="inline-flex items-center gap-2 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:text-obsidian dark:hover:text-white px-4 py-2.5 rounded-xl bg-white/95 dark:bg-stone-900/95 border border-champagne-500/30 shadow-sm transition-colors">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    Back
+                </button>
+                <button type="button" onclick="goToBoutiqueHome()" class="inline-flex items-center gap-2 text-xs font-semibold text-white px-4 py-2.5 rounded-xl bg-obsidian hover:bg-stone-800 border border-champagne-500/40 shadow-sm transition-colors">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    Home
+                </button>
+            </div>
 
             <div class="bg-white/95 dark:bg-stone-900/95 backdrop-blur-sm rounded-3xl border border-champagne-500/30 shadow-md overflow-hidden">
                 <div class="grid grid-cols-1 lg:grid-cols-12">
@@ -385,6 +432,31 @@
                             <p id="detailDescription" class="text-sm text-stone-600 dark:text-stone-300 leading-relaxed mb-6">
                                 Garment description.
                             </p>
+
+                            <div class="mb-7">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <span class="w-7 h-px bg-champagne-500"></span>
+                                    <h3 class="text-[11px] font-bold uppercase tracking-[.2em] text-stone-500 dark:text-stone-400">Product details</h3>
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                    <div class="detail-spec-card rounded-2xl border border-stone-200 dark:border-stone-700 bg-stone-50/80 dark:bg-stone-950/60 p-3">
+                                        <span class="text-[10px] uppercase tracking-wider text-stone-400">Colour</span>
+                                        <p id="detailColour" class="mt-1 text-xs font-semibold text-obsidian dark:text-stone-100">Not specified</p>
+                                    </div>
+                                    <div class="detail-spec-card rounded-2xl border border-stone-200 dark:border-stone-700 bg-stone-50/80 dark:bg-stone-950/60 p-3">
+                                        <span class="text-[10px] uppercase tracking-wider text-stone-400">Fabric</span>
+                                        <p id="detailFabric" class="mt-1 text-xs font-semibold text-obsidian dark:text-stone-100">Not specified</p>
+                                    </div>
+                                    <div class="detail-spec-card rounded-2xl border border-stone-200 dark:border-stone-700 bg-stone-50/80 dark:bg-stone-950/60 p-3">
+                                        <span class="text-[10px] uppercase tracking-wider text-stone-400">Fit</span>
+                                        <p id="detailFit" class="mt-1 text-xs font-semibold text-obsidian dark:text-stone-100">Not specified</p>
+                                    </div>
+                                    <div class="detail-spec-card rounded-2xl border border-stone-200 dark:border-stone-700 bg-stone-50/80 dark:bg-stone-950/60 p-3">
+                                        <span class="text-[10px] uppercase tracking-wider text-stone-400">Care</span>
+                                        <p id="detailCare" class="mt-1 text-xs font-semibold text-obsidian dark:text-stone-100">Not specified</p>
+                                    </div>
+                                </div>
+                            </div>
 
                             <div class="mb-7">
                                 <div class="flex items-center justify-between mb-2">
@@ -429,6 +501,28 @@
                     </div>
                 </div>
             </div>
+
+            <section class="detail-section-reveal mt-7 rounded-3xl border border-champagne-500/25 bg-white/95 dark:bg-stone-900/95 p-6 sm:p-8 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-[.22em] text-champagne-600 dark:text-champagne-200">The GLAMOUR community</span>
+                        <h3 class="font-serif text-2xl text-obsidian dark:text-stone-50 mt-1">Customer reviews</h3>
+                        <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">Honest feedback from customers who have experienced this piece.</p>
+                    </div>
+                    <div class="inline-flex items-center gap-2 rounded-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-700 px-3 py-2 text-[11px] text-stone-500 dark:text-stone-400">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-champagne-600"></i>
+                        Verified reviews only
+                    </div>
+                </div>
+                <div id="detailReviewsEmpty" class="rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 bg-stone-50/70 dark:bg-stone-950/50 px-5 py-8 text-center">
+                    <div class="mx-auto mb-3 w-11 h-11 rounded-full bg-champagne-100 dark:bg-stone-800 flex items-center justify-center">
+                        <i data-lucide="message-square-heart" class="w-5 h-5 text-champagne-700 dark:text-champagne-200"></i>
+                    </div>
+                    <p class="font-serif text-lg text-obsidian dark:text-stone-100">No customer reviews yet</p>
+                    <p class="max-w-md mx-auto mt-1.5 text-xs leading-relaxed text-stone-500 dark:text-stone-400">Customer feedback will appear here when review collection is connected. We never display made-up ratings or testimonials.</p>
+                </div>
+                <div id="detailReviewsList" class="hidden space-y-3"></div>
+            </section>
         </section>
 
         <!-- CATALOG GRID SECTION -->
@@ -665,11 +759,23 @@
                 Sign in with your email to save your favorite outfits in your account. You can also upload a full-body photo now or later for virtual try-on.
             </p>
 
-            <form onsubmit="handleCustomerSave(event)" class="space-y-4">
+            <div class="flex gap-2 mb-4">
+                <button type="button" id="customerLoginModeBtn" onclick="setCustomerAuthMode('login')" class="flex-1 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold">Log In</button>
+                <button type="button" id="customerRegisterModeBtn" onclick="setCustomerAuthMode('register')" class="flex-1 py-2 rounded-xl border border-stone-300 dark:border-stone-700 text-xs font-semibold">Create Account</button>
+            </div>
+            <form onsubmit="handleCustomerSave(event)" class="space-y-4" id="customerAuthForm">
                 <div>
                     <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Email Address *</label>
-                    <input type="email" id="customerEmailInput" required placeholder="you@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    <input type="email" id="customerEmailInput" required autocomplete="email" inputmode="email" maxlength="254" placeholder="you@gmail.com" aria-describedby="customerEmailHelp" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    <p id="customerEmailHelp" class="mt-1.5 text-[11px] text-stone-500 dark:text-stone-400">Enter a valid email address, such as name@example.com.</p>
                 </div>
+                <div id="customerPasswordWrap">
+                    <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Password *</label>
+                    <input type="password" id="customerPasswordInput" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    <p id="customerPasswordHelp" class="mt-1.5 text-[11px] text-stone-500 dark:text-stone-400">Use at least 6 characters.</p>
+                </div>
+                <button type="button" id="customerForgotPasswordBtn" onclick="sendCustomerPasswordReset()" class="text-xs text-champagne-600 dark:text-champagne-200 underline underline-offset-2">Forgot password?</button>
+                <p id="customerAuthNotice" class="hidden text-xs rounded-xl p-3 bg-amber-50 text-amber-800 border border-amber-200" role="status" aria-live="polite"></p>
 
                 <div class="bg-alabaster dark:bg-stone-950 p-4 rounded-2xl border border-stone-200 dark:border-stone-800">
                     <div class="flex items-center justify-between mb-2">
@@ -689,8 +795,8 @@
                     </div>
                 </div>
 
-                <button type="submit" class="w-full py-3 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-sm font-semibold shadow-sm transition-all">
-                    Sign In &amp; Save Account
+                <button type="submit" id="customerAuthSubmitBtn" class="w-full py-3 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-sm font-semibold shadow-sm transition-all">
+                    Log In &amp; Continue
                 </button>
             </form>
 
@@ -859,6 +965,21 @@
                     </label>
                 </div>
 
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Fabric / Material</label>
+                        <input type="text" id="prodFabric" placeholder="e.g. 100% cotton, linen blend" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Fit</label>
+                        <input type="text" id="prodFit" placeholder="e.g. Regular, slim, relaxed" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Care Instructions</label>
+                        <input type="text" id="prodCare" placeholder="e.g. Gentle machine wash" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    </div>
+                </div>
+
                 <div class="bg-alabaster dark:bg-stone-950 p-4 rounded-2xl border border-stone-200 dark:border-stone-800 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-1">
                         <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300">High-Res Garment Image *</label>
@@ -991,12 +1112,34 @@
         <span id="toastMessage">Action completed.</span>
     </div>
 
+    <div id="productLoadingOverlay" hidden role="status" aria-live="polite">
+        <div class="max-w-sm w-full text-center bg-[#fbf8f2] dark:bg-stone-900 rounded-3xl border border-champagne-500/40 p-8 shadow-2xl">
+            <div class="w-12 h-12 mx-auto mb-4 rounded-full border-4 border-champagne-200 border-t-obsidian dark:border-t-champagne-200 animate-spin"></div>
+            <p class="font-serif text-xl text-obsidian dark:text-stone-100 mb-2">Preparing your selection</p>
+            <p class="text-xs text-stone-600 dark:text-stone-300">Your product details will open in 3 seconds…</p>
+        </div>
+    </div>
+
     <script>
         const SUPABASE_URL = 'https://iwgumzqfzknpxivbaerl.supabase.co';
         const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_NraIwZILYFw026SNJgPmRQ_UXB7Iz7K';
         const GARMENT_BUCKET = 'GARMENTS';
 
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+        // Firebase is used only for customer identity. Existing Supabase product/owner code remains unchanged.
+        const firebaseConfig = {
+            apiKey: "AIzaSyCaW8UhdwXgsXnP46-1nI9V1g7Gb8MmGTY",
+            authDomain: "glamour-authenticate.firebaseapp.com",
+            projectId: "glamour-authenticate",
+            storageBucket: "glamour-authenticate.firebasestorage.app",
+            messagingSenderId: "992430682737",
+            appId: "1:992430682737:web:bbfdf82e985fbf45d121d0"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const firebaseAuth = firebase.auth();
+        let customerAuthMode = 'login';
+
 
         const CATEGORY_TREE = {
             Gentswear: [
@@ -1239,7 +1382,7 @@
             showPromoPopupOnEntry();
             loadTutorialVideosFromStorage();
             await loadProductsFromCloud();
-            await loadCustomerFromStorage();
+            await initFirebaseCustomerAuth();
             updateOwnerSubcategoryOptions();
             renderSubcategoryBar();
             renderTrendingDock();
@@ -1972,6 +2115,8 @@
             renderCatalog();
         }
 
+        let productOpenTimer = null;
+
         function resetToCatalog(e) {
             if (e) e.preventDefault();
             document.getElementById('searchInput').value = '';
@@ -1982,32 +2127,61 @@
             const product = products.find(p => p.id === productId);
             if (!product) return;
 
-            selectedProduct = product;
-            selectedSize = product.sizes[Math.floor(product.sizes.length / 2)] || product.sizes[0] || 'M';
+            // Prevent multiple clicks from opening overlapping detail transitions.
+            if (productOpenTimer) clearTimeout(productOpenTimer);
+            const overlay = document.getElementById('productLoadingOverlay');
+            overlay.hidden = false;
 
-            document.getElementById('detailProductImage').src = product.image;
-            document.getElementById('detailCategory').textContent = product.subcategory
-                ? `${product.category} • ${product.subcategory}`
-                : product.category;
-            document.getElementById('detailSku').textContent = `SKU: ${product.sku}`;
-            document.getElementById('detailTitle').textContent = product.name;
-            const mrp = getProductMrp(product);
-            document.getElementById('detailPrice').innerHTML = `${formatINR(product.price)}${mrp ? ` <span class="ml-2 text-base text-stone-400 line-through font-normal">${formatINR(mrp)}</span> <span class="text-xs text-emerald-700 font-semibold">SALE</span>` : ''}`;
-            document.getElementById('detailDescription').textContent = getProductDescription(product);
+            productOpenTimer = setTimeout(() => {
+                productOpenTimer = null;
+                selectedProduct = product;
+                selectedSize = product.sizes[Math.floor(product.sizes.length / 2)] || product.sizes[0] || 'M';
 
-            renderSizeButtons(product.sizes);
-            updateDetailFavoriteButton(product.id);
+                document.getElementById('detailProductImage').src = product.image;
+                document.getElementById('detailCategory').textContent = product.subcategory
+                    ? `${product.category} • ${product.subcategory}`
+                    : product.category;
+                document.getElementById('detailSku').textContent = `SKU: ${product.sku}`;
+                document.getElementById('detailTitle').textContent = product.name;
+                const mrp = getProductMrp(product);
+                document.getElementById('detailPrice').innerHTML = `${formatINR(product.price)}${mrp ? ` <span class="ml-2 text-base text-stone-400 line-through font-normal">${formatINR(mrp)}</span> <span class="text-xs text-emerald-700 font-semibold">SALE</span>` : ''}`;
+                document.getElementById('detailDescription').textContent = getProductDescription(product);
+                document.getElementById('detailColour').textContent = getProductColour(product) || 'Not specified';
+                document.getElementById('detailFabric').textContent = getProductMeta(product, 'FABRIC') || 'Not specified';
+                document.getElementById('detailFit').textContent = getProductMeta(product, 'FIT') || 'Not specified';
+                document.getElementById('detailCare').textContent = getProductMeta(product, 'CARE') || 'Not specified';
 
-            document.getElementById('heroBanner').classList.add('hidden');
-            document.getElementById('productDetailView').classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            lucide.createIcons();
+                renderSizeButtons(product.sizes);
+                updateDetailFavoriteButton(product.id);
+
+                document.getElementById('heroBanner').classList.add('hidden');
+                const detailView = document.getElementById('productDetailView');
+                detailView.classList.remove('hidden', 'detail-enter');
+                void detailView.offsetWidth;
+                detailView.classList.add('detail-enter');
+                document.body.classList.add('product-detail-mode');
+                overlay.hidden = true;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                lucide.createIcons();
+            }, 3000);
         }
 
         function closeProductDetail() {
+            if (productOpenTimer) {
+                clearTimeout(productOpenTimer);
+                productOpenTimer = null;
+            }
+            document.getElementById('productLoadingOverlay').hidden = true;
             selectedProduct = null;
+            document.body.classList.remove('product-detail-mode');
             document.getElementById('productDetailView').classList.add('hidden');
             document.getElementById('heroBanner').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goToBoutiqueHome() {
+            closeProductDetail();
+            resetToCatalog();
         }
 
         function renderSizeButtons(sizes) {
@@ -2066,61 +2240,222 @@
             reader.readAsDataURL(file);
         }
 
+        // Validate the email's structure before allowing a customer account to be saved.
+        // This checks syntax and domain formatting; it cannot prove that the mailbox exists.
+        function isValidCustomerEmail(value) {
+            const email = String(value || '').trim();
+            if (!email || email.length > 254 || /\\s/.test(email)) return false;
+
+            const atIndex = email.indexOf('@');
+            if (atIndex <= 0 || atIndex !== email.lastIndexOf('@')) return false;
+
+            const local = email.slice(0, atIndex);
+            const domain = email.slice(atIndex + 1);
+            if (local.length > 64 || domain.length > 253) return false;
+            if (local.startsWith('.') || local.endsWith('.') || local.includes('..')) return false;
+            if (!/^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+$/.test(local)) return false;
+
+            const labels = domain.split('.');
+            if (labels.length < 2) return false;
+            if (labels.some(label =>
+                !label || label.length > 63 ||
+                !/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(label)
+            )) return false;
+
+            const tld = labels[labels.length - 1];
+            return /^[A-Za-z]{2,63}$/.test(tld);
+        }
+
+        function validateCustomerEmailField(showMessage = true) {
+            const input = document.getElementById('customerEmailInput');
+            const help = document.getElementById('customerEmailHelp');
+            if (!input) return false;
+
+            const email = input.value.trim();
+            const valid = isValidCustomerEmail(email);
+            input.setCustomValidity(valid || !email ? '' : 'Please enter a valid email address with a correctly formatted domain.');
+            input.classList.toggle('border-red-500', !!email && !valid);
+            input.classList.toggle('border-green-600', !!email && valid);
+
+            if (help && showMessage) {
+                help.textContent = !email
+                    ? 'Enter a valid email address, such as name@example.com.'
+                    : valid
+                        ? 'Email address format looks valid.'
+                        : 'Please enter a valid email address, including a domain such as .com or .in.';
+                help.classList.toggle('text-red-600', !!email && !valid);
+                help.classList.toggle('text-green-700', !!email && valid);
+            }
+            return valid;
+        }
+
+        // Give immediate feedback while the customer types.
+        document.addEventListener('DOMContentLoaded', () => {
+            const emailInput = document.getElementById('customerEmailInput');
+            if (emailInput) {
+                emailInput.addEventListener('input', () => validateCustomerEmailField(true));
+                emailInput.addEventListener('blur', () => validateCustomerEmailField(true));
+            }
+        });
+
+        function setCustomerAuthMode(mode) {
+            customerAuthMode = mode === 'register' ? 'register' : 'login';
+            const loginBtn = document.getElementById('customerLoginModeBtn');
+            const registerBtn = document.getElementById('customerRegisterModeBtn');
+            const submitBtn = document.getElementById('customerAuthSubmitBtn');
+            const password = document.getElementById('customerPasswordInput');
+            const passwordHelp = document.getElementById('customerPasswordHelp');
+            const forgot = document.getElementById('customerForgotPasswordBtn');
+            const photoSection = document.getElementById('customerPhotoFile')?.closest('.bg-alabaster');
+            if (loginBtn && registerBtn) {
+                loginBtn.className = customerAuthMode === 'login' ? 'flex-1 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold' : 'flex-1 py-2 rounded-xl border border-stone-300 dark:border-stone-700 text-xs font-semibold';
+                registerBtn.className = customerAuthMode === 'register' ? 'flex-1 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold' : 'flex-1 py-2 rounded-xl border border-stone-300 dark:border-stone-700 text-xs font-semibold';
+            }
+            if (submitBtn) submitBtn.textContent = customerAuthMode === 'register' ? 'Create Account & Send Verification' : 'Log In & Continue';
+            if (password) password.autocomplete = customerAuthMode === 'register' ? 'new-password' : 'current-password';
+            if (passwordHelp) passwordHelp.textContent = customerAuthMode === 'register' ? 'Use at least 6 characters.' : 'Enter your account password.';
+            if (forgot) forgot.classList.toggle('hidden', customerAuthMode !== 'login');
+            if (photoSection) photoSection.classList.toggle('hidden', customerAuthMode !== 'register' && !currentCustomer);
+            const notice = document.getElementById('customerAuthNotice');
+            if (notice) notice.classList.add('hidden');
+        }
+
+        function showCustomerAuthNotice(message, isError = false) {
+            const notice = document.getElementById('customerAuthNotice');
+            if (!notice) return;
+            notice.textContent = message;
+            notice.classList.remove('hidden', 'bg-amber-50', 'text-amber-800', 'border-amber-200', 'bg-red-50', 'text-red-700', 'border-red-200');
+            notice.classList.add('border', ...(isError ? ['bg-red-50','text-red-700','border-red-200'] : ['bg-amber-50','text-amber-800','border-amber-200']));
+        }
+
+        function friendlyFirebaseError(error) {
+            const map = {
+                'auth/email-already-in-use': 'An account already exists with this email. Please log in instead.',
+                'auth/invalid-email': 'Please enter a valid email address.',
+                'auth/weak-password': 'Please choose a stronger password with at least 6 characters.',
+                'auth/user-not-found': 'No account was found with this email. Please create an account first.',
+                'auth/wrong-password': 'The password is incorrect. Try again or reset your password.',
+                'auth/invalid-credential': 'The email or password is incorrect.',
+                'auth/too-many-requests': 'Too many attempts. Please wait and try again later.',
+                'auth/network-request-failed': 'Network error. Check your internet connection and try again.',
+                'auth/operation-not-allowed': 'Email/Password sign-in is not enabled in Firebase Authentication.'
+            };
+            return map[error?.code] || error?.message || 'Something went wrong. Please try again.';
+        }
+
         async function handleCustomerSave(event) {
             event.preventDefault();
-            const email = document.getElementById('customerEmailInput').value.trim();
-            if (!email) return;
-
-            const existingAccounts = getSavedCustomerAccounts();
-            const existingAccount = existingAccounts[email.toLowerCase()] || {};
-            const cloudIds = await fetchCloudFavoritesForEmail(email);
-
-            const photoToSave =
-                pendingCustomerPhotoDataUrl ||
-                (currentCustomer && currentCustomer.email.toLowerCase() === email.toLowerCase() ? currentCustomer.photo : '') ||
-                existingAccount.photo ||
-                '';
-
-            if (pendingTryOnProductId && !photoToSave) {
-                showToast('Please upload your full-body photo to generate your virtual fit!');
+            const emailInput = document.getElementById('customerEmailInput');
+            const passwordInput = document.getElementById('customerPasswordInput');
+            const rawEmail = emailInput.value.trim();
+            const password = passwordInput.value;
+            if (!isValidCustomerEmail(rawEmail)) {
+                validateCustomerEmailField(true);
+                emailInput.reportValidity();
+                emailInput.focus();
+                showToast('Please enter a valid email address.');
                 return;
             }
+            if (!password || password.length < 6) {
+                passwordInput.focus();
+                showCustomerAuthNotice('Please enter a password with at least 6 characters.', true);
+                return;
+            }
+            const email = rawEmail.toLowerCase();
+            const submit = document.getElementById('customerAuthSubmitBtn');
+            submit.disabled = true;
+            submit.textContent = 'Please wait…';
+            try {
+                if (customerAuthMode === 'register') {
+                    const credential = await firebaseAuth.createUserWithEmailAndPassword(email, password);
+                    await credential.user.sendEmailVerification();
+                    await firebaseAuth.signOut();
+                    showCustomerAuthNotice('Account created! We sent a verification link to ' + email + '. Open that email and click the link, then return here and log in. Check Spam/Junk if you cannot find it.');
+                    setCustomerAuthMode('login');
+                    emailInput.value = email;
+                    passwordInput.value = '';
+                    showToast('Verification email sent. Please verify before logging in.');
+                    return;
+                }
 
-            const mergedSavedIds = Array.from(new Set([
-                ...(existingAccount.savedIds || []),
-                ...(cloudIds || []),
-                ...(currentCustomer && currentCustomer.email.toLowerCase() === email.toLowerCase() ? (currentCustomer.savedIds || []) : [])
-            ]));
+                const credential = await firebaseAuth.signInWithEmailAndPassword(email, password);
+                if (!credential.user.emailVerified) {
+                    try { await credential.user.sendEmailVerification(); } catch (_) {}
+                    await firebaseAuth.signOut();
+                    showCustomerAuthNotice('Your email is not verified yet. We have requested another verification email. Open the link in your inbox (or Spam/Junk), then log in again.');
+                    return;
+                }
+                await activateFirebaseCustomer(credential.user);
+            } catch (error) {
+                showCustomerAuthNotice(friendlyFirebaseError(error), true);
+            } finally {
+                submit.disabled = false;
+                submit.textContent = customerAuthMode === 'register' ? 'Create Account & Send Verification' : 'Log In & Continue';
+            }
+        }
 
-            currentCustomer = {
-                email,
-                photo: photoToSave,
-                savedIds: mergedSavedIds
-            };
+        async function sendCustomerPasswordReset() {
+            const email = document.getElementById('customerEmailInput').value.trim().toLowerCase();
+            if (!isValidCustomerEmail(email)) {
+                showCustomerAuthNotice('Enter your registered email address first.', true);
+                return;
+            }
+            try {
+                await firebaseAuth.sendPasswordResetEmail(email);
+                showCustomerAuthNotice('If an account exists for this email, Firebase will send a password-reset link. Check your inbox and Spam/Junk.');
+            } catch (error) {
+                showCustomerAuthNotice(friendlyFirebaseError(error), true);
+            }
+        }
 
+        async function activateFirebaseCustomer(user) {
+            if (!user || !user.emailVerified) return;
+            const email = user.email.toLowerCase();
+            const existingAccounts = getSavedCustomerAccounts();
+            const existingAccount = existingAccounts[email] || {};
+            const cloudIds = await fetchCloudFavoritesForEmail(email);
+            const sameCustomer = currentCustomer && currentCustomer.email.toLowerCase() === email;
+            const photoToSave = pendingCustomerPhotoDataUrl || (sameCustomer ? currentCustomer.photo : '') || existingAccount.photo || '';
+            const mergedSavedIds = Array.from(new Set([...(existingAccount.savedIds || []), ...(cloudIds || []), ...(sameCustomer ? (currentCustomer.savedIds || []) : [])]));
+            currentCustomer = { uid: user.uid, email, photo: photoToSave, savedIds: mergedSavedIds, emailVerified: true };
             persistCustomerAccount(currentCustomer);
             updateCustomerUI();
             renderTrendingDock();
             renderCatalog();
             closeModal('customerModal');
-            showToast(`Signed in as ${currentCustomer.email}!`);
-
+            showToast('Logged in as ' + email + '.');
             if (pendingFavoriteProductId) {
                 const favId = pendingFavoriteProductId;
                 pendingFavoriteProductId = null;
-                if (!currentCustomer.savedIds.includes(favId)) {
-                    toggleFavoriteProduct(favId);
-                }
+                if (!currentCustomer.savedIds.includes(favId)) toggleFavoriteProduct(favId);
             }
-
             if (pendingTryOnProductId) {
                 const prodId = pendingTryOnProductId;
                 pendingTryOnProductId = null;
-                launchZeroApiTryOn(prodId);
+                if (currentCustomer.photo) launchZeroApiTryOn(prodId);
+                else { openModal('customerModal'); showToast('Upload your try-on photo to continue.'); }
             }
         }
 
-        function logoutCustomer() {
+        async function initFirebaseCustomerAuth() {
+            // Do not restore the old email-only local session as an authenticated customer.
+            currentCustomer = null;
+            localStorage.removeItem(STORAGE_KEYS.CUSTOMER);
+            updateCustomerUI();
+            firebaseAuth.onAuthStateChanged(async user => {
+                if (user && user.emailVerified) {
+                    await activateFirebaseCustomer(user);
+                } else {
+                    currentCustomer = null;
+                    updateCustomerUI();
+                    renderTrendingDock();
+                    renderCatalog();
+                }
+            });
+        }
+
+        async function logoutCustomer() {
+            try { await firebaseAuth.signOut(); } catch (error) { showToast(friendlyFirebaseError(error)); }
             currentCustomer = null;
             pendingCustomerPhotoDataUrl = '';
             localStorage.removeItem(STORAGE_KEYS.CUSTOMER);
@@ -2559,14 +2894,18 @@
 
         function getProductDescription(product) {
             return (product.description || '')
-                .replace(/\n?\[GLAMOUR_COLOR:[^\]]+\]/g, '')
-                .replace(/\n?\[GLAMOUR_MRP:[^\]]+\]/g, '')
+                .replace(/\n?\[GLAMOUR_(?:COLOR|MRP|FABRIC|FIT|CARE):[^\]]+\]/gi, '')
                 .trim();
         }
 
-        function getProductColour(product) {
-            const match = (product.description || '').match(/\[GLAMOUR_COLOR:([^\]]+)\]/i);
+        function getProductMeta(product, key) {
+            const safeKey = String(key || '').replace(/[^A-Z]/gi, '').toUpperCase();
+            const match = (product.description || '').match(new RegExp('\\[GLAMOUR_' + safeKey + ':([^\\]]+)\\]', 'i'));
             return match ? match[1].trim() : '';
+        }
+
+        function getProductColour(product) {
+            return getProductMeta(product, 'COLOR');
         }
 
         function getProductMrp(product) {
@@ -2732,6 +3071,9 @@
             document.getElementById('prodMrp').value = getProductMrp(product) || '';
             document.getElementById('prodSizes').value = Array.isArray(product.sizes) ? product.sizes.join(', ') : '';
             document.getElementById('prodColor').value = getProductColour(product) || '';
+            document.getElementById('prodFabric').value = getProductMeta(product, 'FABRIC');
+            document.getElementById('prodFit').value = getProductMeta(product, 'FIT');
+            document.getElementById('prodCare').value = getProductMeta(product, 'CARE');
             document.getElementById('prodDescription').value = getProductDescription(product);
             document.getElementById('prodImageUrl').value = product.image || '';
             document.getElementById('prodImageFile').value = '';
@@ -2755,6 +3097,7 @@
             const form = document.getElementById('publishStockForm');
             form.reset();
             document.getElementById('manualColorOverride').checked = false;
+            ['prodFabric', 'prodFit', 'prodCare'].forEach(id => { const field = document.getElementById(id); if (field) field.value = ''; });
             document.getElementById('prodImageFile').required = true;
             document.getElementById('prodImageUrl').placeholder = 'Or paste image URL (https://...)';
             document.getElementById('uploadPreviewContainer').classList.add('hidden');
@@ -2778,6 +3121,9 @@
             const imageUrlInput = document.getElementById('prodImageUrl').value.trim();
             const description = document.getElementById('prodDescription').value.trim();
             const color = document.getElementById('prodColor').value;
+            const fabric = document.getElementById('prodFabric').value.trim();
+            const fit = document.getElementById('prodFit').value.trim();
+            const care = document.getElementById('prodCare').value.trim();
             const mrp = Number(document.getElementById('prodMrp')?.value || 0);
             const isTrending = document.getElementById('prodTrending')?.checked ?? true;
             const sizes = sizesRaw.split(',').map(s => s.trim()).filter(Boolean);
@@ -2803,7 +3149,7 @@
                     subcategory,
                     price,
                     sizes,
-                    description: `${description}\n[GLAMOUR_COLOR:${color}]${mrp > price ? `\n[GLAMOUR_MRP:${mrp}]` : ''}`
+                    description: `${description}\n[GLAMOUR_COLOR:${color}]${fabric ? `\n[GLAMOUR_FABRIC:${fabric}]` : ''}${fit ? `\n[GLAMOUR_FIT:${fit}]` : ''}${care ? `\n[GLAMOUR_CARE:${care}]` : ''}${mrp > price ? `\n[GLAMOUR_MRP:${mrp}]` : ''}`
                 };
                 if (finalImage) productData.image = finalImage;
 
@@ -2945,6 +3291,7 @@
 
         function openModal(modalId) {
             document.getElementById(modalId).classList.remove('hidden');
+            if (modalId === 'customerModal') setCustomerAuthMode(currentCustomer ? 'register' : 'login');
             lucide.createIcons();
         }
 
