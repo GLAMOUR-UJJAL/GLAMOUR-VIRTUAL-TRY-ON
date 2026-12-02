@@ -160,9 +160,34 @@
         .detail-spec-card { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
         .detail-spec-card:hover { transform: translateY(-3px); border-color: rgba(190,160,105,.65); box-shadow: 0 12px 28px rgba(30,24,16,.07); }
         .detail-section-reveal { animation: glamourDetailEnter .65s .12s both; }
+
+        /* Subtle premium hover animation for the category/style filter pills */
+        #subcategoryBar button {
+            position: relative;
+            transform: scale(1);
+            transform-origin: center;
+            transition: transform .22s cubic-bezier(.2,.75,.25,1),
+                        box-shadow .22s ease,
+                        border-color .22s ease,
+                        background-color .22s ease;
+            will-change: transform;
+        }
+        #subcategoryBar button:hover {
+            transform: scale(1.07);
+            z-index: 2;
+            box-shadow: 0 5px 14px rgba(20, 19, 18, .13);
+        }
+        #subcategoryBar button:active {
+            transform: scale(1.02);
+        }
+        #subcategoryBar button:focus-visible {
+            outline: 2px solid rgba(197, 160, 89, .85);
+            outline-offset: 3px;
+        }
         @media (prefers-reduced-motion: reduce) {
             #productDetailView.detail-enter, .detail-section-reveal { animation: none !important; }
-            #detailProductImage, .detail-spec-card { transition: none !important; }
+            #detailProductImage, .detail-spec-card,
+            #subcategoryBar button { transition: none !important; }
         }
     </style>
 </head>
