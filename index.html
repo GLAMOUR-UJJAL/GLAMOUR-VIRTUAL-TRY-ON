@@ -770,8 +770,11 @@
                     <p id="customerEmailHelp" class="mt-1.5 text-[11px] text-stone-500 dark:text-stone-400">Enter a valid email address, such as name@example.com.</p>
                 </div>
                 <div id="customerPasswordWrap">
-                    <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Password *</label>
-                    <input type="password" id="customerPasswordInput" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5" for="customerPasswordInput">Password *</label>
+                    <div class="flex w-full">
+                        <input type="password" id="customerPasswordInput" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-l-xl rounded-r-none bg-white dark:bg-stone-950 border border-r-0 border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                        <button type="button" id="customerPasswordVisibilityBtn" onclick="toggleCustomerPasswordVisibility()" aria-label="Show password" aria-pressed="false" class="px-3 py-2.5 rounded-r-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs font-semibold text-champagne-600 dark:text-champagne-200 hover:bg-stone-50 dark:hover:bg-stone-900 focus:outline-none focus:ring-2 focus:ring-champagne-500/40">Show</button>
+                    </div>
                     <p id="customerPasswordHelp" class="mt-1.5 text-[11px] text-stone-500 dark:text-stone-400">Use at least 6 characters.</p>
                 </div>
                 <button type="button" id="customerForgotPasswordBtn" onclick="sendCustomerPasswordReset()" class="text-xs text-champagne-600 dark:text-champagne-200 underline underline-offset-2">Forgot password?</button>
@@ -1035,7 +1038,7 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300">Mobile Tutorial Video (.mp4 / .webm or path/URL)</label>
+                        <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300">Mobile Tutorial Video (.mp4 / .webm or Google Drive share link)</label>
                         <input type="file" id="mobileVideoFile" accept="video/mp4,video/webm,video/*" onchange="handleTutorialVideoFile(event, 'mobile')" class="block w-full text-[11px] text-stone-600 dark:text-stone-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-obsidian file:text-white cursor-pointer">
                         <input type="text" id="mobileVideoUrlInput" placeholder="./mobile-howto.mp4 or https://..." class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-obsidian dark:text-stone-100 focus:outline-none">
                     </div>
@@ -1493,6 +1496,10 @@
             } catch (err) {
                 console.error(err);
             }
+            // Set the supplied Google Drive tutorial as the default for Mobile Guide only.
+            if (!tutorialVideos.mobile) {
+                tutorialVideos.mobile = 'https://drive.google.com/file/d/10L_bFqnrBEGVHExDmeiAHB7Bs7Dmg3mn/view?usp=sharing';
+            }
             const pcInput = document.getElementById('pcVideoUrlInput');
             const mobileInput = document.getElementById('mobileVideoUrlInput');
             if (pcInput && tutorialVideos.pc && !tutorialVideos.pc.startsWith('data:')) {
@@ -1568,9 +1575,19 @@
             }
 
             if (src) {
-                container.innerHTML = `
-                    <video src="${src}" controls playsinline class="w-full h-full object-contain rounded-xl bg-black"></video>
-                `;
+                // Google Drive share links need the Drive preview iframe; direct video URLs
+                // and locally uploaded data URLs continue to use the native video player.
+                const driveMatch = src.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+                if (driveMatch) {
+                    const drivePreviewUrl = `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+                    container.innerHTML = `
+                        <iframe src="${drivePreviewUrl}" title="${activeTutorialPlatform === 'mobile' ? 'Mobile' : 'PC'} Try-On Tutorial" class="w-full h-full rounded-xl bg-black" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <video src="${src}" controls playsinline class="w-full h-full object-contain rounded-xl bg-black"></video>
+                    `;
+                }
             } else {
                 container.innerHTML = `
                     <div class="w-12 h-12 rounded-2xl bg-champagne-500/20 border border-champagne-500/40 flex items-center justify-center mb-3">
@@ -2297,6 +2314,17 @@
                 emailInput.addEventListener('blur', () => validateCustomerEmailField(true));
             }
         });
+
+        function toggleCustomerPasswordVisibility() {
+            const password = document.getElementById('customerPasswordInput');
+            const button = document.getElementById('customerPasswordVisibilityBtn');
+            if (!password || !button) return;
+            const shouldShow = password.type === 'password';
+            password.type = shouldShow ? 'text' : 'password';
+            button.textContent = shouldShow ? 'Hide' : 'Show';
+            button.setAttribute('aria-label', shouldShow ? 'Hide password' : 'Show password');
+            button.setAttribute('aria-pressed', shouldShow ? 'true' : 'false');
+        }
 
         function setCustomerAuthMode(mode) {
             customerAuthMode = mode === 'register' ? 'register' : 'login';
