@@ -831,9 +831,11 @@
     </div>
 
     <!-- PRIVATE CUSTOMER WEBSITE CHAT -->
-    <div id="customerChatLauncher" class="hidden fixed bottom-5 right-5 z-[55]">
-        <button onclick="openCustomerChat()" class="rounded-full bg-obsidian text-white px-5 py-3.5 shadow-2xl border border-champagne-500/60 flex items-center gap-2 hover:bg-stone-800">
-            <i data-lucide="message-circle" class="w-5 h-5 text-champagne-200"></i><span class="text-sm font-semibold">Chat with GLAMOUR</span>
+    <div id="customerChatLauncher" class="hidden fixed bottom-7 right-5 z-[55] group">
+        <button type="button" onclick="openCustomerChat()" aria-label="Open GLAMOUR customer chat" title="Open GLAMOUR chat" class="relative w-14 h-14 rounded-full bg-obsidian text-champagne-200 shadow-2xl border border-champagne-400/80 flex items-center justify-center hover:bg-stone-800 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-champagne-400 focus:ring-offset-2 transition-all duration-300">
+            <i data-lucide="message-circle" class="w-6 h-6"></i>
+            <span class="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-champagne-400 border-2 border-obsidian" aria-hidden="true"></span>
+            <span class="pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded-full bg-obsidian text-champagne-100 border border-champagne-500/60 px-4 py-2 text-xs font-semibold tracking-[0.16em] shadow-xl opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0 transition-all duration-300">CHAT WITH GLAMOUR</span>
         </button>
     </div>
     <div id="customerChatPanel" class="hidden fixed bottom-20 right-4 sm:right-6 z-[60] w-[min(92vw,390px)] h-[min(70vh,560px)] bg-white dark:bg-stone-900 border border-champagne-500/50 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
@@ -908,8 +910,8 @@
     <!-- ===================================================================== -->
     <!-- MODAL 4: SHOP OWNER STOCK PORTAL (UNLOCKED)                           -->
     <!-- ===================================================================== -->
-    <div id="ownerModal" class="fixed inset-0 z-50 hidden bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 max-w-2xl w-full p-6 sm:p-8 shadow-2xl my-auto animate-fade-in max-h-[90vh] overflow-y-auto">
+    <div id="ownerModal" class="fixed inset-0 z-[100] hidden bg-white dark:bg-stone-950 overflow-y-auto">
+        <div class="bg-white dark:bg-stone-950 border-0 w-full min-h-full p-4 sm:p-8 lg:p-10 shadow-none animate-fade-in overflow-y-auto">
             <div class="flex items-center justify-between pb-4 border-b border-stone-100 dark:border-stone-800 mb-6">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-obsidian text-champagne-200 flex items-center justify-center">
