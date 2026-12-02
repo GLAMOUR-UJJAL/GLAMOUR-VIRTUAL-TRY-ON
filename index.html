@@ -910,8 +910,8 @@
     <!-- ===================================================================== -->
     <!-- MODAL 4: SHOP OWNER STOCK PORTAL (UNLOCKED)                           -->
     <!-- ===================================================================== -->
-    <div id="ownerModal" class="fixed inset-0 z-50 hidden bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 max-w-2xl w-full p-6 sm:p-8 shadow-2xl my-auto animate-fade-in max-h-[90vh] overflow-y-auto">
+    <div id="ownerModal" class="fixed inset-0 z-[100] hidden bg-white dark:bg-stone-950 overflow-y-auto">
+        <div class="bg-white dark:bg-stone-950 border-0 w-full min-h-full p-4 sm:p-8 lg:p-10 shadow-none animate-fade-in overflow-y-auto">
             <div class="flex items-center justify-between pb-4 border-b border-stone-100 dark:border-stone-800 mb-6">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-obsidian text-champagne-200 flex items-center justify-center">
@@ -2445,13 +2445,6 @@
             return map[error?.code] || error?.message || 'Something went wrong. Please try again.';
         }
 
-        // On Firebase Spark, a signed-in user can delete their own unverified account.
-        // This check runs when that user next attempts to log in (not as a background timer).
-        function isUnverifiedAccountExpired(user) {
-            const createdAt = Date.parse(user?.metadata?.creationTime || '');
-            return Number.isFinite(createdAt) && Date.now() - createdAt >= 10 * 60 * 1000;
-        }
-
         async function handleCustomerSave(event) {
             event.preventDefault();
             const emailInput = document.getElementById('customerEmailInput');
@@ -2489,15 +2482,9 @@
 
                 const credential = await firebaseAuth.signInWithEmailAndPassword(email, password);
                 if (!credential.user.emailVerified) {
-                    if (isUnverifiedAccountExpired(credential.user)) {
-                        // This is the currently signed-in user, so Firebase allows self-deletion.
-                        await credential.user.delete();
-                        showCustomerAuthNotice('This unverified account was older than 10 minutes and has now been deleted. Please create your account again and verify your email within 10 minutes.');
-                        return;
-                    }
                     try { await credential.user.sendEmailVerification(); } catch (_) {}
                     await firebaseAuth.signOut();
-                    showCustomerAuthNotice('Your email is not verified yet. We have sent another verification email. Please verify within 10 minutes of registration, then log in again.');
+                    showCustomerAuthNotice('Your email is not verified yet. We have requested another verification email. Open the link in your inbox (or Spam/Junk), then log in again.');
                     return;
                 }
                 await activateFirebaseCustomer(credential.user);
@@ -2575,9 +2562,6 @@
                 if (user && user.emailVerified) {
                     await activateFirebaseCustomer(user);
                 } else {
-                    if (user && isUnverifiedAccountExpired(user)) {
-                        try { await user.delete(); } catch (cleanupError) { console.warn('Could not delete this expired unverified account from this browser session.', cleanupError); }
-                    }
                     currentCustomer = null;
                     updateCustomerUI();
                     renderTrendingDock();
