@@ -831,15 +831,12 @@
     </div>
 
     <!-- PRIVATE CUSTOMER WEBSITE CHAT -->
-    <div id="customerChatLauncher" class="hidden fixed bottom-5 left-5 z-[55]">
-        <button type="button" onclick="openCustomerChat()" aria-label="Chat with GLAMOUR" title="Chat with GLAMOUR" class="group flex items-center gap-0 rounded-full bg-[#171717] text-white p-2.5 shadow-2xl border border-[#D6B36A] hover:bg-[#242424] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D6B36A] focus-visible:ring-offset-2 transition-all duration-300">
-            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#242424] border border-[#D6B36A]/70">
-                <i data-lucide="message-circle" class="w-5 h-5 text-[#E5C47D]"></i>
-            </span>
-            <span class="max-w-0 overflow-hidden whitespace-nowrap opacity-0 text-sm font-semibold text-[#F3DDAA] transition-all duration-300 ease-out group-hover:max-w-[180px] group-hover:opacity-100 group-hover:ml-2 group-focus-visible:max-w-[180px] group-focus-visible:opacity-100 group-focus-visible:ml-2">Chat with GLAMOUR</span>
+    <div id="customerChatLauncher" class="hidden fixed bottom-5 right-5 z-[55]">
+        <button onclick="openCustomerChat()" class="rounded-full bg-obsidian text-white px-5 py-3.5 shadow-2xl border border-champagne-500/60 flex items-center gap-2 hover:bg-stone-800">
+            <i data-lucide="message-circle" class="w-5 h-5 text-champagne-200"></i><span class="text-sm font-semibold">Chat with GLAMOUR</span>
         </button>
     </div>
-    <div id="customerChatPanel" class="hidden fixed bottom-20 left-4 sm:left-6 z-[60] w-[min(92vw,390px)] h-[min(70vh,560px)] bg-white dark:bg-stone-900 border border-champagne-500/50 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+    <div id="customerChatPanel" class="hidden fixed bottom-20 right-4 sm:right-6 z-[60] w-[min(92vw,390px)] h-[min(70vh,560px)] bg-white dark:bg-stone-900 border border-champagne-500/50 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
         <div class="bg-obsidian text-white p-4 flex items-center justify-between">
             <div><p class="font-semibold text-sm">GLAMOUR Customer Support</p><p class="text-[10px] text-stone-300">Private website conversation</p></div>
             <button onclick="closeCustomerChat()" aria-label="Close chat" class="p-1.5 rounded-lg hover:bg-white/10"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -2641,8 +2638,12 @@
         }
 
         function isOwnerAccount() {
-            const email = (firebaseAuth.currentUser?.email || '').toLowerCase();
-            return GLAMOUR_OWNER_EMAIL !== 'SET_OWNER_EMAIL_HERE' && email === GLAMOUR_OWNER_EMAIL.toLowerCase();
+            const user = firebaseAuth.currentUser;
+            const email = (user?.email || '').toLowerCase();
+            return !!user
+                && user.emailVerified === true
+                && GLAMOUR_OWNER_EMAIL !== 'SET_OWNER_EMAIL_HERE'
+                && email === GLAMOUR_OWNER_EMAIL.toLowerCase();
         }
 
         function updateChatAvailability() {
@@ -3092,15 +3093,20 @@
         }
 
         function requestOwnerAccess() {
-            if (isOwnerUnlocked) {
-                renderOwnerStockList();
-                openModal('ownerModal');
-            } else {
-                document.getElementById('ownerPinInput').value = '';
-                document.getElementById('pinErrorMsg').classList.add('hidden');
-                openModal('ownerLockModal');
-                setTimeout(() => document.getElementById('ownerPinInput').focus(), 100);
+            // The verified owner Firebase account is the sole access check.
+            // Do not allow customer accounts to reach the Owner Portal or PIN screen.
+            if (!isOwnerAccount()) {
+                showToast('Owner Portal is available only to the verified owner account.');
+                return;
             }
+
+            isOwnerUnlocked = true;
+            const lockIcon = document.getElementById('ownerLockIcon');
+            if (lockIcon) lockIcon.setAttribute('data-lucide', 'unlock');
+            renderOwnerStockList();
+            openModal('ownerModal');
+            if (window.lucide) lucide.createIcons();
+            showToast('Welcome, Owner. Owner Portal opened.');
         }
 
         function handleOwnerPinUnlock(event) {
