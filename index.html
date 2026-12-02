@@ -29,6 +29,7 @@
     <!-- Firebase compat SDK (customer authentication only) -->
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -306,6 +307,9 @@
                     <i data-lucide="heart" class="w-3.5 h-3.5 fill-rose-500 text-rose-500"></i>
                     <span>My Favorites</span>
                 </button>
+                <button onclick="openCustomerProfileEditor()" class="text-xs font-medium px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200 transition-colors inline-flex items-center gap-1.5">
+                    <i data-lucide="user-round" class="w-3.5 h-3.5"></i><span>My Profile</span>
+                </button>
                 <button onclick="openModal('customerModal')" class="text-xs font-medium px-3 py-1.5 rounded-xl bg-champagne-100 hover:bg-champagne-200 text-obsidian border border-champagne-500/30 transition-colors inline-flex items-center gap-1.5">
                     <i data-lucide="camera" class="w-3.5 h-3.5 text-champagne-600"></i>
                     <span id="updatePhotoBtnText">Upload Lookbook Photo</span>
@@ -551,13 +555,13 @@
                     <p class="text-xs text-stone-600 dark:text-stone-400 mt-0.5">Watch the guide for your device or upload your own PC &amp; Mobile videos inside the Owner Portal.</p>
                 </div>
                 <div class="inline-flex bg-[#efe9dd] dark:bg-stone-800 p-1 rounded-xl border border-champagne-500/25 self-start sm:self-auto">
-                    <button type="button" id="videoTabPc" onclick="switchTutorialPlatform('pc')" class="px-4 py-2 rounded-lg text-xs font-semibold bg-obsidian text-champagne-200 transition-all inline-flex items-center gap-1.5">
-                        <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
-                        PC Guide
-                    </button>
-                    <button type="button" id="videoTabMobile" onclick="switchTutorialPlatform('mobile')" class="px-4 py-2 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-300 transition-all inline-flex items-center gap-1.5">
+                    <button type="button" id="videoTabMobile" onclick="switchTutorialPlatform('mobile')" class="px-4 py-2 rounded-lg text-xs font-semibold bg-obsidian text-champagne-200 transition-all inline-flex items-center gap-1.5">
                         <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
                         Mobile Guide
+                    </button>
+                    <button type="button" id="videoTabPc" onclick="switchTutorialPlatform('pc')" class="px-4 py-2 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-300 transition-all inline-flex items-center gap-1.5">
+                        <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+                        PC Guide
                     </button>
                 </div>
             </div>
@@ -585,6 +589,7 @@
                 <button onclick="openFavoritesModal()" class="hover:text-obsidian dark:hover:text-white underline underline-offset-4">My Saved Favorites</button>
                 <button onclick="openModal('customerModal')" class="hover:text-obsidian dark:hover:text-white underline underline-offset-4">My Account &amp; Photo</button>
                 <button onclick="requestOwnerAccess()" class="hover:text-obsidian dark:hover:text-white underline underline-offset-4">Owner Stock Portal</button>
+                <a href="https://wa.me/919475138049" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 font-semibold no-underline"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp</a>
             </div>
             <div class="w-full text-center pt-3 border-t border-champagne-500/20">
                 <p class="text-xs text-stone-700 dark:text-stone-300">
@@ -810,6 +815,39 @@
         </div>
     </div>
 
+    <!-- CUSTOMER PROFILE NAME EDITOR -->
+    <div id="customerProfileModal" class="fixed inset-0 z-[70] hidden bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <form onsubmit="saveCustomerProfileName(event)" class="bg-white dark:bg-stone-900 rounded-3xl border border-champagne-500/40 max-w-sm w-full p-6 shadow-2xl">
+            <h3 class="font-serif text-2xl font-semibold text-obsidian dark:text-stone-50 mb-1">Your GLAMOUR Profile</h3>
+            <p id="profileNameIntro" class="text-xs text-stone-500 dark:text-stone-400 mb-4">Enter your name to complete your customer profile.</p>
+            <label for="customerProfileNameInput" class="block text-xs font-semibold mb-1.5">Full Name *</label>
+            <input id="customerProfileNameInput" type="text" required minlength="2" maxlength="60" autocomplete="name" placeholder="Enter your full name" class="w-full px-3.5 py-3 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm">
+            <p id="profileNameError" class="hidden text-xs text-red-600 mt-2"></p>
+            <div class="flex gap-2 mt-4">
+                <button id="profileNameCancelBtn" type="button" onclick="closeCustomerProfileEditor()" class="hidden flex-1 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-xs font-semibold">Cancel</button>
+                <button id="profileNameSaveBtn" type="submit" class="flex-1 py-2.5 rounded-xl bg-obsidian text-white text-xs font-semibold">Save Profile</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- PRIVATE CUSTOMER WEBSITE CHAT -->
+    <div id="customerChatLauncher" class="hidden fixed bottom-5 right-5 z-[55]">
+        <button onclick="openCustomerChat()" class="rounded-full bg-obsidian text-white px-5 py-3.5 shadow-2xl border border-champagne-500/60 flex items-center gap-2 hover:bg-stone-800">
+            <i data-lucide="message-circle" class="w-5 h-5 text-champagne-200"></i><span class="text-sm font-semibold">Chat with GLAMOUR</span>
+        </button>
+    </div>
+    <div id="customerChatPanel" class="hidden fixed bottom-20 right-4 sm:right-6 z-[60] w-[min(92vw,390px)] h-[min(70vh,560px)] bg-white dark:bg-stone-900 border border-champagne-500/50 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+        <div class="bg-obsidian text-white p-4 flex items-center justify-between">
+            <div><p class="font-semibold text-sm">GLAMOUR Customer Support</p><p class="text-[10px] text-stone-300">Private website conversation</p></div>
+            <button onclick="closeCustomerChat()" aria-label="Close chat" class="p-1.5 rounded-lg hover:bg-white/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div id="customerChatMessages" class="flex-1 overflow-y-auto p-3 space-y-2 bg-stone-50 dark:bg-stone-950" aria-live="polite"><p class="text-xs text-stone-500 text-center py-6">Your messages with GLAMOUR will appear here.</p></div>
+        <form onsubmit="sendCustomerChatMessage(event)" class="p-3 border-t border-stone-200 dark:border-stone-700 flex gap-2">
+            <input id="customerChatInput" maxlength="1000" required placeholder="Type your message..." class="min-w-0 flex-1 px-3 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-sm outline-none">
+            <button type="submit" class="px-4 rounded-xl bg-obsidian text-white text-xs font-semibold">Send</button>
+        </form>
+    </div>
+
     <!-- ===================================================================== -->
     <!-- MODAL 2B: CUSTOMER SAVED FAVORITES / LOOKBOOK MODAL                   -->
     <!-- ===================================================================== -->
@@ -903,6 +941,18 @@
                 <div class="rounded-2xl bg-alabaster dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3"><p class="text-[10px] uppercase tracking-wide text-stone-500">Quantity tracking</p><p class="text-xs font-semibold mt-1">Not configured</p></div>
             </div>
             <p class="text-[11px] text-stone-500 dark:text-stone-400 mb-4">Inventory overview updates from your current product catalogue. Exact low-stock alerts need per-size quantity tracking in the database.</p>
+            <section class="mb-6 rounded-2xl border border-champagne-500/40 bg-alabaster dark:bg-stone-950 p-4">
+                <div class="flex items-center justify-between gap-3 mb-3"><div><h4 class="font-semibold text-sm">Customer Website Chat</h4><p class="text-[11px] text-stone-500">Read and reply to registered customers</p></div><button type="button" onclick="loadOwnerChatInbox()" class="px-3 py-2 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs">Refresh</button></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div id="ownerChatInbox" class="space-y-2 max-h-56 overflow-y-auto"><p class="text-xs text-stone-500">Owner inbox will appear after Firebase chat setup.</p></div>
+                    <div class="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 p-3 min-h-40 flex flex-col">
+                        <p id="ownerChatActiveTitle" class="text-xs font-semibold mb-2">Select a customer conversation</p>
+                        <div id="ownerChatMessages" class="flex-1 max-h-40 overflow-y-auto space-y-2 text-xs"></div>
+                        <form onsubmit="sendOwnerChatReply(event)" class="flex gap-2 mt-3"><input id="ownerChatReplyInput" maxlength="1000" placeholder="Write a reply..." class="min-w-0 flex-1 px-2.5 py-2 rounded-lg bg-stone-100 dark:bg-stone-800 text-xs"><button class="px-3 rounded-lg bg-obsidian text-white text-xs" type="submit">Reply</button></form>
+                    </div>
+                </div>
+                <p id="ownerChatSetupNotice" class="text-[10px] text-amber-700 dark:text-amber-300 mt-3">Set your owner email in the code and Firestore rules before enabling private chat.</p>
+            </section>
             <form id="publishStockForm" onsubmit="handlePublishStock(event)" class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div class="sm:col-span-1">
@@ -1141,7 +1191,13 @@
         };
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const firebaseAuth = firebase.auth();
+        const glamourDb = firebase.firestore();
+        // Replace this with the verified Firebase Authentication email used by the shop owner.
+        const GLAMOUR_OWNER_EMAIL = 'glamour.pakhanna@gmail.com';
         let customerAuthMode = 'login';
+        let customerChatUnsubscribe = null;
+        let ownerChatUnsubscribe = null;
+        let activeOwnerChatUid = null;
 
 
         const CATEGORY_TREE = {
@@ -1364,7 +1420,7 @@
         let latestCompositeBlob = null;
         let activeTryOnProductId = null;
         let activeComboProductId = null;
-        let activeTutorialPlatform = 'pc';
+        let activeTutorialPlatform = 'mobile';
         let tutorialVideos = { pc: '', mobile: '' };
 
         function formatINR(amount) {
@@ -1550,14 +1606,10 @@
             activeTutorialPlatform = platform;
             const pcTab = document.getElementById('videoTabPc');
             const mobileTab = document.getElementById('videoTabMobile');
-
-            if (platform === 'pc') {
-                pcTab.className = 'px-4 py-2 rounded-lg text-xs font-semibold bg-obsidian text-champagne-200 transition-all inline-flex items-center gap-1.5';
-                mobileTab.className = 'px-4 py-2 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-300 transition-all inline-flex items-center gap-1.5';
-            } else {
-                mobileTab.className = 'px-4 py-2 rounded-lg text-xs font-semibold bg-obsidian text-champagne-200 transition-all inline-flex items-center gap-1.5';
-                pcTab.className = 'px-4 py-2 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-300 transition-all inline-flex items-center gap-1.5';
-            }
+            const activeClass = 'px-4 py-2 rounded-lg text-xs font-semibold bg-obsidian text-champagne-200 transition-all inline-flex items-center gap-1.5';
+            const inactiveClass = 'px-4 py-2 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-300 transition-all inline-flex items-center gap-1.5';
+            pcTab.className = platform === 'pc' ? activeClass : inactiveClass;
+            mobileTab.className = platform === 'mobile' ? activeClass : inactiveClass;
 
             renderTutorialVideoPlayer();
             lucide.createIcons();
@@ -1757,6 +1809,25 @@
             }).join('');
 
             lucide.createIcons();
+        }
+
+        function observeProductImages() {
+            const images = document.querySelectorAll('#productGrid img[data-lazy-src]');
+            if (!('IntersectionObserver' in window)) {
+                images.forEach(img => { img.src = img.dataset.lazySrc; img.removeAttribute('data-lazy-src'); });
+                return;
+            }
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const img = entry.target;
+                        img.src = img.dataset.lazySrc;
+                        img.removeAttribute('data-lazy-src');
+                        obs.unobserve(img);
+                    }
+                });
+            }, { rootMargin: '100px 0px', threshold: 0.01 });
+            images.forEach(img => observer.observe(img));
         }
 
         function scrollTrendingDock(direction) {
@@ -2037,7 +2108,7 @@
                 return `
                 <article class="group bg-white/95 dark:bg-stone-900/95 backdrop-blur-xs rounded-3xl border border-champagne-500/25 overflow-hidden shadow-sm hover:shadow-md hover:border-champagne-500/60 transition-all flex flex-col">
                     <div onclick="openProductDetail('${product.id}')" class="studio-frame aspect-[4/5] w-full overflow-hidden flex items-center justify-center p-4 cursor-pointer relative">
-                        <img src="${product.image}"
+                        <img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" data-lazy-src="${escapeHtml(product.image)}"
                              alt="${escapeHtml(product.name)}"
                              loading="lazy"
                              class="w-full h-full object-cover rounded-2xl group-hover:scale-[1.03] transition-transform duration-500"
@@ -2086,6 +2157,7 @@
                 </article>
             `;
             }).join('');
+            observeProductImages();
 
             lucide.createIcons();
         }
@@ -2445,13 +2517,25 @@
             const sameCustomer = currentCustomer && currentCustomer.email.toLowerCase() === email;
             const photoToSave = pendingCustomerPhotoDataUrl || (sameCustomer ? currentCustomer.photo : '') || existingAccount.photo || '';
             const mergedSavedIds = Array.from(new Set([...(existingAccount.savedIds || []), ...(cloudIds || []), ...(sameCustomer ? (currentCustomer.savedIds || []) : [])]));
-            currentCustomer = { uid: user.uid, email, photo: photoToSave, savedIds: mergedSavedIds, emailVerified: true };
+            let profileName = '';
+            try {
+                const profileSnap = await glamourDb.collection('users').doc(user.uid).get();
+                profileName = profileSnap.exists ? String(profileSnap.data().name || '').trim() : '';
+            } catch (profileError) {
+                console.warn('Customer profile read failed. Check Firestore setup/rules.', profileError);
+            }
+            currentCustomer = { uid: user.uid, email, profileName, photo: photoToSave, savedIds: mergedSavedIds, emailVerified: true };
             persistCustomerAccount(currentCustomer);
             updateCustomerUI();
             renderTrendingDock();
             renderCatalog();
             closeModal('customerModal');
-            showToast('Logged in as ' + email + '.');
+            if (!profileName) {
+                openCustomerProfileEditor(true);
+                showToast('Please add your name to complete your customer profile.');
+            } else {
+                showToast('Logged in as ' + profileName + '.');
+            }
             if (pendingFavoriteProductId) {
                 const favId = pendingFavoriteProductId;
                 pendingFavoriteProductId = null;
@@ -2463,6 +2547,8 @@
                 if (currentCustomer.photo) launchZeroApiTryOn(prodId);
                 else { openModal('customerModal'); showToast('Upload your try-on photo to continue.'); }
             }
+            updateChatAvailability();
+            if (isOwnerAccount()) loadOwnerChatInbox();
         }
 
         async function initFirebaseCustomerAuth() {
@@ -2485,6 +2571,10 @@
         async function logoutCustomer() {
             try { await firebaseAuth.signOut(); } catch (error) { showToast(friendlyFirebaseError(error)); }
             currentCustomer = null;
+            if (customerChatUnsubscribe) { customerChatUnsubscribe(); customerChatUnsubscribe = null; }
+            if (ownerChatUnsubscribe) { ownerChatUnsubscribe(); ownerChatUnsubscribe = null; }
+            closeCustomerChat();
+            updateChatAvailability();
             pendingCustomerPhotoDataUrl = '';
             localStorage.removeItem(STORAGE_KEYS.CUSTOMER);
             updateCustomerUI();
@@ -2509,9 +2599,9 @@
             if (customerLogoutBtn) customerLogoutBtn.classList.toggle('hidden', !currentCustomer);
 
             if (currentCustomer) {
-                authLabel.textContent = currentCustomer.email.split('@')[0];
+                authLabel.textContent = currentCustomer.profileName || currentCustomer.email.split('@')[0];
                 welcomeBar.classList.remove('hidden');
-                document.getElementById('customerEmailDisplay').textContent = currentCustomer.email;
+                document.getElementById('customerEmailDisplay').textContent = currentCustomer.profileName || currentCustomer.email;
                 document.getElementById('customerEmailInput').value = currentCustomer.email;
 
                 if (currentCustomer.photo) {
@@ -2544,6 +2634,140 @@
                 navThumb.classList.add('hidden');
                 navUserIcon.classList.remove('hidden');
             }
+            updateChatAvailability();
+        }
+
+        function isOwnerAccount() {
+            const email = (firebaseAuth.currentUser?.email || '').toLowerCase();
+            return GLAMOUR_OWNER_EMAIL !== 'SET_OWNER_EMAIL_HERE' && email === GLAMOUR_OWNER_EMAIL.toLowerCase();
+        }
+
+        function updateChatAvailability() {
+            const launcher = document.getElementById('customerChatLauncher');
+            if (launcher) launcher.classList.toggle('hidden', !currentCustomer || isOwnerAccount() || !currentCustomer.profileName);
+        }
+
+        function openCustomerProfileEditor(required = false) {
+            if (!currentCustomer) { openModal('customerModal'); return; }
+            document.getElementById('customerProfileNameInput').value = currentCustomer.profileName || '';
+            document.getElementById('profileNameIntro').textContent = required ? 'Please enter your full name before using GLAMOUR customer chat.' : 'You can update the name shown on your GLAMOUR profile and conversations.';
+            document.getElementById('profileNameCancelBtn').classList.toggle('hidden', required);
+            document.getElementById('customerProfileModal').classList.remove('hidden');
+            document.getElementById('profileNameError').classList.add('hidden');
+            document.getElementById('customerProfileNameInput').focus();
+        }
+
+        function closeCustomerProfileEditor() {
+            if (!currentCustomer?.profileName) return;
+            document.getElementById('customerProfileModal').classList.add('hidden');
+        }
+
+        async function saveCustomerProfileName(event) {
+            event.preventDefault();
+            if (!currentCustomer || !firebaseAuth.currentUser) return;
+            const input = document.getElementById('customerProfileNameInput');
+            const name = input.value.trim().replace(/\s+/g, ' ');
+            const error = document.getElementById('profileNameError');
+            if (name.length < 2 || name.length > 60) { error.textContent = 'Please enter a name between 2 and 60 characters.'; error.classList.remove('hidden'); return; }
+            const button = document.getElementById('profileNameSaveBtn');
+            button.disabled = true; button.textContent = 'Saving…';
+            try {
+                await glamourDb.collection('users').doc(currentCustomer.uid).set({ name, email: currentCustomer.email, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+                currentCustomer.profileName = name;
+                persistCustomerAccount(currentCustomer);
+                updateCustomerUI(); updateChatAvailability();
+                document.getElementById('customerProfileModal').classList.add('hidden');
+                showToast('Your profile name has been saved.');
+                if (isOwnerAccount()) loadOwnerChatInbox();
+            } catch (err) {
+                console.error(err); error.textContent = 'Could not save your name. Please check that Cloud Firestore is enabled and its security rules are installed.'; error.classList.remove('hidden');
+            } finally { button.disabled = false; button.textContent = 'Save Profile'; }
+        }
+
+        function openCustomerChat() {
+            if (!currentCustomer) { openModal('customerModal'); showToast('Please log in to use GLAMOUR chat.'); return; }
+            if (!currentCustomer.profileName) { openCustomerProfileEditor(true); return; }
+            const panel = document.getElementById('customerChatPanel');
+            panel.classList.remove('hidden');
+            renderCustomerChatMessages();
+            if (customerChatUnsubscribe) customerChatUnsubscribe();
+            customerChatUnsubscribe = glamourDb.collection('chats').doc(currentCustomer.uid).collection('messages').orderBy('createdAt', 'asc').limit(100).onSnapshot(snapshot => {
+                const box = document.getElementById('customerChatMessages');
+                box.innerHTML = snapshot.docs.map(doc => renderChatBubble(doc.data(), doc.id)).join('') || '<p class="text-xs text-stone-500 text-center py-6">Start your conversation with GLAMOUR.</p>' ;
+                box.scrollTop = box.scrollHeight;
+            }, err => { console.error(err); showToast('Chat is not ready. Please check Firestore setup and security rules.'); });
+        }
+
+        function renderCustomerChatMessages() {
+            const box = document.getElementById('customerChatMessages');
+            if (box && !box.dataset.ready) { box.innerHTML = '<p class="text-xs text-stone-500 text-center py-6">Loading your conversation…</p>'; box.dataset.ready = '1'; }
+        }
+
+        function renderChatBubble(message) {
+            const mine = message.senderUid === firebaseAuth.currentUser?.uid;
+            const time = message.createdAt?.toDate ? message.createdAt.toDate().toLocaleString() : 'Just now';
+            return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div class="max-w-[85%] rounded-2xl px-3 py-2 ${mine ? 'bg-obsidian text-white' : 'bg-white dark:bg-stone-800 text-stone-800 dark:text-stone-100 border border-stone-200 dark:border-stone-700'}"><p class="text-[10px] font-semibold mb-1 opacity-70">${escapeHtml(message.senderName || 'GLAMOUR')}</p><p class="text-xs whitespace-pre-wrap break-words">${escapeHtml(message.text || '')}</p><p class="text-[9px] opacity-60 mt-1">${escapeHtml(time)}</p></div></div>`;
+        }
+
+        async function sendCustomerChatMessage(event) {
+            event.preventDefault();
+            if (!currentCustomer?.profileName || !firebaseAuth.currentUser) return;
+            const input = document.getElementById('customerChatInput');
+            const message = input.value.trim(); if (!message) return;
+            input.disabled = true;
+            try {
+                const chatRef = glamourDb.collection('chats').doc(currentCustomer.uid);
+                await chatRef.set({ customerUid: currentCustomer.uid, customerName: currentCustomer.profileName, customerEmail: currentCustomer.email, lastMessage: message.slice(0, 160), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+                await chatRef.collection('messages').add({ text: message, senderUid: currentCustomer.uid, senderName: currentCustomer.profileName, senderRole: 'customer', createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+                input.value = '';
+            } catch (err) { console.error(err); showToast('Message could not be sent. Check Firestore setup.'); }
+            finally { input.disabled = false; input.focus(); }
+        }
+
+        function closeCustomerChat() {
+            document.getElementById('customerChatPanel').classList.add('hidden');
+            if (customerChatUnsubscribe) { customerChatUnsubscribe(); customerChatUnsubscribe = null; }
+        }
+
+        async function loadOwnerChatInbox() {
+            const inbox = document.getElementById('ownerChatInbox');
+            const notice = document.getElementById('ownerChatSetupNotice');
+            if (!inbox) return;
+            if (!isOwnerAccount()) { inbox.innerHTML = '<p class="text-xs text-amber-700">Sign in with the configured owner Firebase email to view customer chats.</p>'; return; }
+            try {
+                const snap = await glamourDb.collection('chats').orderBy('updatedAt', 'desc').limit(50).get();
+                inbox.innerHTML = snap.empty ? '<p class="text-xs text-stone-500">No customer conversations yet.</p>' : snap.docs.map(doc => { const d=doc.data(); return `<button type="button" onclick="openOwnerChat('${doc.id}')" class="w-full text-left p-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 hover:border-champagne-500"><span class="block text-xs font-semibold">${escapeHtml(d.customerName || 'Customer')}</span><span class="block text-[10px] text-stone-500 truncate">${escapeHtml(d.lastMessage || d.customerEmail || '')}</span></button>`; }).join('');
+                if (notice) notice.textContent = 'Private inbox connected. Only the configured owner account can read all conversations.';
+            } catch (err) { console.error(err); inbox.innerHTML = '<p class="text-xs text-red-600">Could not load inbox. Check Firestore database and security rules.</p>'; }
+        }
+
+        async function openOwnerChat(uid) {
+            if (!isOwnerAccount()) return;
+            activeOwnerChatUid = uid;
+            let customerName = 'Customer';
+            try { const chatDoc = await glamourDb.collection('chats').doc(uid).get(); customerName = chatDoc.data()?.customerName || customerName; } catch (_) {}
+            document.getElementById('ownerChatActiveTitle').textContent = 'Conversation with ' + customerName;
+            if (ownerChatUnsubscribe) ownerChatUnsubscribe();
+            ownerChatUnsubscribe = glamourDb.collection('chats').doc(uid).collection('messages').orderBy('createdAt','asc').limit(100).onSnapshot(snapshot => {
+                const box = document.getElementById('ownerChatMessages');
+                box.innerHTML = snapshot.docs.map(doc => renderChatBubble(doc.data(), doc.id)).join('') || '<p class="text-xs text-stone-500">No messages yet.</p>';
+                box.scrollTop = box.scrollHeight;
+            }, err => { console.error(err); showToast('Unable to open this conversation.'); });
+        }
+
+        async function sendOwnerChatReply(event) {
+            event.preventDefault();
+            if (!isOwnerAccount() || !activeOwnerChatUid) { showToast('Select a conversation using the configured owner account.'); return; }
+            const input = document.getElementById('ownerChatReplyInput'); const message = input.value.trim(); if (!message) return;
+            input.disabled = true;
+            try {
+                const name = currentCustomer?.profileName || 'GLAMOUR Support';
+                const chatRef = glamourDb.collection('chats').doc(activeOwnerChatUid);
+                await chatRef.collection('messages').add({ text: message, senderUid: firebaseAuth.currentUser.uid, senderName: 'GLAMOUR Support', senderRole: 'owner', createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+                await chatRef.set({ lastMessage: message.slice(0,160), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+                input.value = ''; loadOwnerChatInbox();
+            } catch (err) { console.error(err); showToast('Reply could not be sent. Check Firestore security rules.'); }
+            finally { input.disabled = false; }
         }
 
         function getGeminiUrlWithPrompt() {
