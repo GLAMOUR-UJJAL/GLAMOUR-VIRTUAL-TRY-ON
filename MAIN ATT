@@ -10,7 +10,12 @@
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GLAMOUR</title>
+    <meta name="application-name" content="GLAMOUR AI">
+    <meta property="og:site_name" content="GLAMOUR AI">
+    <title>GLAMOUR AI</title>
+    <meta name="description" content="GLAMOUR AI — Explore curated gentswear, ladieswear, kidswear and winter collections with a free virtual fitting experience.">
+    <meta property="og:title" content="GLAMOUR AI">
+    <meta name="twitter:title" content="GLAMOUR AI">
     <!-- Tailwind CSS via CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Playfair Display -->
@@ -19,8 +24,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Supabase JS v2 -->
+    <!-- Supabase JS v2 (existing product backend) -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Firebase compat SDK (customer authentication only) -->
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -117,21 +126,184 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        body.product-detail-mode > header,
+        body.product-detail-mode > footer {
+            display: none;
+        }
+        body.product-detail-mode main > section:not(#productDetailView) {
+            display: none !important;
+        }
+        @media (min-width: 1280px) {
+            body:not(.product-detail-mode) main {
+                width: 100%;
+                max-width: none;
+            }
+        }
+        body.product-detail-mode main {
+            max-width: 100%;
+            padding-top: 1.5rem;
+            padding-bottom: 2rem;
+        }
+        #productLoadingOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: rgba(20, 19, 18, .78);
+            backdrop-filter: blur(8px);
+        }
+        #productLoadingOverlay[hidden] { display: none; }
+        #productDetailView.detail-enter { animation: glamourDetailEnter .72s cubic-bezier(.2,.75,.25,1) both; }
+        @keyframes glamourDetailEnter {
+            from { opacity: 0; transform: translateY(22px) scale(.985); filter: blur(5px); }
+            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        #detailProductImage { transition: transform .8s cubic-bezier(.2,.7,.2,1), opacity .45s ease; }
+        #detailProductImage:hover { transform: scale(1.035); }
+        .detail-spec-card { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+        .detail-spec-card:hover { transform: translateY(-3px); border-color: rgba(190,160,105,.65); box-shadow: 0 12px 28px rgba(30,24,16,.07); }
+        .detail-section-reveal { animation: glamourDetailEnter .65s .12s both; }
+
+        /* Subtle premium hover animation for the category/style filter pills */
+        #subcategoryBar button {
+            position: relative;
+            transform: scale(1);
+            transform-origin: center;
+            transition: transform .22s cubic-bezier(.2,.75,.25,1),
+                        box-shadow .22s ease,
+                        border-color .22s ease,
+                        background-color .22s ease;
+            will-change: transform;
+        }
+        #subcategoryBar button:hover {
+            transform: scale(1.07);
+            z-index: 2;
+            box-shadow: 0 5px 14px rgba(20, 19, 18, .13);
+        }
+        #subcategoryBar button:active {
+            transform: scale(1.02);
+        }
+        #subcategoryBar button:focus-visible {
+            outline: 2px solid rgba(197, 160, 89, .85);
+            outline-offset: 3px;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #productDetailView.detail-enter, .detail-section-reveal { animation: none !important; }
+            #detailProductImage, .detail-spec-card,
+            #subcategoryBar button { transition: none !important; }
+        }
+
+        /* Stable direction-aware header: avoid flex-wrap/layout jumps while scrolling slowly */
+        #mainHeaderRow {
+            min-height: 58px;
+            overflow: visible;
+            flex-wrap: nowrap !important;
+            transition: min-height .30s cubic-bezier(.2,.7,.2,1), height .30s cubic-bezier(.2,.7,.2,1), padding .30s cubic-bezier(.2,.7,.2,1), gap .30s cubic-bezier(.2,.7,.2,1);
+        }
+        #mainHeaderRow > a,
+        #mainHeaderRow > nav,
+        #mainHeaderRow > div {
+            transition: opacity .22s ease, transform .30s cubic-bezier(.2,.7,.2,1), flex-basis .30s ease, max-width .30s ease;
+        }
+        #mainHeaderRow > a > div:last-child {
+            overflow: hidden;
+            max-height: 42px;
+            opacity: 1;
+            transition: max-height .24s ease, opacity .18s ease, transform .24s ease;
+        }
+        header.direction-compact #mainHeaderRow {
+            min-height: 58px;
+            height: 58px;
+            padding-top: 7px;
+            padding-bottom: 7px;
+            gap: 0;
+            justify-content: flex-start;
+            overflow: visible;
+        }
+        header.direction-compact #mainHeaderRow > a {
+            flex: 0 0 auto;
+            width: auto;
+            min-width: 0;
+            gap: 10px;
+            transform: none !important;
+            transform-origin: left center;
+        }
+        /* Keep the brand mark at its original 36px size and retain the welcome tagline. */
+        header.direction-compact #mainHeaderRow > a > div:last-child {
+            max-height: none;
+            height: auto;
+            min-height: 38px;
+            opacity: 1;
+            transform: none;
+            pointer-events: auto;
+            overflow: visible;
+            flex: 0 0 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        header.direction-compact #mainHeaderRow > a > div:last-child > span:first-child {
+            display: none;
+        }
+        header.direction-compact #mainHeaderRow > a > div:last-child > span:last-child {
+            display: block;
+            white-space: nowrap;
+            line-height: 1.5;
+            overflow: visible;
+        }
+        header.direction-compact #mainHeaderRow > nav,
+        header.direction-compact #mainHeaderRow > div {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            flex: 0 0 0 !important;
+            width: 0 !important;
+            min-width: 0 !important;
+            max-width: 0 !important;
+            max-height: 0 !important;
+            overflow: hidden;
+            margin: 0 !important;
+            padding: 0 !important;
+            transform: translateY(-4px);
+        }
+        header.direction-compact #mainHeaderRow > a > div:first-child {
+            width: 36px;
+            height: 36px;
+            flex: 0 0 36px;
+            transform: none !important;
+        }
+        header.direction-compact > div.md\:hidden { display: none !important; }
+        header.direction-compact #mySizeFilterBtn,
+        header.direction-compact #wishlistOnlyBtn,
+        header.direction-compact #newArrivalsOnlyBtn,
+        header.direction-compact #mainHeaderRow ~ div button[onclick="clearCatalogFilters()"] {
+            display: none !important;
+        }
+        @media (max-width: 767px) {
+            header.direction-compact #mainHeaderRow {
+                min-height: 58px;
+                height: 58px;
+                overflow: visible;
+            }
+            header.direction-compact #mainHeaderRow > a > div:last-child {
+                max-height: none;
+                min-height: 38px;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #mainHeaderRow, #mainHeaderRow > a, #mainHeaderRow > nav,
+            #mainHeaderRow > div, #mainHeaderRow > a > div:last-child { transition: none !important; }
+        }
     </style>
 </head>
 <body class="boutique-atmosphere text-obsidian dark:text-stone-100 font-sans antialiased selection:bg-obsidian selection:text-white flex flex-col min-h-screen transition-colors">
 
-    <!-- Top Announcement Bar -->
-    <div class="bg-obsidian text-stone-100 text-xs py-2.5 px-4 text-center tracking-wide flex flex-wrap items-center justify-center gap-2 border-b border-champagne-500/30">
-        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-champagne-500/20 text-champagne-200 border border-champagne-500/40">
-            ZERO-API GEMINI BRIDGE
-        </span>
-        <span>100% Free Virtual Fitting: Upload your photo once, stitch with any garment, and paste or share directly into your own <strong>Gemini</strong> account.</span>
-    </div>
-
     <!-- Sticky Navigation Header -->
     <header class="sticky top-0 z-40 bg-[#fbf8f2]/90 dark:bg-[#161412]/90 backdrop-blur-md border-b border-champagne-500/25 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div id="mainHeaderRow" class="max-w-none w-full mx-auto px-4 sm:px-6 lg:px-10 2xl:px-14 min-h-14 h-auto py-1.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
             <!-- Brand Logo -->
             <a href="#" onclick="resetToCatalog(event)" class="flex items-center gap-3 group shrink-0">
                 <div class="w-9 h-9 rounded-xl bg-obsidian text-champagne-200 border border-champagne-500/50 flex items-center justify-center font-serif text-lg font-semibold tracking-tighter group-hover:scale-105 transition-transform shadow-sm">
@@ -163,15 +335,24 @@
             </nav>
 
             <!-- Action Controls: Dark/Light Switch, Favorites, Protected Owner Portal & Customer Profile/Login -->
-            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <div class="flex w-full sm:w-auto items-center justify-between sm:justify-end gap-2 sm:gap-2.5 shrink-0">
                 <button onclick="toggleTheme()" id="themeToggleBtn" title="Switch Dark / Light Mode" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/90 dark:bg-stone-800 hover:bg-white dark:hover:bg-stone-700 text-obsidian dark:text-champagne-200 border border-champagne-500/30 shadow-sm transition-colors">
                     <i data-lucide="moon" id="themeIcon" class="w-4 h-4 text-champagne-600 dark:text-champagne-200"></i>
                 </button>
 
+                <button type="button" onclick="openCartModal()" title="Shopping Cart" class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white/90 dark:bg-stone-800 hover:bg-white dark:hover:bg-stone-700 text-obsidian dark:text-stone-100 border border-champagne-500/30 shadow-sm transition-colors">
+                    <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i><span class="hidden lg:inline">Cart</span>
+                    <span id="navCartCount" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-champagne-100 text-obsidian">0</span>
+                </button>
                 <button onclick="openFavoritesModal()" title="My Saved Favorites" class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white/90 dark:bg-stone-800 hover:bg-white dark:hover:bg-stone-700 text-obsidian dark:text-stone-100 border border-champagne-500/30 shadow-sm transition-colors">
                     <i data-lucide="heart" class="w-3.5 h-3.5 text-rose-500 fill-rose-500"></i>
                     <span class="hidden lg:inline">Favorites</span>
                     <span id="navFavoritesCount" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-champagne-100 text-obsidian">0</span>
+                </button>
+
+                <button id="customerNotificationsBtn" type="button" onclick="openCustomerNotifications()" title="My Notifications" aria-label="My Notifications" class="hidden relative inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/90 dark:bg-stone-800 hover:bg-white dark:hover:bg-stone-700 text-obsidian dark:text-stone-100 border border-champagne-500/30 shadow-sm transition-colors">
+                    <i data-lucide="bell" class="w-4 h-4"></i>
+                    <span id="customerNotificationBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-red-600 text-white text-[9px] font-bold leading-[17px] text-center ring-2 ring-white dark:ring-stone-900">0</span>
                 </button>
 
                 <button onclick="requestOwnerAccess()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-white/90 dark:bg-stone-800 hover:bg-white dark:hover:bg-stone-700 text-obsidian dark:text-stone-100 border border-champagne-500/30 shadow-sm transition-colors">
@@ -180,43 +361,40 @@
                     <span class="sm:hidden">Owner</span>
                 </button>
 
-                <button id="customerAuthBtn" onclick="openModal('customerModal')" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium bg-obsidian hover:bg-stone-800 text-white shadow-sm transition-all border border-champagne-500/30">
+                <button id="customerAuthBtn" onclick="openModal('customerModal')" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-obsidian hover:bg-stone-800 text-white shadow-sm transition-all border border-champagne-500/30 min-w-[84px]">
                     <img id="navAvatarThumb" src="" alt="" class="hidden w-5 h-5 rounded-full object-cover border border-champagne-500/60">
                     <i data-lucide="user" id="navUserIcon" class="w-4 h-4 text-champagne-200"></i>
-                    <span id="customerAuthLabel">Customer Login</span>
+                    <span id="customerAuthLabel"><span class="sm:hidden">Login</span><span class="hidden sm:inline">Customer Login</span></span>
                 </button>
             </div>
         </div>
 
-        <!-- Compact single-line Search & Filters directly below the GLAMOUR shop header -->
+        <!-- Compact search, consolidated filters and sorting -->
         <div class="bg-[#fbf8f2]/95 dark:bg-[#161412]/95 border-t border-champagne-500/20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
-                <div class="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar">
-                    <div class="relative flex-[2] min-w-[150px]">
+            <div class="max-w-none w-full mx-auto px-4 sm:px-6 lg:px-10 2xl:px-14 py-1.5">
+                <div class="flex flex-nowrap items-center gap-2">
+                    <div class="relative flex-1 min-w-0">
                         <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="searchInput" oninput="renderCatalog()" placeholder="Search products..." class="w-full pl-8 pr-3 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs text-obsidian dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-champagne-500/30 focus:border-champagne-500">
+                        <input type="text" id="searchInput" oninput="renderCatalog()" placeholder="Search products..." class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs text-obsidian dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-champagne-500/30 focus:border-champagne-500">
                     </div>
-                    <select id="catalogColorFilter" onchange="renderCatalog()" aria-label="Filter by colour" class="flex-1 min-w-[105px] px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs">
-                        <option value="">Colour</option><option>Black</option><option>White</option><option>Red</option><option>Blue</option><option>Green</option><option>Yellow</option><option>Pink</option><option>Purple</option><option>Brown</option><option>Grey</option><option>Orange</option><option>Multicolour</option>
-                    </select>
-                    <select id="catalogSizeFilter" onchange="renderCatalog()" aria-label="Filter by size" class="flex-1 min-w-[85px] px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs">
-                        <option value="">Size</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>Free Size</option>
-                    </select>
-                    <input id="catalogMinPrice" type="number" min="0" placeholder="Min ₹" oninput="renderCatalog()" aria-label="Minimum price" class="flex-1 min-w-[75px] px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs">
-                    <input id="catalogMaxPrice" type="number" min="0" placeholder="Max ₹" oninput="renderCatalog()" aria-label="Maximum price" class="flex-1 min-w-[75px] px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs">
-                    <button type="button" id="wishlistOnlyBtn" onclick="toggleCatalogQuickFilter('wishlist')" class="shrink-0 px-2.5 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-[11px] font-semibold whitespace-nowrap">♡ Wishlist</button>
-                    <button type="button" id="newArrivalsOnlyBtn" onclick="toggleCatalogQuickFilter('new')" class="shrink-0 px-2.5 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-[11px] font-semibold whitespace-nowrap">✦ New</button>
-                    <button type="button" onclick="clearCatalogFilters()" class="shrink-0 px-2.5 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-[11px] whitespace-nowrap">Clear</button>
+                    <button type="button" id="catalogFilterToggle" onclick="toggleCatalogFilterPanel()" aria-expanded="false" aria-controls="catalogFilterPanel" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-stone-900 border border-champagne-500/40 text-xs font-semibold text-obsidian dark:text-stone-100"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Filter <span id="activeFilterCount" class="text-[10px] text-champagne-600 dark:text-champagne-200"></span></button>
+                    <select id="catalogSortBy" onchange="renderCatalog()" aria-label="Sort products" class="shrink-0 w-[155px] px-2 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs"><option value="newest">Sort By: Newest First</option><option value="price-low">Price: Low to High</option><option value="price-high">Price: High to Low</option><option value="name-az">Name: A to Z</option></select>
+                    <button type="button" id="mySizeFilterBtn" onclick="toggleMySizeFilter()" class="hidden shrink-0 px-2.5 py-1.5 rounded-lg border border-champagne-500/40 text-[11px] font-semibold whitespace-nowrap">My Size: On</button>
+                    <button type="button" id="wishlistOnlyBtn" onclick="toggleCatalogQuickFilter('wishlist')" class="shrink-0 px-2.5 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-[11px] font-semibold whitespace-nowrap">♡ Wishlist</button>
+                    <button type="button" id="newArrivalsOnlyBtn" onclick="toggleCatalogQuickFilter('new')" class="shrink-0 px-2.5 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-[11px] font-semibold whitespace-nowrap">✦ New</button>
+                    <button type="button" onclick="clearCatalogFilters()" class="shrink-0 px-2.5 py-1.5 rounded-lg border border-stone-200 dark:border-stone-700 text-[11px] whitespace-nowrap">Clear</button>
+                </div>
+                <div id="catalogFilterPanel" class="hidden mt-2 p-3 rounded-xl bg-white/95 dark:bg-stone-900 border border-champagne-500/30 shadow-sm">
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                        <select id="catalogColorFilter" onchange="renderCatalog()" aria-label="Filter by colour" class="min-w-0 px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs"><option value="">All Colours</option><option>Black</option><option>White</option><option>Red</option><option>Blue</option><option>Green</option><option>Yellow</option><option>Pink</option><option>Purple</option><option>Brown</option><option>Grey</option><option>Orange</option><option>Multicolour</option></select>
+                        <select id="catalogSizeFilter" onchange="renderCatalog()" aria-label="Filter by size" class="min-w-0 px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs"><option value="">All Sizes</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>Free Size</option></select>
+                        <select id="catalogFabricFilter" onchange="renderCatalog()" aria-label="Filter by fabric" class="min-w-0 px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs"><option value="">All Fabrics</option></select>
+                        <select id="catalogGarmentTypeFilter" onchange="renderCatalog()" aria-label="Filter by garment type" class="min-w-0 px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs"><option value="">All Garment Types</option></select>
+                    </div>
                 </div>
             </div>
         </div>
-
-        <!-- Subcategory Ribbon Bar (Dynamic per Selected Department or All) -->
-        <div class="bg-[#f5efe4]/95 dark:bg-[#1c1a17]/95 border-t border-champagne-500/20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar" id="subcategoryBar">
-                <!-- Populated dynamically via JS -->
-            </div>
-        </div>
+        <div class="hidden" id="subcategoryBar"></div>
 
         <!-- Mobile Department Scroller -->
         <div class="md:hidden flex items-center gap-1.5 overflow-x-auto px-4 py-2 border-t border-stone-200/60 dark:border-stone-800 bg-[#fbf8f2] dark:bg-[#161412] no-scrollbar">
@@ -260,6 +438,9 @@
                     <i data-lucide="heart" class="w-3.5 h-3.5 fill-rose-500 text-rose-500"></i>
                     <span>My Favorites</span>
                 </button>
+                <button onclick="openCustomerProfileEditor()" class="text-xs font-medium px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200 transition-colors inline-flex items-center gap-1.5">
+                    <i data-lucide="user-round" class="w-3.5 h-3.5"></i><span>My Profile</span>
+                </button>
                 <button onclick="openModal('customerModal')" class="text-xs font-medium px-3 py-1.5 rounded-xl bg-champagne-100 hover:bg-champagne-200 text-obsidian border border-champagne-500/30 transition-colors inline-flex items-center gap-1.5">
                     <i data-lucide="camera" class="w-3.5 h-3.5 text-champagne-600"></i>
                     <span id="updatePhotoBtnText">Upload Lookbook Photo</span>
@@ -279,7 +460,7 @@
                         Luxury Showroom • Zero-API Cost Virtual Fitting
                     </div>
                     <h1 class="font-serif text-3xl sm:text-5xl font-medium tracking-tight text-obsidian dark:text-stone-50 mb-4 leading-[1.12]">
-                        Choose Yours and Try Virtually
+                        GLAMOUR AI
                     </h1>
                     <p class="text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed mb-6 max-w-2xl">
                         Explore curated collections across <strong>Gentswear</strong>, <strong>Ladieswear</strong>, <strong>Kids</strong>, and <strong>Winter Wear</strong>. Log in with your email to save favorites, upload your full-body photo once, and preview your look in <strong>gemini.google.com</strong>.
@@ -349,10 +530,16 @@
 
         <!-- PRODUCT DETAIL VIEW -->
         <section id="productDetailView" class="hidden mb-12 animate-fade-in">
-            <button onclick="closeProductDetail()" class="inline-flex items-center gap-2 text-xs font-medium text-stone-700 dark:text-stone-300 hover:text-obsidian dark:hover:text-white mb-6 px-3.5 py-2 rounded-xl bg-white/95 dark:bg-stone-900/95 border border-champagne-500/30 shadow-sm transition-colors">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i>
-                Back to Boutique Catalog
-            </button>
+            <div class="flex flex-wrap items-center gap-2 mb-6">
+                <button type="button" onclick="closeProductDetail()" class="inline-flex items-center gap-2 text-xs font-semibold text-stone-700 dark:text-stone-200 hover:text-obsidian dark:hover:text-white px-4 py-2.5 rounded-xl bg-white/95 dark:bg-stone-900/95 border border-champagne-500/30 shadow-sm transition-colors">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    Back
+                </button>
+                <button type="button" onclick="goToBoutiqueHome()" class="inline-flex items-center gap-2 text-xs font-semibold text-white px-4 py-2.5 rounded-xl bg-obsidian hover:bg-stone-800 border border-champagne-500/40 shadow-sm transition-colors">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    Home
+                </button>
+            </div>
 
             <div class="bg-white/95 dark:bg-stone-900/95 backdrop-blur-sm rounded-3xl border border-champagne-500/30 shadow-md overflow-hidden">
                 <div class="grid grid-cols-1 lg:grid-cols-12">
@@ -382,11 +569,55 @@
                             </p>
 
                             <div class="mb-7">
+                                <div class="flex items-center gap-2 mb-3">
+                                    <span class="w-7 h-px bg-champagne-500"></span>
+                                    <h3 class="text-[11px] font-bold uppercase tracking-[.2em] text-stone-500 dark:text-stone-400">Product details</h3>
+                                </div>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                    <div class="detail-spec-card rounded-2xl border border-stone-200 dark:border-stone-700 bg-stone-50/80 dark:bg-stone-950/60 p-3">
+                                        <span class="text-[10px] uppercase tracking-wider text-stone-400">Colour</span>
+                                        <p id="detailColour" class="mt-1 text-xs font-semibold text-obsidian dark:text-stone-100">Not specified</p>
+                                    </div>
+                                    <div class="detail-spec-card rounded-2xl border border-stone-200 dark:border-stone-700 bg-stone-50/80 dark:bg-stone-950/60 p-3">
+                                        <span class="text-[10px] uppercase tracking-wider text-stone-400">Fabric</span>
+                                        <p id="detailFabric" class="mt-1 text-xs font-semibold text-obsidian dark:text-stone-100">Not specified</p>
+                                    </div>
+                                    <div class="detail-spec-card rounded-2xl border border-stone-200 dark:border-stone-700 bg-stone-50/80 dark:bg-stone-950/60 p-3">
+                                        <span class="text-[10px] uppercase tracking-wider text-stone-400">Fit</span>
+                                        <p id="detailFit" class="mt-1 text-xs font-semibold text-obsidian dark:text-stone-100">Not specified</p>
+                                    </div>
+                                    <div class="detail-spec-card rounded-2xl border border-stone-200 dark:border-stone-700 bg-stone-50/80 dark:bg-stone-950/60 p-3">
+                                        <span class="text-[10px] uppercase tracking-wider text-stone-400">Care</span>
+                                        <p id="detailCare" class="mt-1 text-xs font-semibold text-obsidian dark:text-stone-100">Not specified</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-7">
                                 <div class="flex items-center justify-between mb-2">
                                     <span class="text-xs font-semibold uppercase tracking-wider text-stone-700 dark:text-stone-300">Select Size</span>
                                     <span id="selectedSizeText" class="text-xs text-stone-500 dark:text-stone-400">Selected: M</span>
                                 </div>
                                 <div id="detailSizesContainer" class="flex flex-wrap gap-2"></div>
+                                <p id="detailSizeRecommendation" class="hidden mt-2 text-[11px] font-medium text-emerald-700 dark:text-emerald-300"></p>
+                            </div>
+
+                            <div class="mb-7 rounded-2xl border border-champagne-500/35 bg-white/80 dark:bg-stone-950/70 p-4">
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <h3 class="text-xs font-bold uppercase tracking-wider text-obsidian dark:text-champagne-200">GLAMOUR Size Chart</h3>
+                                    <span class="text-[10px] text-stone-500">Measurements in inches</span>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-xs text-left">
+                                        <thead><tr class="border-b border-stone-200 dark:border-stone-700 text-stone-500"><th class="py-2 pr-3">Size</th><th class="py-2 px-3">Chest</th><th class="py-2 pl-3">Waist</th></tr></thead>
+                                        <tbody class="text-obsidian dark:text-stone-100">
+                                            <tr class="border-b border-stone-100 dark:border-stone-800"><td class="py-2 pr-3 font-semibold">M</td><td class="py-2 px-3">36</td><td class="py-2 pl-3">26–28</td></tr>
+                                            <tr class="border-b border-stone-100 dark:border-stone-800"><td class="py-2 pr-3 font-semibold">L</td><td class="py-2 px-3">38</td><td class="py-2 pl-3">32–34</td></tr>
+                                            <tr><td class="py-2 pr-3 font-semibold">XL</td><td class="py-2 px-3">40–42</td><td class="py-2 pl-3">36–38</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p class="mt-2 text-[10px] leading-relaxed text-stone-500 dark:text-stone-400">Use this chart as a size guide. Actual fit can vary by garment, fabric and brand.</p>
                             </div>
 
                             <div class="bg-gradient-to-br from-champagne-100/90 via-alabaster to-stone-100 dark:from-stone-800 dark:via-stone-900 dark:to-stone-800 border border-champagne-500/40 rounded-2xl p-5 mb-6">
@@ -412,6 +643,12 @@
                                 <i data-lucide="heart" class="w-4 h-4 text-champagne-600 dark:text-champagne-200"></i>
                                 <span id="detailFavoriteBtnText">Save to Favorites</span>
                             </button>
+                            <button type="button" onclick="addSelectedProductToCart()" class="flex-1 py-3 px-4 rounded-xl bg-champagne-100 hover:bg-champagne-200 text-obsidian border border-champagne-500/40 text-xs font-semibold transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="shopping-cart" class="w-4 h-4"></i> Add to Cart
+                            </button>
+                            <button type="button" onclick="buySelectedProductNow()" class="flex-1 py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="credit-card" class="w-4 h-4"></i> Buy Now
+                            </button>
                             <button onclick="reserveItem()" class="flex-1 py-3 px-4 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-obsidian dark:text-stone-100 text-xs font-semibold transition-all flex items-center justify-center gap-2">
                                 <i data-lucide="shopping-bag" class="w-4 h-4"></i>
                                 Reserve in Boutique
@@ -424,6 +661,28 @@
                     </div>
                 </div>
             </div>
+
+            <section class="detail-section-reveal mt-7 rounded-3xl border border-champagne-500/25 bg-white/95 dark:bg-stone-900/95 p-6 sm:p-8 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-[.22em] text-champagne-600 dark:text-champagne-200">The GLAMOUR community</span>
+                        <h3 class="font-serif text-2xl text-obsidian dark:text-stone-50 mt-1">Customer reviews</h3>
+                        <p class="text-xs text-stone-500 dark:text-stone-400 mt-1">Honest feedback from customers who have experienced this piece.</p>
+                    </div>
+                    <div class="inline-flex items-center gap-2 rounded-full bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-700 px-3 py-2 text-[11px] text-stone-500 dark:text-stone-400">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-champagne-600"></i>
+                        Verified reviews only
+                    </div>
+                </div>
+                <div id="detailReviewsEmpty" class="rounded-2xl border border-dashed border-stone-300 dark:border-stone-700 bg-stone-50/70 dark:bg-stone-950/50 px-5 py-8 text-center">
+                    <div class="mx-auto mb-3 w-11 h-11 rounded-full bg-champagne-100 dark:bg-stone-800 flex items-center justify-center">
+                        <i data-lucide="message-square-heart" class="w-5 h-5 text-champagne-700 dark:text-champagne-200"></i>
+                    </div>
+                    <p class="font-serif text-lg text-obsidian dark:text-stone-100">No customer reviews yet</p>
+                    <p class="max-w-md mx-auto mt-1.5 text-xs leading-relaxed text-stone-500 dark:text-stone-400">Customer feedback will appear here when review collection is connected. We never display made-up ratings or testimonials.</p>
+                </div>
+                <div id="detailReviewsList" class="hidden space-y-3"></div>
+            </section>
         </section>
 
         <!-- CATALOG GRID SECTION -->
@@ -433,7 +692,7 @@
                 <p class="text-xs text-stone-600 dark:text-stone-400 mt-0.5">Select any garment to inspect details, save to favorites, or click <strong>Try On in Gemini (Free)</strong> directly.</p>
             </div>
 
-            <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+            <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5 xl:gap-6"></div>
 
             <div id="emptyCatalogState" class="hidden text-center py-16 bg-white/95 dark:bg-stone-900/95 rounded-3xl border border-champagne-500/30 shadow-sm">
                 <i data-lucide="search-x" class="w-10 h-10 text-stone-300 mx-auto mb-3"></i>
@@ -452,13 +711,13 @@
                     <p class="text-xs text-stone-600 dark:text-stone-400 mt-0.5">Watch the guide for your device or upload your own PC &amp; Mobile videos inside the Owner Portal.</p>
                 </div>
                 <div class="inline-flex bg-[#efe9dd] dark:bg-stone-800 p-1 rounded-xl border border-champagne-500/25 self-start sm:self-auto">
-                    <button type="button" id="videoTabPc" onclick="switchTutorialPlatform('pc')" class="px-4 py-2 rounded-lg text-xs font-semibold bg-obsidian text-champagne-200 transition-all inline-flex items-center gap-1.5">
-                        <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
-                        PC Guide
-                    </button>
-                    <button type="button" id="videoTabMobile" onclick="switchTutorialPlatform('mobile')" class="px-4 py-2 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-300 transition-all inline-flex items-center gap-1.5">
+                    <button type="button" id="videoTabMobile" onclick="switchTutorialPlatform('mobile')" class="px-4 py-2 rounded-lg text-xs font-semibold bg-obsidian text-champagne-200 transition-all inline-flex items-center gap-1.5">
                         <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
                         Mobile Guide
+                    </button>
+                    <button type="button" id="videoTabPc" onclick="switchTutorialPlatform('pc')" class="px-4 py-2 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-300 transition-all inline-flex items-center gap-1.5">
+                        <i data-lucide="monitor" class="w-3.5 h-3.5"></i>
+                        PC Guide
                     </button>
                 </div>
             </div>
@@ -477,15 +736,16 @@
 
     <!-- Footer -->
     <footer class="bg-[#fbf8f2]/95 dark:bg-[#161412]/95 border-t border-champagne-500/25 mt-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-600 dark:text-stone-400">
+        <div class="max-w-none w-full mx-auto px-4 sm:px-6 lg:px-10 2xl:px-14 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-600 dark:text-stone-400">
             <div class="flex items-center gap-2">
-                <span class="font-serif font-semibold text-obsidian dark:text-stone-100 text-sm">GLAMOUR // ZERO-API STUDIO</span>
+                <span class="font-serif font-semibold text-obsidian dark:text-stone-100 text-sm">GLAMOUR</span>
                 <span>• Luxury Garment Boutique &amp; Personal Gemini Fitting Room</span>
             </div>
             <div class="flex items-center gap-4">
                 <button onclick="openFavoritesModal()" class="hover:text-obsidian dark:hover:text-white underline underline-offset-4">My Saved Favorites</button>
                 <button onclick="openModal('customerModal')" class="hover:text-obsidian dark:hover:text-white underline underline-offset-4">My Account &amp; Photo</button>
                 <button onclick="requestOwnerAccess()" class="hover:text-obsidian dark:hover:text-white underline underline-offset-4">Owner Stock Portal</button>
+                <a href="https://wa.me/919475138049" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 font-semibold no-underline"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp</a>
             </div>
             <div class="w-full text-center pt-3 border-t border-champagne-500/20">
                 <p class="text-xs text-stone-700 dark:text-stone-300">
@@ -574,6 +834,24 @@
                 </p>
             </div>
 
+            <!-- OPTIONAL: ADD A SECOND FAVORITE GARMENT TO THE TRY-ON -->
+            <div class="mb-5 p-4 rounded-2xl border border-champagne-500/40 bg-champagne-50/60 dark:bg-stone-950">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <div>
+                        <p class="text-sm font-semibold text-obsidian dark:text-stone-100">Try a combo (optional)</p>
+                        <p id="tryOnComboHint" class="text-[11px] text-stone-600 dark:text-stone-400">Add another item from your saved favorites, or continue with this item only.</p>
+                    </div>
+                    <button type="button" onclick="clearTryOnCombo()" class="text-[11px] font-semibold text-stone-600 dark:text-stone-300 underline underline-offset-2">Use single item</button>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                    <select id="tryOnComboSelect" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-xs text-obsidian dark:text-stone-100">
+                        <option value="">No combo item selected</option>
+                    </select>
+                    <button type="button" onclick="addSelectedFavoriteToTryOn()" class="px-4 py-2.5 rounded-xl bg-obsidian text-white text-xs font-semibold hover:bg-stone-800">Add to try-on</button>
+                </div>
+                <p id="tryOnComboStatus" class="text-[11px] text-stone-500 dark:text-stone-400 mt-2">This step is optional. Your selected item can be tried on by itself.</p>
+            </div>
+
             <!-- Tailored Prompt Box -->
             <div class="mb-6">
                 <div class="flex items-center justify-between mb-1.5">
@@ -583,7 +861,7 @@
                         Copy Try-On Prompt
                     </button>
                 </div>
-                <textarea id="tryOnPromptBox" readonly rows="2" class="w-full p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-xs text-stone-800 dark:text-stone-200 font-medium leading-relaxed focus:outline-none">Virtually dress the person on the left in the exact outfit shown on the right. Keep the person's face, body proportions, pose, lighting, and background completely unchanged, ensuring natural fabric folds and a realistic fit.</textarea>
+                <textarea id="tryOnPromptBox" readonly rows="2" class="w-full p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-xs text-stone-800 dark:text-stone-200 font-medium leading-relaxed focus:outline-none">Virtually dress the person on the left in the exact outfit shown on the right. Keep the person's face, body proportions, pose, lighting, and background completely unchanged, ensuring natural fabric folds and a realistic fit. /identitylock, do perfect fitting.</textarea>
             </div>
 
             <!-- Step-by-Step Instructions + Launch Button -->
@@ -642,11 +920,26 @@
                 Sign in with your email to save your favorite outfits in your account. You can also upload a full-body photo now or later for virtual try-on.
             </p>
 
-            <form onsubmit="handleCustomerSave(event)" class="space-y-4">
+            <div class="flex gap-2 mb-4">
+                <button type="button" id="customerLoginModeBtn" onclick="setCustomerAuthMode('login')" class="flex-1 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold">Log In</button>
+                <button type="button" id="customerRegisterModeBtn" onclick="setCustomerAuthMode('register')" class="flex-1 py-2 rounded-xl border border-stone-300 dark:border-stone-700 text-xs font-semibold">Create Account</button>
+            </div>
+            <form onsubmit="handleCustomerSave(event)" class="space-y-4" id="customerAuthForm">
                 <div>
                     <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Email Address *</label>
-                    <input type="email" id="customerEmailInput" required placeholder="you@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    <input type="email" id="customerEmailInput" required autocomplete="email" inputmode="email" maxlength="254" placeholder="you@gmail.com" aria-describedby="customerEmailHelp" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    <p id="customerEmailHelp" class="mt-1.5 text-[11px] text-stone-500 dark:text-stone-400">Enter a valid email address, such as name@example.com.</p>
                 </div>
+                <div id="customerPasswordWrap">
+                    <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5" for="customerPasswordInput">Password *</label>
+                    <div class="flex w-full">
+                        <input type="password" id="customerPasswordInput" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-l-xl rounded-r-none bg-white dark:bg-stone-950 border border-r-0 border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                        <button type="button" id="customerPasswordVisibilityBtn" onclick="toggleCustomerPasswordVisibility()" aria-label="Show password" aria-pressed="false" class="px-3 py-2.5 rounded-r-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs font-semibold text-champagne-600 dark:text-champagne-200 hover:bg-stone-50 dark:hover:bg-stone-900 focus:outline-none focus:ring-2 focus:ring-champagne-500/40">Show</button>
+                    </div>
+                    <p id="customerPasswordHelp" class="mt-1.5 text-[11px] text-stone-500 dark:text-stone-400">Use at least 6 characters.</p>
+                </div>
+                <button type="button" id="customerForgotPasswordBtn" onclick="sendCustomerPasswordReset()" class="text-xs text-champagne-600 dark:text-champagne-200 underline underline-offset-2">Forgot password?</button>
+                <p id="customerAuthNotice" class="hidden text-xs rounded-xl p-3 bg-amber-50 text-amber-800 border border-amber-200" role="status" aria-live="polite"></p>
 
                 <div class="bg-alabaster dark:bg-stone-950 p-4 rounded-2xl border border-stone-200 dark:border-stone-800">
                     <div class="flex items-center justify-between mb-2">
@@ -666,11 +959,59 @@
                     </div>
                 </div>
 
-                <button type="submit" class="w-full py-3 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-sm font-semibold shadow-sm transition-all">
-                    Sign In &amp; Save Account
+                <button type="submit" id="customerAuthSubmitBtn" class="w-full py-3 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-sm font-semibold shadow-sm transition-all">
+                    Log In &amp; Continue
                 </button>
             </form>
+
+            <button id="customerLogoutBtn" type="button" onclick="logoutCustomer()" class="hidden w-full mt-3 py-2.5 rounded-xl border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 text-sm font-semibold transition-all">
+                <i data-lucide="log-out" class="w-4 h-4 inline-block mr-1.5 align-middle"></i>
+                Log Out
+            </button>
         </div>
+    </div>
+
+    <!-- CUSTOMER PROFILE NAME EDITOR -->
+    <div id="customerProfileModal" class="fixed inset-0 z-[70] hidden bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <form onsubmit="saveCustomerProfileName(event)" class="bg-white dark:bg-stone-900 rounded-3xl border border-champagne-500/40 max-w-md w-full p-6 shadow-2xl my-auto max-h-[92vh] overflow-y-auto">
+            <h3 class="font-serif text-2xl font-semibold text-obsidian dark:text-stone-50 mb-1">Your GLAMOUR Profile</h3>
+            <p id="profileNameIntro" class="text-xs text-stone-500 dark:text-stone-400 mb-4">Enter your name and optional measurements for automatic size matching.</p>
+            <label for="customerProfileNameInput" class="block text-xs font-semibold mb-1.5">Full Name *</label>
+            <input id="customerProfileNameInput" type="text" required minlength="2" maxlength="60" autocomplete="name" placeholder="Enter your full name" class="w-full px-3.5 py-3 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm">
+            <div class="mt-5 mb-2"><h4 class="text-sm font-semibold text-obsidian dark:text-stone-100">Body measurements <span class="text-[10px] font-normal text-stone-500">(Optional · inches)</span></h4><p class="text-[11px] text-stone-500 mt-1">Add measurements to find matching garments and preselect an available size.</p></div>
+            <div class="grid grid-cols-2 gap-3">
+                <div><label for="customerChestInput" class="block text-xs font-semibold mb-1.5">Chest (in)</label><input id="customerChestInput" type="number" min="20" max="70" step="0.5" placeholder="e.g. 38" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm"></div>
+                <div><label for="customerWaistInput" class="block text-xs font-semibold mb-1.5">Waist (in)</label><input id="customerWaistInput" type="number" min="18" max="70" step="0.5" placeholder="e.g. 32" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm"></div>
+                <div><label for="customerHeightInput" class="block text-xs font-semibold mb-1.5">Height (cm)</label><input id="customerHeightInput" type="number" min="90" max="230" step="1" placeholder="Height in cm" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm"></div>
+                <div><label for="customerPreferredSizeInput" class="block text-xs font-semibold mb-1.5">Preferred shirt size</label><select id="customerPreferredSizeInput" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm"><option value="">Not selected</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
+            </div>
+            <p class="text-[10px] text-stone-500 mt-3">Your measurements are saved to your GLAMOUR customer profile. Size suggestions are guides and do not guarantee fit.</p>
+            <p id="profileNameError" class="hidden text-xs text-red-600 mt-2"></p>
+            <div class="flex gap-2 mt-4">
+                <button id="profileNameCancelBtn" type="button" onclick="closeCustomerProfileEditor()" class="hidden flex-1 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-xs font-semibold">Cancel</button>
+                <button id="profileNameSaveBtn" type="submit" class="flex-1 py-2.5 rounded-xl bg-obsidian text-white text-xs font-semibold">Save Profile</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- PRIVATE CUSTOMER WEBSITE CHAT -->
+    <div id="customerChatLauncher" class="hidden fixed bottom-7 right-5 z-[55] group">
+        <button type="button" onclick="openCustomerChat()" aria-label="Open GLAMOUR customer chat" title="Open GLAMOUR chat" class="relative w-14 h-14 rounded-full bg-obsidian text-champagne-200 shadow-2xl border border-champagne-400/80 flex items-center justify-center hover:bg-stone-800 hover:scale-105 focus:outline-none focus:ring-2 focus:ring-champagne-400 focus:ring-offset-2 transition-all duration-300">
+            <i data-lucide="message-circle" class="w-6 h-6"></i>
+            <span class="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-champagne-400 border-2 border-obsidian" aria-hidden="true"></span>
+            <span class="pointer-events-none absolute right-full mr-3 whitespace-nowrap rounded-full bg-obsidian text-champagne-100 border border-champagne-500/60 px-4 py-2 text-xs font-semibold tracking-[0.16em] shadow-xl opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0 transition-all duration-300">CHAT WITH GLAMOUR</span>
+        </button>
+    </div>
+    <div id="customerChatPanel" class="hidden fixed bottom-20 right-4 sm:right-6 z-[60] w-[min(92vw,390px)] h-[min(70vh,560px)] bg-white dark:bg-stone-900 border border-champagne-500/50 rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+        <div class="bg-obsidian text-white p-4 flex items-center justify-between">
+            <div><p class="font-semibold text-sm">GLAMOUR Customer Support</p><p class="text-[10px] text-stone-300">Private website conversation</p></div>
+            <button onclick="closeCustomerChat()" aria-label="Close chat" class="p-1.5 rounded-lg hover:bg-white/10"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+        <div id="customerChatMessages" class="flex-1 overflow-y-auto p-3 space-y-2 bg-stone-50 dark:bg-stone-950" aria-live="polite"><p class="text-xs text-stone-500 text-center py-6">Your messages with GLAMOUR will appear here.</p></div>
+        <form onsubmit="sendCustomerChatMessage(event)" class="p-3 border-t border-stone-200 dark:border-stone-700 flex gap-2">
+            <input id="customerChatInput" maxlength="1000" required placeholder="Type your message..." class="min-w-0 flex-1 px-3 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-sm outline-none">
+            <button type="submit" class="px-4 rounded-xl bg-obsidian text-white text-xs font-semibold">Send</button>
+        </form>
     </div>
 
     <!-- ===================================================================== -->
@@ -696,6 +1037,17 @@
             <div id="favoritesListContainer" class="space-y-3">
                 <!-- Populated dynamically via JS -->
             </div>
+        </div>
+    </div>
+
+    <!-- CUSTOMER NOTIFICATIONS -->
+    <div id="customerNotificationsModal" class="fixed inset-0 z-[85] hidden bg-obsidian/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-lg max-h-[82vh] overflow-hidden rounded-3xl bg-white dark:bg-stone-900 border border-champagne-500/40 shadow-2xl flex flex-col">
+            <div class="flex items-center justify-between p-5 border-b border-stone-100 dark:border-stone-800">
+                <div><h3 class="font-serif text-xl font-semibold">Your Notifications</h3><p class="text-xs text-stone-500 mt-1">Updates and announcements from GLAMOUR</p></div>
+                <button type="button" onclick="closeModal('customerNotificationsModal')" class="p-2 rounded-xl text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800" aria-label="Close notifications"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="customerNotificationsList" class="p-4 space-y-3 overflow-y-auto" aria-live="polite"><p class="text-sm text-stone-500 text-center py-8">Your notifications will appear here.</p></div>
         </div>
     </div>
 
@@ -733,8 +1085,8 @@
     <!-- ===================================================================== -->
     <!-- MODAL 4: SHOP OWNER STOCK PORTAL (UNLOCKED)                           -->
     <!-- ===================================================================== -->
-    <div id="ownerModal" class="fixed inset-0 z-50 hidden bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-        <div class="bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 max-w-2xl w-full p-6 sm:p-8 shadow-2xl my-auto animate-fade-in max-h-[90vh] overflow-y-auto">
+    <div id="ownerModal" class="fixed inset-0 z-[100] hidden bg-white dark:bg-stone-950 overflow-y-auto">
+        <div class="bg-white dark:bg-stone-950 border-0 w-full min-h-full p-4 sm:p-8 lg:p-10 shadow-none animate-fade-in overflow-y-auto">
             <div class="flex items-center justify-between pb-4 border-b border-stone-100 dark:border-stone-800 mb-6">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-obsidian text-champagne-200 flex items-center justify-center">
@@ -766,6 +1118,28 @@
                 <div class="rounded-2xl bg-alabaster dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3"><p class="text-[10px] uppercase tracking-wide text-stone-500">Quantity tracking</p><p class="text-xs font-semibold mt-1">Not configured</p></div>
             </div>
             <p class="text-[11px] text-stone-500 dark:text-stone-400 mb-4">Inventory overview updates from your current product catalogue. Exact low-stock alerts need per-size quantity tracking in the database.</p>
+            <section class="mb-6 rounded-2xl border border-champagne-500/40 bg-alabaster dark:bg-stone-950 p-4">
+                <div class="flex items-center justify-between gap-3 mb-3"><div><h4 class="font-semibold text-sm">Customer Website Chat</h4><p class="text-[11px] text-stone-500">Read and reply to registered customers</p></div><button type="button" onclick="loadOwnerChatInbox()" class="px-3 py-2 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs">Refresh</button></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div id="ownerChatInbox" class="space-y-2 max-h-56 overflow-y-auto"><p class="text-xs text-stone-500">Owner inbox will appear after Firebase chat setup.</p></div>
+                    <div class="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 p-3 min-h-40 flex flex-col">
+                        <p id="ownerChatActiveTitle" class="text-xs font-semibold mb-2">Select a customer conversation</p>
+                        <div id="ownerChatMessages" class="flex-1 max-h-40 overflow-y-auto space-y-2 text-xs"></div>
+                        <form onsubmit="sendOwnerChatReply(event)" class="flex gap-2 mt-3"><input id="ownerChatReplyInput" maxlength="1000" placeholder="Write a reply..." class="min-w-0 flex-1 px-2.5 py-2 rounded-lg bg-stone-100 dark:bg-stone-800 text-xs"><button class="px-3 rounded-lg bg-obsidian text-white text-xs" type="submit">Reply</button></form>
+                    </div>
+                </div>
+                <p id="ownerChatSetupNotice" class="text-[10px] text-amber-700 dark:text-amber-300 mt-3">Set your owner email in the code and Firestore rules before enabling private chat.</p>
+            </section>
+            <section class="mb-6 rounded-2xl border border-champagne-500/40 bg-alabaster dark:bg-stone-950 p-4">
+                <div class="flex items-center justify-between gap-3 mb-3"><div><h4 class="font-semibold text-sm flex items-center gap-2"><i data-lucide="bell-ring" class="w-4 h-4 text-champagne-600"></i> Customer Notifications</h4><p class="text-[11px] text-stone-500">Publish announcements for every registered customer, including future registrations</p></div><button type="button" onclick="loadOwnerNotifications()" class="px-3 py-2 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs">Refresh</button></div>
+                <form id="ownerNotificationForm" onsubmit="publishOwnerNotification(event)" class="space-y-3">
+                    <input id="ownerNotificationTitle" type="text" required maxlength="90" placeholder="Notification title" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-sm">
+                    <textarea id="ownerNotificationMessage" required maxlength="1200" rows="3" placeholder="Write your message to customers..." class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-sm resize-y"></textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-2"><p class="text-[10px] text-stone-500">Audience: All registered customers (including future customers)</p><button id="ownerNotificationSubmitBtn" type="submit" class="px-4 py-2.5 rounded-xl bg-obsidian text-white text-xs font-semibold hover:bg-stone-800">Publish Notification</button></div>
+                </form>
+                <div class="mt-4 pt-3 border-t border-stone-200 dark:border-stone-800"><h5 class="text-xs font-semibold mb-2">Published notifications</h5><div id="ownerNotificationsList" class="space-y-2"><p class="text-xs text-stone-500">Your published notifications will appear here.</p></div></div>
+            </section>
+
             <form id="publishStockForm" onsubmit="handlePublishStock(event)" class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div class="sm:col-span-1">
@@ -831,6 +1205,21 @@
                     </label>
                 </div>
 
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Fabric / Material</label>
+                        <input type="text" id="prodFabric" placeholder="e.g. 100% cotton, linen blend" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Fit</label>
+                        <input type="text" id="prodFit" placeholder="e.g. Regular, slim, relaxed" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Care Instructions</label>
+                        <input type="text" id="prodCare" placeholder="e.g. Gentle machine wash" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian">
+                    </div>
+                </div>
+
                 <div class="bg-alabaster dark:bg-stone-950 p-4 rounded-2xl border border-stone-200 dark:border-stone-800 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-1">
                         <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300">High-Res Garment Image *</label>
@@ -886,7 +1275,7 @@
                     </div>
 
                     <div class="space-y-1.5">
-                        <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300">Mobile Tutorial Video (.mp4 / .webm or path/URL)</label>
+                        <label class="block text-[11px] font-semibold text-stone-700 dark:text-stone-300">Mobile Tutorial Video (.mp4 / .webm or Google Drive share link)</label>
                         <input type="file" id="mobileVideoFile" accept="video/mp4,video/webm,video/*" onchange="handleTutorialVideoFile(event, 'mobile')" class="block w-full text-[11px] text-stone-600 dark:text-stone-300 file:mr-2 file:py-1 file:px-2.5 file:rounded-lg file:border-0 file:text-[11px] file:font-semibold file:bg-obsidian file:text-white cursor-pointer">
                         <input type="text" id="mobileVideoUrlInput" placeholder="./mobile-howto.mp4 or https://..." class="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-obsidian dark:text-stone-100 focus:outline-none">
                     </div>
@@ -957,10 +1346,59 @@
         </div>
     </div>
 
+    <!-- GLAMOUR CART & CHECKOUT: additive storefront feature -->
+    <div id="cartModal" class="fixed inset-0 z-[80] hidden bg-obsidian/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white dark:bg-stone-900 rounded-3xl border border-champagne-500/50 max-w-2xl w-full p-5 sm:p-7 shadow-2xl my-auto max-h-[94vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-3 mb-5">
+                <div><h3 class="font-serif text-2xl text-obsidian dark:text-stone-50">Your Shopping Cart</h3><p class="text-xs text-stone-500 mt-1">Review your items and place your GLAMOUR order.</p></div>
+                <button type="button" onclick="closeModal('cartModal')" class="p-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800" aria-label="Close cart"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="cartItemsList" class="space-y-3"></div>
+            <div class="flex items-center justify-between border-t border-stone-200 dark:border-stone-700 pt-4 mt-4">
+                <span class="text-sm font-semibold">Order total</span><strong id="cartGrandTotal" class="text-xl text-obsidian dark:text-stone-100">₹0</strong>
+            </div>
+            <div id="checkoutFields" class="hidden mt-6 border-t border-stone-200 dark:border-stone-700 pt-5">
+                <h4 class="font-serif text-xl mb-3">Delivery &amp; checkout details</h4>
+                <form id="glamourCheckoutForm" onsubmit="submitGlamourOrder(event)" class="space-y-3">
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <label class="text-xs font-semibold">Full name<input id="orderCustomerName" required maxlength="80" autocomplete="name" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-950 text-sm"></label>
+                        <label class="text-xs font-semibold">Mobile number<input id="orderCustomerPhone" required type="tel" inputmode="tel" pattern="[0-9+ -]{10,16}" autocomplete="tel" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-950 text-sm" placeholder="10-digit mobile number"></label>
+                    </div>
+                    <label class="block text-xs font-semibold">Delivery address<textarea id="orderCustomerAddress" required maxlength="500" rows="3" autocomplete="street-address" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-950 text-sm" placeholder="House, street, area, landmark"></textarea></label>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <label class="text-xs font-semibold">City<input id="orderCustomerCity" required maxlength="80" autocomplete="address-level2" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-950 text-sm"></label>
+                        <label class="text-xs font-semibold">PIN code<input id="orderCustomerPin" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="postal-code" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-950 text-sm"></label>
+                    </div>
+                    <label class="block text-xs font-semibold">Payment method
+                        <select id="orderPaymentMethod" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-950 text-sm">
+                            <option value="Cash on Delivery">Cash on Delivery (pay when delivered)</option>
+                            <option value="Pay at Store">Pay at GLAMOUR store</option>
+                        </select>
+                    </label>
+                    <p class="text-[11px] text-stone-500">Online card/UPI payment is not activated in this version. Your order request will be saved for the shop to confirm.</p>
+                    <p id="checkoutError" class="hidden text-xs text-red-600" role="alert"></p>
+                    <button id="placeOrderBtn" type="submit" class="w-full py-3 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-sm font-semibold border border-champagne-500/40">Place Order</button>
+                </form>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-5">
+                <button id="checkoutStartBtn" type="button" onclick="beginGlamourCheckout()" class="flex-1 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">Proceed to Checkout</button>
+                <button type="button" onclick="closeModal('cartModal')" class="px-4 py-3 rounded-xl bg-stone-100 dark:bg-stone-800 text-sm font-semibold">Continue Shopping</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Custom Toast Notification Banner -->
     <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-obsidian text-white px-4 py-3 rounded-2xl shadow-xl border border-champagne-500/40 flex items-center gap-3 text-xs animate-fade-in">
         <i data-lucide="check-circle-2" class="w-4 h-4 text-champagne-200 shrink-0"></i>
         <span id="toastMessage">Action completed.</span>
+    </div>
+
+    <div id="productLoadingOverlay" hidden role="status" aria-live="polite">
+        <div class="max-w-sm w-full text-center bg-[#fbf8f2] dark:bg-stone-900 rounded-3xl border border-champagne-500/40 p-8 shadow-2xl">
+            <div class="w-12 h-12 mx-auto mb-4 rounded-full border-4 border-champagne-200 border-t-obsidian dark:border-t-champagne-200 animate-spin"></div>
+            <p class="font-serif text-xl text-obsidian dark:text-stone-100 mb-2">Preparing your selection</p>
+            <p class="text-xs text-stone-600 dark:text-stone-300">Your product details will open in 3 seconds…</p>
+        </div>
     </div>
 
     <script>
@@ -969,6 +1407,30 @@
         const GARMENT_BUCKET = 'GARMENTS';
 
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+        // Firebase is used only for customer identity. Existing Supabase product/owner code remains unchanged.
+        const firebaseConfig = {
+            apiKey: "AIzaSyCaW8UhdwXgsXnP46-1nI9V1g7Gb8MmGTY",
+            authDomain: "glamour-authenticate.firebaseapp.com",
+            projectId: "glamour-authenticate",
+            storageBucket: "glamour-authenticate.firebasestorage.app",
+            messagingSenderId: "992430682737",
+            appId: "1:992430682737:web:bbfdf82e985fbf45d121d0"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const firebaseAuth = firebase.auth();
+        const glamourDb = firebase.firestore();
+        // Replace this with the verified Firebase Authentication email used by the shop owner.
+        const GLAMOUR_OWNER_EMAIL = 'glamour.pakhanna@gmail.com';
+        let customerAuthMode = 'login';
+        let customerChatUnsubscribe = null;
+        let ownerChatUnsubscribe = null;
+        let activeOwnerChatUid = null;
+        let customerNotificationsUnsubscribe = null;
+        let customerNotificationReadsUnsubscribe = null;
+        let customerNotificationItems = [];
+        let customerNotificationReadIds = new Set();
+
 
         const CATEGORY_TREE = {
             Gentswear: [
@@ -1179,7 +1641,12 @@
         let activeSubcategory = 'All';
         let catalogQuickFilter = '';
         let selectedProduct = null;
+        // Customer cart is additive and stored locally; orders are written to Firebase Firestore.
+        let glamourCart = [];
+        try { glamourCart = JSON.parse(localStorage.getItem('GLAMOUR_CART_V1') || '[]'); } catch (_) { glamourCart = []; }
+
         let selectedSize = 'M';
+        let mySizeFilterEnabled = true;
         let currentCustomer = null;
         let pendingCustomerPhotoDataUrl = '';
         let pendingTryOnProductId = null;
@@ -1188,7 +1655,9 @@
         let isOwnerUnlocked = false;
         let editingProductId = null;
         let latestCompositeBlob = null;
-        let activeTutorialPlatform = 'pc';
+        let activeTryOnProductId = null;
+        let activeComboProductId = null;
+        let activeTutorialPlatform = 'mobile';
         let tutorialVideos = { pc: '', mobile: '' };
 
         function formatINR(amount) {
@@ -1209,7 +1678,7 @@
             showPromoPopupOnEntry();
             loadTutorialVideosFromStorage();
             await loadProductsFromCloud();
-            await loadCustomerFromStorage();
+            await initFirebaseCustomerAuth();
             updateOwnerSubcategoryOptions();
             renderSubcategoryBar();
             renderTrendingDock();
@@ -1320,6 +1789,10 @@
             } catch (err) {
                 console.error(err);
             }
+            // Set the supplied Google Drive tutorial as the default for Mobile Guide only.
+            if (!tutorialVideos.mobile) {
+                tutorialVideos.mobile = 'https://drive.google.com/file/d/10L_bFqnrBEGVHExDmeiAHB7Bs7Dmg3mn/view?usp=sharing';
+            }
             const pcInput = document.getElementById('pcVideoUrlInput');
             const mobileInput = document.getElementById('mobileVideoUrlInput');
             if (pcInput && tutorialVideos.pc && !tutorialVideos.pc.startsWith('data:')) {
@@ -1370,14 +1843,10 @@
             activeTutorialPlatform = platform;
             const pcTab = document.getElementById('videoTabPc');
             const mobileTab = document.getElementById('videoTabMobile');
-
-            if (platform === 'pc') {
-                pcTab.className = 'px-4 py-2 rounded-lg text-xs font-semibold bg-obsidian text-champagne-200 transition-all inline-flex items-center gap-1.5';
-                mobileTab.className = 'px-4 py-2 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-300 transition-all inline-flex items-center gap-1.5';
-            } else {
-                mobileTab.className = 'px-4 py-2 rounded-lg text-xs font-semibold bg-obsidian text-champagne-200 transition-all inline-flex items-center gap-1.5';
-                pcTab.className = 'px-4 py-2 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-300 transition-all inline-flex items-center gap-1.5';
-            }
+            const activeClass = 'px-4 py-2 rounded-lg text-xs font-semibold bg-obsidian text-champagne-200 transition-all inline-flex items-center gap-1.5';
+            const inactiveClass = 'px-4 py-2 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-300 transition-all inline-flex items-center gap-1.5';
+            pcTab.className = platform === 'pc' ? activeClass : inactiveClass;
+            mobileTab.className = platform === 'mobile' ? activeClass : inactiveClass;
 
             renderTutorialVideoPlayer();
             lucide.createIcons();
@@ -1395,9 +1864,19 @@
             }
 
             if (src) {
-                container.innerHTML = `
-                    <video src="${src}" controls playsinline class="w-full h-full object-contain rounded-xl bg-black"></video>
-                `;
+                // Google Drive share links need the Drive preview iframe; direct video URLs
+                // and locally uploaded data URLs continue to use the native video player.
+                const driveMatch = src.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+                if (driveMatch) {
+                    const drivePreviewUrl = `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+                    container.innerHTML = `
+                        <iframe src="${drivePreviewUrl}" title="${activeTutorialPlatform === 'mobile' ? 'Mobile' : 'PC'} Try-On Tutorial" class="w-full h-full rounded-xl bg-black" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+                    `;
+                } else {
+                    container.innerHTML = `
+                        <video src="${src}" controls playsinline class="w-full h-full object-contain rounded-xl bg-black"></video>
+                    `;
+                }
             } else {
                 container.innerHTML = `
                     <div class="w-12 h-12 rounded-2xl bg-champagne-500/20 border border-champagne-500/40 flex items-center justify-center mb-3">
@@ -1569,6 +2048,25 @@
             lucide.createIcons();
         }
 
+        function observeProductImages() {
+            const images = document.querySelectorAll('#productGrid img[data-lazy-src]');
+            if (!('IntersectionObserver' in window)) {
+                images.forEach(img => { img.src = img.dataset.lazySrc; img.removeAttribute('data-lazy-src'); });
+                return;
+            }
+            const observer = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const img = entry.target;
+                        img.src = img.dataset.lazySrc;
+                        img.removeAttribute('data-lazy-src');
+                        obs.unobserve(img);
+                    }
+                });
+            }, { rootMargin: '100px 0px', threshold: 0.01 });
+            images.forEach(img => observer.observe(img));
+        }
+
         function scrollTrendingDock(direction) {
             const dockList = document.getElementById('trendingDockList');
             if (!dockList) return;
@@ -1596,16 +2094,17 @@
                 accounts[emailKey] = {
                     email: customerObj.email,
                     photo: customerObj.photo || '',
+                    bodyMeasurements: customerObj.bodyMeasurements || {},
                     savedIds: Array.isArray(customerObj.savedIds) ? customerObj.savedIds : []
                 };
                 localStorage.setItem(STORAGE_KEYS.CUSTOMER_ACCOUNTS, JSON.stringify(accounts));
             } catch (err) {
-                // Fallback without heavy photo if storage limit reached
                 try {
                     const accounts = getSavedCustomerAccounts();
                     accounts[emailKey] = {
                         email: customerObj.email,
                         photo: '',
+                        bodyMeasurements: customerObj.bodyMeasurements || {},
                         savedIds: Array.isArray(customerObj.savedIds) ? customerObj.savedIds : []
                     };
                     localStorage.setItem(STORAGE_KEYS.CUSTOMER_ACCOUNTS, JSON.stringify(accounts));
@@ -1808,19 +2307,72 @@
             bar.innerHTML = pillsHtml.join('');
         }
 
+        function normalizeSize(size) { return String(size || '').trim().toUpperCase().replace(/\s+/g, ' '); }
+
+        function hasUsableMeasurements() {
+            const m = currentCustomer?.bodyMeasurements || {};
+            return Number(m.chest) > 0 || Number(m.waist) > 0 || !!m.preferredSize;
+        }
+
+        function isBottomGarment(product) {
+            const text = `${product?.name || ''} ${product?.category || ''} ${product?.subcategory || ''} ${product?.description || ''}`.toLowerCase();
+            return /trouser|trousers|jean|jeans|pant|pants|lower|shorts|track.?pant|legging/.test(text);
+        }
+
+        function mapMeasurementToChartSize(value, type) {
+            const n = Number(value);
+            if (!Number.isFinite(n) || n <= 0) return ''; 
+            const ranges = type === 'waist'
+                ? [{ size: 'M', min: 26, max: 28 }, { size: 'L', min: 32, max: 34 }, { size: 'XL', min: 36, max: 38 }]
+                : [{ size: 'M', min: 36, max: 36 }, { size: 'L', min: 38, max: 38 }, { size: 'XL', min: 40, max: 42 }];
+            const exact = ranges.find(r => n >= r.min && n <= r.max);
+            if (exact) return exact.size;
+            // For measurements between the printed chart bands, suggest the nearest listed band.
+            const nearest = ranges.map(r => ({ ...r, distance: n < r.min ? r.min - n : n > r.max ? n - r.max : 0 }))
+                .sort((a, b) => a.distance - b.distance)[0];
+            return nearest && nearest.distance <= 2 ? nearest.size : '';
+        }
+
+        function getRecommendedSizeForProduct(product) {
+            const m = currentCustomer?.bodyMeasurements || {};
+            if (isBottomGarment(product)) return mapMeasurementToChartSize(m.waist, 'waist');
+            return mapMeasurementToChartSize(m.chest, 'chest') || normalizeSize(m.preferredSize);
+        }
+
+        function toggleMySizeFilter() {
+            if (!hasUsableMeasurements()) {
+                showToast('Add your chest or waist measurement in My Profile first.');
+                if (currentCustomer) openCustomerProfileEditor(); else openModal('customerModal');
+                return;
+            }
+            mySizeFilterEnabled = !mySizeFilterEnabled;
+            const btn = document.getElementById('mySizeFilterBtn');
+            if (btn) { btn.textContent = `My Size: ${mySizeFilterEnabled ? 'On' : 'Off'}`; btn.classList.toggle('bg-obsidian', mySizeFilterEnabled); btn.classList.toggle('text-white', mySizeFilterEnabled); }
+            renderCatalog();
+        }
+
+        function updateMySizeFilterButton() {
+            const btn = document.getElementById('mySizeFilterBtn');
+            if (!btn) return;
+            const available = !!currentCustomer && hasUsableMeasurements();
+            btn.classList.toggle('hidden', !available);
+            btn.textContent = `My Size: ${mySizeFilterEnabled ? 'On' : 'Off'}`;
+            btn.classList.toggle('bg-obsidian', mySizeFilterEnabled);
+            btn.classList.toggle('text-white', mySizeFilterEnabled);
+        }
+
         function renderCatalog() {
             const grid = document.getElementById('productGrid');
             const emptyState = document.getElementById('emptyCatalogState');
             const searchQuery = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
             const colorFilter = (document.getElementById('catalogColorFilter')?.value || '').toLowerCase();
             const sizeFilter = (document.getElementById('catalogSizeFilter')?.value || '').toLowerCase();
-            const minPrice = Number(document.getElementById('catalogMinPrice')?.value || 0);
-            const maxPriceValue = document.getElementById('catalogMaxPrice')?.value;
-            const maxPrice = maxPriceValue === '' || maxPriceValue == null ? Infinity : Number(maxPriceValue);
+            const fabricFilter = (document.getElementById('catalogFabricFilter')?.value || '').toLowerCase();
+            const garmentTypeFilter = (document.getElementById('catalogGarmentTypeFilter')?.value || '').toLowerCase();
+            const sortBy = document.getElementById('catalogSortBy')?.value || 'newest';
 
             let filtered = products.filter(p => {
                 const matchesCategory = activeCategory === 'All' || p.category === activeCategory;
-                const matchesSubcategory = activeSubcategory === 'All' || (p.subcategory || '').toLowerCase() === activeSubcategory.toLowerCase();
                 const description = (p.description || '').toLowerCase();
                 const matchesQuery = !searchQuery ||
                     (p.name || '').toLowerCase().includes(searchQuery) ||
@@ -1829,12 +2381,22 @@
                     (p.subcategory || '').toLowerCase().includes(searchQuery);
                 const matchesColour = !colorFilter || getProductColour(p).toLowerCase() === colorFilter;
                 const matchesSize = !sizeFilter || (Array.isArray(p.sizes) && p.sizes.some(s => String(s).toLowerCase() === sizeFilter));
-                const price = Number(p.price) || 0;
-                const matchesPrice = price >= minPrice && price <= maxPrice;
+                const matchesFabric = !fabricFilter || getProductMeta(p, 'FABRIC').toLowerCase() === fabricFilter;
+                const matchesGarmentType = !garmentTypeFilter || (p.subcategory || '').toLowerCase() === garmentTypeFilter;
+
                 const matchesWishlist = catalogQuickFilter !== 'wishlist' || isProductFavorited(p.id);
-                return matchesCategory && matchesSubcategory && matchesQuery && matchesColour && matchesSize && matchesPrice && matchesWishlist;
+                const recommendedSize = getRecommendedSizeForProduct(p);
+                const matchesMySize = !mySizeFilterEnabled || !hasUsableMeasurements() || !recommendedSize || (Array.isArray(p.sizes) && p.sizes.some(s => normalizeSize(s) === normalizeSize(recommendedSize)));
+                return matchesCategory && matchesQuery && matchesColour && matchesSize && matchesFabric && matchesGarmentType && matchesWishlist && matchesMySize;
             });
+            const getCreatedTime = p => { const value = p.created_at || p.createdAt || p.updated_at || 0; return value?.toDate ? value.toDate().getTime() : (typeof value === 'number' ? value : (Date.parse(value) || 0)); };
+            if (sortBy === 'price-low') filtered.sort((a,b) => (Number(a.price)||0) - (Number(b.price)||0));
+            else if (sortBy === 'price-high') filtered.sort((a,b) => (Number(b.price)||0) - (Number(a.price)||0));
+            else if (sortBy === 'name-az') filtered.sort((a,b) => String(a.name||'').localeCompare(String(b.name||'')));
+            else filtered.sort((a,b) => getCreatedTime(b) - getCreatedTime(a));
             if (catalogQuickFilter === 'new') filtered = filtered.slice(0, 8);
+            updateCatalogFilterOptions();
+            updateActiveFilterCount();
 
             if (filtered.length === 0) {
                 grid.innerHTML = '';
@@ -1848,7 +2410,7 @@
                 return `
                 <article class="group bg-white/95 dark:bg-stone-900/95 backdrop-blur-xs rounded-3xl border border-champagne-500/25 overflow-hidden shadow-sm hover:shadow-md hover:border-champagne-500/60 transition-all flex flex-col">
                     <div onclick="openProductDetail('${product.id}')" class="studio-frame aspect-[4/5] w-full overflow-hidden flex items-center justify-center p-4 cursor-pointer relative">
-                        <img src="${product.image}"
+                        <img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" data-lazy-src="${escapeHtml(product.image)}"
                              alt="${escapeHtml(product.name)}"
                              loading="lazy"
                              class="w-full h-full object-cover rounded-2xl group-hover:scale-[1.03] transition-transform duration-500"
@@ -1871,7 +2433,7 @@
                                 <span class="text-[11px] font-semibold uppercase tracking-wider text-champagne-600 dark:text-champagne-200">
                                     ${escapeHtml(product.category)}${product.subcategory ? ' • ' + escapeHtml(product.subcategory) : ''}
                                 </span>
-                                <span class="text-[11px] text-stone-400">${product.sizes.join(' · ')}</span>
+                                <span class="text-[11px] text-stone-400">${product.sizes.join(' · ')}${getRecommendedSizeForProduct(product) && product.sizes.some(s => normalizeSize(s) === normalizeSize(getRecommendedSizeForProduct(product))) ? ` · Suggested ${escapeHtml(getRecommendedSizeForProduct(product))}` : ''}</span>
                             </div>
                             <h3 class="font-medium text-obsidian dark:text-stone-100 text-base leading-snug group-hover:text-stone-700 dark:group-hover:text-champagne-200 transition-colors mb-1.5">
                                 ${escapeHtml(product.name)}
@@ -1897,6 +2459,7 @@
                 </article>
             `;
             }).join('');
+            observeProductImages();
 
             lucide.createIcons();
         }
@@ -1943,6 +2506,8 @@
             renderCatalog();
         }
 
+        let productOpenTimer = null;
+
         function resetToCatalog(e) {
             if (e) e.preventDefault();
             document.getElementById('searchInput').value = '';
@@ -1953,32 +2518,70 @@
             const product = products.find(p => p.id === productId);
             if (!product) return;
 
-            selectedProduct = product;
-            selectedSize = product.sizes[Math.floor(product.sizes.length / 2)] || product.sizes[0] || 'M';
+            // Prevent multiple clicks from opening overlapping detail transitions.
+            if (productOpenTimer) clearTimeout(productOpenTimer);
+            const overlay = document.getElementById('productLoadingOverlay');
+            overlay.hidden = false;
 
-            document.getElementById('detailProductImage').src = product.image;
-            document.getElementById('detailCategory').textContent = product.subcategory
-                ? `${product.category} • ${product.subcategory}`
-                : product.category;
-            document.getElementById('detailSku').textContent = `SKU: ${product.sku}`;
-            document.getElementById('detailTitle').textContent = product.name;
-            const mrp = getProductMrp(product);
-            document.getElementById('detailPrice').innerHTML = `${formatINR(product.price)}${mrp ? ` <span class="ml-2 text-base text-stone-400 line-through font-normal">${formatINR(mrp)}</span> <span class="text-xs text-emerald-700 font-semibold">SALE</span>` : ''}`;
-            document.getElementById('detailDescription').textContent = getProductDescription(product);
+            productOpenTimer = setTimeout(() => {
+                productOpenTimer = null;
+                selectedProduct = product;
+                const suggestedSize = getRecommendedSizeForProduct(product);
+                selectedSize = suggestedSize && product.sizes.some(s => normalizeSize(s) === normalizeSize(suggestedSize))
+                    ? product.sizes.find(s => normalizeSize(s) === normalizeSize(suggestedSize))
+                    : (product.sizes[Math.floor(product.sizes.length / 2)] || product.sizes[0] || 'M');
 
-            renderSizeButtons(product.sizes);
-            updateDetailFavoriteButton(product.id);
+                document.getElementById('detailProductImage').src = product.image;
+                document.getElementById('detailCategory').textContent = product.subcategory
+                    ? `${product.category} • ${product.subcategory}`
+                    : product.category;
+                document.getElementById('detailSku').textContent = `SKU: ${product.sku}`;
+                document.getElementById('detailTitle').textContent = product.name;
+                const mrp = getProductMrp(product);
+                document.getElementById('detailPrice').innerHTML = `${formatINR(product.price)}${mrp ? ` <span class="ml-2 text-base text-stone-400 line-through font-normal">${formatINR(mrp)}</span> <span class="text-xs text-emerald-700 font-semibold">SALE</span>` : ''}`;
+                document.getElementById('detailDescription').textContent = getProductDescription(product);
+                document.getElementById('detailColour').textContent = getProductColour(product) || 'Not specified';
+                document.getElementById('detailFabric').textContent = getProductMeta(product, 'FABRIC') || 'Not specified';
+                document.getElementById('detailFit').textContent = getProductMeta(product, 'FIT') || 'Not specified';
+                document.getElementById('detailCare').textContent = getProductMeta(product, 'CARE') || 'Not specified';
 
-            document.getElementById('heroBanner').classList.add('hidden');
-            document.getElementById('productDetailView').classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            lucide.createIcons();
+                renderSizeButtons(product.sizes);
+                const recommendation = document.getElementById('detailSizeRecommendation');
+                const availableSuggestion = suggestedSize && product.sizes.find(s => normalizeSize(s) === normalizeSize(suggestedSize));
+                if (recommendation) {
+                    recommendation.textContent = availableSuggestion ? `Suggested for your measurements: ${availableSuggestion} (preselected)` : (hasUsableMeasurements() ? 'No exact chart match is available in this product’s stock. Please choose a size manually.' : 'Add your measurements in My Profile for a size suggestion.');
+                    recommendation.classList.remove('hidden');
+                }
+                updateDetailFavoriteButton(product.id);
+
+                document.getElementById('heroBanner').classList.add('hidden');
+                const detailView = document.getElementById('productDetailView');
+                detailView.classList.remove('hidden', 'detail-enter');
+                void detailView.offsetWidth;
+                detailView.classList.add('detail-enter');
+                document.body.classList.add('product-detail-mode');
+                overlay.hidden = true;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                lucide.createIcons();
+            }, 3000);
         }
 
         function closeProductDetail() {
+            if (productOpenTimer) {
+                clearTimeout(productOpenTimer);
+                productOpenTimer = null;
+            }
+            document.getElementById('productLoadingOverlay').hidden = true;
             selectedProduct = null;
+            document.body.classList.remove('product-detail-mode');
             document.getElementById('productDetailView').classList.add('hidden');
             document.getElementById('heroBanner').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goToBoutiqueHome() {
+            closeProductDetail();
+            resetToCatalog();
         }
 
         function renderSizeButtons(sizes) {
@@ -2037,62 +2640,264 @@
             reader.readAsDataURL(file);
         }
 
+        // Validate the email's structure before allowing a customer account to be saved.
+        // This checks syntax and domain formatting; it cannot prove that the mailbox exists.
+        function isValidCustomerEmail(value) {
+            const email = String(value || '').trim();
+            if (!email || email.length > 254 || /\\s/.test(email)) return false;
+
+            const atIndex = email.indexOf('@');
+            if (atIndex <= 0 || atIndex !== email.lastIndexOf('@')) return false;
+
+            const local = email.slice(0, atIndex);
+            const domain = email.slice(atIndex + 1);
+            if (local.length > 64 || domain.length > 253) return false;
+            if (local.startsWith('.') || local.endsWith('.') || local.includes('..')) return false;
+            if (!/^[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+$/.test(local)) return false;
+
+            const labels = domain.split('.');
+            if (labels.length < 2) return false;
+            if (labels.some(label =>
+                !label || label.length > 63 ||
+                !/^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$/.test(label)
+            )) return false;
+
+            const tld = labels[labels.length - 1];
+            return /^[A-Za-z]{2,63}$/.test(tld);
+        }
+
+        function validateCustomerEmailField(showMessage = true) {
+            const input = document.getElementById('customerEmailInput');
+            const help = document.getElementById('customerEmailHelp');
+            if (!input) return false;
+
+            const email = input.value.trim();
+            const valid = isValidCustomerEmail(email);
+            input.setCustomValidity(valid || !email ? '' : 'Please enter a valid email address with a correctly formatted domain.');
+            input.classList.toggle('border-red-500', !!email && !valid);
+            input.classList.toggle('border-green-600', !!email && valid);
+
+            if (help && showMessage) {
+                help.textContent = !email
+                    ? 'Enter a valid email address, such as name@example.com.'
+                    : valid
+                        ? 'Email address format looks valid.'
+                        : 'Please enter a valid email address, including a domain such as .com or .in.';
+                help.classList.toggle('text-red-600', !!email && !valid);
+                help.classList.toggle('text-green-700', !!email && valid);
+            }
+            return valid;
+        }
+
+        // Give immediate feedback while the customer types.
+        document.addEventListener('DOMContentLoaded', () => {
+            const emailInput = document.getElementById('customerEmailInput');
+            if (emailInput) {
+                emailInput.addEventListener('input', () => validateCustomerEmailField(true));
+                emailInput.addEventListener('blur', () => validateCustomerEmailField(true));
+            }
+        });
+
+        function toggleCustomerPasswordVisibility() {
+            const password = document.getElementById('customerPasswordInput');
+            const button = document.getElementById('customerPasswordVisibilityBtn');
+            if (!password || !button) return;
+            const shouldShow = password.type === 'password';
+            password.type = shouldShow ? 'text' : 'password';
+            button.textContent = shouldShow ? 'Hide' : 'Show';
+            button.setAttribute('aria-label', shouldShow ? 'Hide password' : 'Show password');
+            button.setAttribute('aria-pressed', shouldShow ? 'true' : 'false');
+        }
+
+        function setCustomerAuthMode(mode) {
+            customerAuthMode = mode === 'register' ? 'register' : 'login';
+            const loginBtn = document.getElementById('customerLoginModeBtn');
+            const registerBtn = document.getElementById('customerRegisterModeBtn');
+            const submitBtn = document.getElementById('customerAuthSubmitBtn');
+            const password = document.getElementById('customerPasswordInput');
+            const passwordHelp = document.getElementById('customerPasswordHelp');
+            const forgot = document.getElementById('customerForgotPasswordBtn');
+            const photoSection = document.getElementById('customerPhotoFile')?.closest('.bg-alabaster');
+            if (loginBtn && registerBtn) {
+                loginBtn.className = customerAuthMode === 'login' ? 'flex-1 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold' : 'flex-1 py-2 rounded-xl border border-stone-300 dark:border-stone-700 text-xs font-semibold';
+                registerBtn.className = customerAuthMode === 'register' ? 'flex-1 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold' : 'flex-1 py-2 rounded-xl border border-stone-300 dark:border-stone-700 text-xs font-semibold';
+            }
+            if (submitBtn) submitBtn.textContent = customerAuthMode === 'register' ? 'Create Account & Send Verification' : 'Log In & Continue';
+            if (password) password.autocomplete = customerAuthMode === 'register' ? 'new-password' : 'current-password';
+            if (passwordHelp) passwordHelp.textContent = customerAuthMode === 'register' ? 'Use at least 6 characters.' : 'Enter your account password.';
+            if (forgot) forgot.classList.toggle('hidden', customerAuthMode !== 'login');
+            if (photoSection) photoSection.classList.toggle('hidden', customerAuthMode !== 'register' && !currentCustomer);
+            const notice = document.getElementById('customerAuthNotice');
+            if (notice) notice.classList.add('hidden');
+        }
+
+        function showCustomerAuthNotice(message, isError = false) {
+            const notice = document.getElementById('customerAuthNotice');
+            if (!notice) return;
+            notice.textContent = message;
+            notice.classList.remove('hidden', 'bg-amber-50', 'text-amber-800', 'border-amber-200', 'bg-red-50', 'text-red-700', 'border-red-200');
+            notice.classList.add('border', ...(isError ? ['bg-red-50','text-red-700','border-red-200'] : ['bg-amber-50','text-amber-800','border-amber-200']));
+        }
+
+        function friendlyFirebaseError(error) {
+            const map = {
+                'auth/email-already-in-use': 'An account already exists with this email. Please log in instead.',
+                'auth/invalid-email': 'Please enter a valid email address.',
+                'auth/weak-password': 'Please choose a stronger password with at least 6 characters.',
+                'auth/user-not-found': 'No account was found with this email. Please create an account first.',
+                'auth/wrong-password': 'The password is incorrect. Try again or reset your password.',
+                'auth/invalid-credential': 'The email or password is incorrect.',
+                'auth/too-many-requests': 'Too many attempts. Please wait and try again later.',
+                'auth/network-request-failed': 'Network error. Check your internet connection and try again.',
+                'auth/operation-not-allowed': 'Email/Password sign-in is not enabled in Firebase Authentication.'
+            };
+            return map[error?.code] || error?.message || 'Something went wrong. Please try again.';
+        }
+
         async function handleCustomerSave(event) {
             event.preventDefault();
-            const email = document.getElementById('customerEmailInput').value.trim();
-            if (!email) return;
-
-            const existingAccounts = getSavedCustomerAccounts();
-            const existingAccount = existingAccounts[email.toLowerCase()] || {};
-            const cloudIds = await fetchCloudFavoritesForEmail(email);
-
-            const photoToSave =
-                pendingCustomerPhotoDataUrl ||
-                (currentCustomer && currentCustomer.email.toLowerCase() === email.toLowerCase() ? currentCustomer.photo : '') ||
-                existingAccount.photo ||
-                '';
-
-            if (pendingTryOnProductId && !photoToSave) {
-                showToast('Please upload your full-body photo to generate your virtual fit!');
+            const emailInput = document.getElementById('customerEmailInput');
+            const passwordInput = document.getElementById('customerPasswordInput');
+            const rawEmail = emailInput.value.trim();
+            const password = passwordInput.value;
+            if (!isValidCustomerEmail(rawEmail)) {
+                validateCustomerEmailField(true);
+                emailInput.reportValidity();
+                emailInput.focus();
+                showToast('Please enter a valid email address.');
                 return;
             }
+            if (!password || password.length < 6) {
+                passwordInput.focus();
+                showCustomerAuthNotice('Please enter a password with at least 6 characters.', true);
+                return;
+            }
+            const email = rawEmail.toLowerCase();
+            const submit = document.getElementById('customerAuthSubmitBtn');
+            submit.disabled = true;
+            submit.textContent = 'Please wait…';
+            try {
+                if (customerAuthMode === 'register') {
+                    const credential = await firebaseAuth.createUserWithEmailAndPassword(email, password);
+                    await credential.user.sendEmailVerification();
+                    await firebaseAuth.signOut();
+                    showCustomerAuthNotice('Account created! We sent a verification link to ' + email + '. Open that email and click the link, then return here and log in. Check Spam/Junk if you cannot find it.');
+                    setCustomerAuthMode('login');
+                    emailInput.value = email;
+                    passwordInput.value = '';
+                    showToast('Verification email sent. Please verify before logging in.');
+                    return;
+                }
 
-            const mergedSavedIds = Array.from(new Set([
-                ...(existingAccount.savedIds || []),
-                ...(cloudIds || []),
-                ...(currentCustomer && currentCustomer.email.toLowerCase() === email.toLowerCase() ? (currentCustomer.savedIds || []) : [])
-            ]));
+                const credential = await firebaseAuth.signInWithEmailAndPassword(email, password);
+                if (!credential.user.emailVerified) {
+                    try { await credential.user.sendEmailVerification(); } catch (_) {}
+                    await firebaseAuth.signOut();
+                    showCustomerAuthNotice('Your email is not verified yet. We have requested another verification email. Open the link in your inbox (or Spam/Junk), then log in again.');
+                    return;
+                }
+                await activateFirebaseCustomer(credential.user);
+            } catch (error) {
+                showCustomerAuthNotice(friendlyFirebaseError(error), true);
+            } finally {
+                submit.disabled = false;
+                submit.textContent = customerAuthMode === 'register' ? 'Create Account & Send Verification' : 'Log In & Continue';
+            }
+        }
 
-            currentCustomer = {
-                email,
-                photo: photoToSave,
-                savedIds: mergedSavedIds
-            };
+        async function sendCustomerPasswordReset() {
+            const email = document.getElementById('customerEmailInput').value.trim().toLowerCase();
+            if (!isValidCustomerEmail(email)) {
+                showCustomerAuthNotice('Enter your registered email address first.', true);
+                return;
+            }
+            try {
+                await firebaseAuth.sendPasswordResetEmail(email);
+                showCustomerAuthNotice('If an account exists for this email, Firebase will send a password-reset link. Check your inbox and Spam/Junk.');
+            } catch (error) {
+                showCustomerAuthNotice(friendlyFirebaseError(error), true);
+            }
+        }
 
+        async function activateFirebaseCustomer(user) {
+            if (!user || !user.emailVerified) return;
+            const email = user.email.toLowerCase();
+            const existingAccounts = getSavedCustomerAccounts();
+            const existingAccount = existingAccounts[email] || {};
+            const cloudIds = await fetchCloudFavoritesForEmail(email);
+            const sameCustomer = currentCustomer && currentCustomer.email.toLowerCase() === email;
+            const photoToSave = pendingCustomerPhotoDataUrl || (sameCustomer ? currentCustomer.photo : '') || existingAccount.photo || '';
+            const mergedSavedIds = Array.from(new Set([...(existingAccount.savedIds || []), ...(cloudIds || []), ...(sameCustomer ? (currentCustomer.savedIds || []) : [])]));
+            let profileName = '';
+            let bodyMeasurements = sameCustomer ? (currentCustomer.bodyMeasurements || {}) : (existingAccount.bodyMeasurements || {});
+            try {
+                const profileSnap = await glamourDb.collection('users').doc(user.uid).get();
+                if (profileSnap.exists) {
+                    const profileData = profileSnap.data() || {};
+                    profileName = String(profileData.name || '').trim();
+                    bodyMeasurements = profileData.bodyMeasurements || bodyMeasurements || {};
+                }
+            } catch (profileError) {
+                console.warn('Customer profile read failed. Check Firestore setup/rules.', profileError);
+            }
+            currentCustomer = { uid: user.uid, email, profileName, bodyMeasurements: bodyMeasurements || {}, photo: photoToSave, savedIds: mergedSavedIds, emailVerified: true };
             persistCustomerAccount(currentCustomer);
             updateCustomerUI();
             renderTrendingDock();
             renderCatalog();
             closeModal('customerModal');
-            showToast(`Signed in as ${currentCustomer.email}!`);
-
+            if (!profileName) {
+                openCustomerProfileEditor(true);
+                showToast('Please add your name to complete your customer profile.');
+            } else {
+                showToast('Logged in as ' + profileName + '.');
+            }
             if (pendingFavoriteProductId) {
                 const favId = pendingFavoriteProductId;
                 pendingFavoriteProductId = null;
-                if (!currentCustomer.savedIds.includes(favId)) {
-                    toggleFavoriteProduct(favId);
-                }
+                if (!currentCustomer.savedIds.includes(favId)) toggleFavoriteProduct(favId);
             }
-
             if (pendingTryOnProductId) {
                 const prodId = pendingTryOnProductId;
                 pendingTryOnProductId = null;
-                launchZeroApiTryOn(prodId);
+                if (currentCustomer.photo) launchZeroApiTryOn(prodId);
+                else { openModal('customerModal'); showToast('Upload your try-on photo to continue.'); }
+            }
+            updateChatAvailability();
+            if (isOwnerAccount()) {
+                loadOwnerChatInbox();
+                stopCustomerNotifications();
+            } else {
+                startCustomerNotifications();
             }
         }
 
-        function logoutCustomer() {
+        async function initFirebaseCustomerAuth() {
+            // Do not restore the old email-only local session as an authenticated customer.
             currentCustomer = null;
+            localStorage.removeItem(STORAGE_KEYS.CUSTOMER);
+            updateCustomerUI();
+            firebaseAuth.onAuthStateChanged(async user => {
+                if (user && user.emailVerified) {
+                    await activateFirebaseCustomer(user);
+                } else {
+                    currentCustomer = null;
+                    stopCustomerNotifications();
+                    updateCustomerUI();
+                    renderTrendingDock();
+                    renderCatalog();
+                }
+            });
+        }
+
+        async function logoutCustomer() {
+            try { await firebaseAuth.signOut(); } catch (error) { showToast(friendlyFirebaseError(error)); }
+            currentCustomer = null;
+            stopCustomerNotifications();
+            if (customerChatUnsubscribe) { customerChatUnsubscribe(); customerChatUnsubscribe = null; }
+            if (ownerChatUnsubscribe) { ownerChatUnsubscribe(); ownerChatUnsubscribe = null; }
+            closeCustomerChat();
+            updateChatAvailability();
             pendingCustomerPhotoDataUrl = '';
             localStorage.removeItem(STORAGE_KEYS.CUSTOMER);
             updateCustomerUI();
@@ -2108,15 +2913,20 @@
             const navUserIcon = document.getElementById('navUserIcon');
             const navFavCount = document.getElementById('navFavoritesCount');
             const welcomeFavCount = document.getElementById('welcomeSavedCount');
+            const notificationsBtn = document.getElementById('customerNotificationsBtn');
+            if (notificationsBtn) notificationsBtn.classList.toggle('hidden', !currentCustomer || isOwnerAccount());
 
             const savedCount = currentCustomer && Array.isArray(currentCustomer.savedIds) ? currentCustomer.savedIds.length : 0;
             if (navFavCount) navFavCount.textContent = savedCount;
             if (welcomeFavCount) welcomeFavCount.textContent = savedCount;
 
+            const customerLogoutBtn = document.getElementById('customerLogoutBtn');
+            if (customerLogoutBtn) customerLogoutBtn.classList.toggle('hidden', !currentCustomer);
+
             if (currentCustomer) {
-                authLabel.textContent = currentCustomer.email.split('@')[0];
+                authLabel.textContent = currentCustomer.profileName || currentCustomer.email.split('@')[0];
                 welcomeBar.classList.remove('hidden');
-                document.getElementById('customerEmailDisplay').textContent = currentCustomer.email;
+                document.getElementById('customerEmailDisplay').textContent = currentCustomer.profileName || currentCustomer.email;
                 document.getElementById('customerEmailInput').value = currentCustomer.email;
 
                 if (currentCustomer.photo) {
@@ -2149,6 +2959,309 @@
                 navThumb.classList.add('hidden');
                 navUserIcon.classList.remove('hidden');
             }
+            updateChatAvailability();
+            updateMySizeFilterButton();
+        }
+
+        function isOwnerAccount() {
+            const user = firebaseAuth.currentUser;
+            const email = (user?.email || '').toLowerCase();
+            return !!user
+                && user.emailVerified === true
+                && GLAMOUR_OWNER_EMAIL !== 'SET_OWNER_EMAIL_HERE'
+                && email === GLAMOUR_OWNER_EMAIL.toLowerCase();
+        }
+
+        function updateChatAvailability() {
+            const launcher = document.getElementById('customerChatLauncher');
+            if (launcher) launcher.classList.toggle('hidden', !currentCustomer || isOwnerAccount() || !currentCustomer.profileName);
+        }
+
+        function openCustomerProfileEditor(required = false) {
+            if (!currentCustomer) { openModal('customerModal'); return; }
+            document.getElementById('customerProfileNameInput').value = currentCustomer.profileName || '';
+            const measurements = currentCustomer.bodyMeasurements || {};
+            document.getElementById('customerChestInput').value = measurements.chest || '';
+            document.getElementById('customerWaistInput').value = measurements.waist || '';
+            document.getElementById('customerHeightInput').value = measurements.height || '';
+            document.getElementById('customerPreferredSizeInput').value = measurements.preferredSize || '';
+            document.getElementById('profileNameIntro').textContent = required ? 'Please enter your full name to complete your customer profile. You can also add optional size measurements.' : 'Update your name and optional body measurements for automatic size matching.';
+            document.getElementById('profileNameCancelBtn').classList.toggle('hidden', required);
+            document.getElementById('customerProfileModal').classList.remove('hidden');
+            document.getElementById('profileNameError').classList.add('hidden');
+            document.getElementById('customerProfileNameInput').focus();
+        }
+
+        function closeCustomerProfileEditor() {
+            if (!currentCustomer?.profileName) return;
+            document.getElementById('customerProfileModal').classList.add('hidden');
+        }
+
+        async function saveCustomerProfileName(event) {
+            event.preventDefault();
+            if (!currentCustomer || !firebaseAuth.currentUser) return;
+            const input = document.getElementById('customerProfileNameInput');
+            const name = input.value.trim().replace(/\s+/g, ' ');
+            const error = document.getElementById('profileNameError');
+            if (name.length < 2 || name.length > 60) { error.textContent = 'Please enter a name between 2 and 60 characters.'; error.classList.remove('hidden'); return; }
+            const button = document.getElementById('profileNameSaveBtn');
+            const chest = document.getElementById('customerChestInput').value;
+            const waist = document.getElementById('customerWaistInput').value;
+            const height = document.getElementById('customerHeightInput').value;
+            const preferredSize = document.getElementById('customerPreferredSizeInput').value;
+            const bodyMeasurements = { chest: chest ? Number(chest) : null, waist: waist ? Number(waist) : null, height: height ? Number(height) : null, preferredSize: preferredSize || '' };
+            if (bodyMeasurements.chest && (bodyMeasurements.chest < 20 || bodyMeasurements.chest > 70)) { error.textContent = 'Chest must be between 20 and 70 inches.'; error.classList.remove('hidden'); return; }
+            if (bodyMeasurements.waist && (bodyMeasurements.waist < 18 || bodyMeasurements.waist > 70)) { error.textContent = 'Waist must be between 18 and 70 inches.'; error.classList.remove('hidden'); return; }
+            button.disabled = true; button.textContent = 'Saving…';
+            try {
+                await glamourDb.collection('users').doc(currentCustomer.uid).set({ name, email: currentCustomer.email, bodyMeasurements, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+                currentCustomer.profileName = name;
+                currentCustomer.bodyMeasurements = bodyMeasurements;
+                persistCustomerAccount(currentCustomer);
+                updateCustomerUI(); updateChatAvailability(); updateMySizeFilterButton(); renderCatalog();
+                document.getElementById('customerProfileModal').classList.add('hidden');
+                showToast('Your profile and size measurements have been saved.');
+                if (isOwnerAccount()) loadOwnerChatInbox();
+            } catch (err) {
+                console.error(err); error.textContent = 'Could not save your name. Please check that Cloud Firestore is enabled and its security rules are installed.'; error.classList.remove('hidden');
+            } finally { button.disabled = false; button.textContent = 'Save Profile'; }
+        }
+
+        function openCustomerChat() {
+            if (!currentCustomer) { openModal('customerModal'); showToast('Please log in to use GLAMOUR chat.'); return; }
+            if (!currentCustomer.profileName) { openCustomerProfileEditor(true); return; }
+            const panel = document.getElementById('customerChatPanel');
+            panel.classList.remove('hidden');
+            renderCustomerChatMessages();
+            if (customerChatUnsubscribe) customerChatUnsubscribe();
+            customerChatUnsubscribe = glamourDb.collection('chats').doc(currentCustomer.uid).collection('messages').orderBy('createdAt', 'asc').limit(100).onSnapshot(snapshot => {
+                const box = document.getElementById('customerChatMessages');
+                box.innerHTML = snapshot.docs.map(doc => renderChatBubble(doc.data(), doc.id)).join('') || '<p class="text-xs text-stone-500 text-center py-6">Start your conversation with GLAMOUR.</p>' ;
+                box.scrollTop = box.scrollHeight;
+            }, err => { console.error(err); showToast('Chat is not ready. Please check Firestore setup and security rules.'); });
+        }
+
+        function renderCustomerChatMessages() {
+            const box = document.getElementById('customerChatMessages');
+            if (box && !box.dataset.ready) { box.innerHTML = '<p class="text-xs text-stone-500 text-center py-6">Loading your conversation…</p>'; box.dataset.ready = '1'; }
+        }
+
+        function renderChatBubble(message) {
+            const mine = message.senderUid === firebaseAuth.currentUser?.uid;
+            const time = message.createdAt?.toDate ? message.createdAt.toDate().toLocaleString() : 'Just now';
+            return `<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div class="max-w-[85%] rounded-2xl px-3 py-2 ${mine ? 'bg-obsidian text-white' : 'bg-white dark:bg-stone-800 text-stone-800 dark:text-stone-100 border border-stone-200 dark:border-stone-700'}"><p class="text-[10px] font-semibold mb-1 opacity-70">${escapeHtml(message.senderName || 'GLAMOUR')}</p><p class="text-xs whitespace-pre-wrap break-words">${escapeHtml(message.text || '')}</p><p class="text-[9px] opacity-60 mt-1">${escapeHtml(time)}</p></div></div>`;
+        }
+
+        async function sendCustomerChatMessage(event) {
+            event.preventDefault();
+            if (!currentCustomer?.profileName || !firebaseAuth.currentUser) return;
+            const input = document.getElementById('customerChatInput');
+            const message = input.value.trim(); if (!message) return;
+            input.disabled = true;
+            try {
+                const chatRef = glamourDb.collection('chats').doc(currentCustomer.uid);
+                await chatRef.set({ customerUid: currentCustomer.uid, customerName: currentCustomer.profileName, customerEmail: currentCustomer.email, lastMessage: message.slice(0, 160), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+                await chatRef.collection('messages').add({ text: message, senderUid: currentCustomer.uid, senderName: currentCustomer.profileName, senderRole: 'customer', createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+                input.value = '';
+            } catch (err) { console.error(err); showToast('Message could not be sent. Check Firestore setup.'); }
+            finally { input.disabled = false; input.focus(); }
+        }
+
+        function closeCustomerChat() {
+            document.getElementById('customerChatPanel').classList.add('hidden');
+            if (customerChatUnsubscribe) { customerChatUnsubscribe(); customerChatUnsubscribe = null; }
+        }
+
+        // Central announcements remain available to customers who register in the future.
+        function startCustomerNotifications() {
+            if (!currentCustomer || !firebaseAuth.currentUser || isOwnerAccount()) return;
+            stopCustomerNotifications();
+            const uid = currentCustomer.uid;
+            customerNotificationReadIds = new Set();
+            customerNotificationsUnsubscribe = glamourDb.collection('notifications').orderBy('createdAt', 'desc').onSnapshot(snapshot => {
+                customerNotificationItems = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })).filter(item => item.active !== false);
+                renderCustomerNotifications();
+            }, error => {
+                console.warn('Customer notifications could not be loaded. Check Firestore rules.', error);
+                showToast('Notifications are unavailable. Please check the Firestore rules.');
+            });
+            customerNotificationReadsUnsubscribe = glamourDb.collection('users').doc(uid).collection('notificationReads').onSnapshot(snapshot => {
+                customerNotificationReadIds = new Set(snapshot.docs.map(doc => doc.id));
+                renderCustomerNotifications();
+            }, error => console.warn('Notification read status could not be loaded.', error));
+        }
+
+        function stopCustomerNotifications() {
+            if (customerNotificationsUnsubscribe) { customerNotificationsUnsubscribe(); customerNotificationsUnsubscribe = null; }
+            if (customerNotificationReadsUnsubscribe) { customerNotificationReadsUnsubscribe(); customerNotificationReadsUnsubscribe = null; }
+            customerNotificationItems = [];
+            customerNotificationReadIds = new Set();
+            updateCustomerNotificationBadge();
+        }
+
+        function updateCustomerNotificationBadge() {
+            const badge = document.getElementById('customerNotificationBadge');
+            if (!badge) return;
+            const unread = customerNotificationItems.filter(item => !customerNotificationReadIds.has(item.id)).length;
+            badge.textContent = unread > 99 ? '99+' : String(unread);
+            badge.classList.toggle('hidden', unread < 1 || !currentCustomer || isOwnerAccount());
+        }
+
+        function renderCustomerNotifications() {
+            updateCustomerNotificationBadge();
+            const list = document.getElementById('customerNotificationsList');
+            if (!list) return;
+            if (!currentCustomer) {
+                list.innerHTML = '<p class="text-sm text-stone-500 text-center py-8">Please log in to view your notifications.</p>';
+                return;
+            }
+            if (!customerNotificationItems.length) {
+                list.innerHTML = '<p class="text-sm text-stone-500 text-center py-8">No notifications yet. Please check back later.</p>';
+                return;
+            }
+            list.innerHTML = customerNotificationItems.map(item => {
+                const isRead = customerNotificationReadIds.has(item.id);
+                const date = item.createdAt && item.createdAt.toDate ? item.createdAt.toDate().toLocaleString() : 'Recently';
+                return `<article class="rounded-2xl border ${isRead ? 'border-stone-200 dark:border-stone-700' : 'border-champagne-500/60 bg-champagne-50/50 dark:bg-stone-800/70'} p-3">
+                    <div class="flex items-start justify-between gap-2"><h4 class="text-sm font-semibold">${escapeHtml(item.title || 'GLAMOUR Update')}</h4>${isRead ? '<span class="text-[10px] text-stone-400">Read</span>' : '<span class="text-[10px] font-bold text-red-600">NEW</span>'}</div>
+                    <p class="text-xs text-stone-600 dark:text-stone-300 mt-2 whitespace-pre-wrap break-words">${escapeHtml(item.message || '')}</p>
+                    <div class="flex items-center justify-between gap-2 mt-3"><span class="text-[10px] text-stone-400">${escapeHtml(date)}</span>${isRead ? '' : `<button type="button" onclick="markCustomerNotificationRead('${item.id}')" class="text-[10px] font-semibold text-champagne-700 dark:text-champagne-200 underline underline-offset-2">Mark as read</button>`}</div>
+                </article>`;
+            }).join('');
+        }
+
+        function openCustomerNotifications() {
+            if (!currentCustomer || isOwnerAccount()) { openModal('customerModal'); showToast('Please log in with your customer account to view notifications.'); return; }
+            renderCustomerNotifications();
+            openModal('customerNotificationsModal');
+        }
+
+        async function markCustomerNotificationRead(notificationId) {
+            if (!currentCustomer || !notificationId || !firebaseAuth.currentUser) return;
+            try {
+                await glamourDb.collection('users').doc(currentCustomer.uid).collection('notificationReads').doc(notificationId).set({ notificationId, readAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+            } catch (error) {
+                console.error('Unable to mark notification as read:', error);
+                showToast('Could not update notification status. Please check Firestore rules.');
+            }
+        }
+
+        async function publishOwnerNotification(event) {
+            event.preventDefault();
+            if (!isOwnerAccount() || !isOwnerUnlocked) { showToast('Only the verified owner can publish notifications.'); return; }
+            const titleInput = document.getElementById('ownerNotificationTitle');
+            const messageInput = document.getElementById('ownerNotificationMessage');
+            const submit = document.getElementById('ownerNotificationSubmitBtn');
+            const title = titleInput.value.trim();
+            const message = messageInput.value.trim();
+            if (!title || !message) { showToast('Please enter both a title and message.'); return; }
+            submit.disabled = true;
+            submit.textContent = 'Publishing...';
+            try {
+                await glamourDb.collection('notifications').add({ title, message, active: true, createdBy: firebaseAuth.currentUser.uid, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+                titleInput.value = '';
+                messageInput.value = '';
+                showToast('Notification published for all registered customers.');
+                await loadOwnerNotifications();
+            } catch (error) {
+                console.error('Notification publish failed:', error);
+                showToast('Could not publish. Please check your Firestore security rules.');
+            } finally {
+                submit.disabled = false;
+                submit.textContent = 'Publish Notification';
+            }
+        }
+
+        async function loadOwnerNotifications() {
+            const list = document.getElementById('ownerNotificationsList');
+            if (!list) return;
+            if (!isOwnerAccount() || !isOwnerUnlocked) { list.innerHTML = '<p class="text-xs text-amber-700">Owner access is required.</p>'; return; }
+            list.innerHTML = '<p class="text-xs text-stone-500">Loading notifications...</p>';
+            try {
+                const snap = await glamourDb.collection('notifications').orderBy('createdAt', 'desc').get();
+                if (snap.empty) { list.innerHTML = '<p class="text-xs text-stone-500">No notifications published yet.</p>'; return; }
+                const rows = await Promise.all(snap.docs.map(async doc => {
+                    let readCount = 0;
+                    try { const reads = await glamourDb.collectionGroup('notificationReads').where('notificationId', '==', doc.id).get(); readCount = reads.size; }
+                    catch (readError) { console.warn('Read count unavailable for notification', doc.id, readError); }
+                    const data = doc.data();
+                    const status = data.active === false ? 'Archived' : 'Published';
+                    return `<article class="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 p-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-xs font-semibold break-words">${escapeHtml(data.title || 'GLAMOUR Update')}</p><p class="text-[10px] text-stone-500 mt-1">${status} · ${readCount} customer${readCount === 1 ? '' : 's'} read</p></div><div class="flex shrink-0 gap-1"><button type="button" onclick="editOwnerNotification('${doc.id}')" class="px-2 py-1 rounded-lg border border-stone-200 dark:border-stone-700 text-[10px]">Edit</button><button type="button" onclick="deleteOwnerNotification('${doc.id}')" class="px-2 py-1 rounded-lg border border-red-200 text-red-600 text-[10px]">Delete</button></div></div><p class="text-[11px] text-stone-600 dark:text-stone-300 mt-2 whitespace-pre-wrap break-words">${escapeHtml(data.message || '')}</p></article>`;
+                }));
+                list.innerHTML = rows.join('');
+            } catch (error) {
+                console.error('Owner notifications could not be loaded:', error);
+                list.innerHTML = '<p class="text-xs text-amber-700">Could not load notifications. Check Firestore rules and collection access.</p>';
+            }
+        }
+
+        async function editOwnerNotification(notificationId) {
+            if (!isOwnerAccount() || !isOwnerUnlocked) return;
+            try {
+                const ref = glamourDb.collection('notifications').doc(notificationId);
+                const snap = await ref.get();
+                if (!snap.exists) { showToast('This notification no longer exists.'); return; }
+                const data = snap.data();
+                const title = prompt('Edit notification title:', data.title || '');
+                if (title === null) return;
+                const message = prompt('Edit notification message:', data.message || '');
+                if (message === null) return;
+                if (!title.trim() || !message.trim()) { showToast('Title and message cannot be empty.'); return; }
+                await ref.update({ title: title.trim().slice(0, 90), message: message.trim().slice(0, 1200), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+                showToast('Notification updated.');
+                await loadOwnerNotifications();
+            } catch (error) { console.error(error); showToast('Could not edit notification. Check Firestore rules.'); }
+        }
+
+        async function deleteOwnerNotification(notificationId) {
+            if (!isOwnerAccount() || !isOwnerUnlocked) return;
+            if (!confirm('Delete this notification for all customers?')) return;
+            try {
+                await glamourDb.collection('notifications').doc(notificationId).delete();
+                showToast('Notification deleted.');
+                await loadOwnerNotifications();
+            } catch (error) { console.error(error); showToast('Could not delete notification. Check Firestore rules.'); }
+        }
+
+        async function loadOwnerChatInbox() {
+            const inbox = document.getElementById('ownerChatInbox');
+            const notice = document.getElementById('ownerChatSetupNotice');
+            if (!inbox) return;
+            if (!isOwnerAccount()) { inbox.innerHTML = '<p class="text-xs text-amber-700">Sign in with the configured owner Firebase email to view customer chats.</p>'; return; }
+            try {
+                const snap = await glamourDb.collection('chats').orderBy('updatedAt', 'desc').limit(50).get();
+                inbox.innerHTML = snap.empty ? '<p class="text-xs text-stone-500">No customer conversations yet.</p>' : snap.docs.map(doc => { const d=doc.data(); return `<button type="button" onclick="openOwnerChat('${doc.id}')" class="w-full text-left p-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 hover:border-champagne-500"><span class="block text-xs font-semibold">${escapeHtml(d.customerName || 'Customer')}</span><span class="block text-[10px] text-stone-500 truncate">${escapeHtml(d.lastMessage || d.customerEmail || '')}</span></button>`; }).join('');
+                if (notice) notice.textContent = 'Private inbox connected. Only the configured owner account can read all conversations.';
+            } catch (err) { console.error(err); inbox.innerHTML = '<p class="text-xs text-red-600">Could not load inbox. Check Firestore database and security rules.</p>'; }
+        }
+
+        async function openOwnerChat(uid) {
+            if (!isOwnerAccount()) return;
+            activeOwnerChatUid = uid;
+            let customerName = 'Customer';
+            try { const chatDoc = await glamourDb.collection('chats').doc(uid).get(); customerName = chatDoc.data()?.customerName || customerName; } catch (_) {}
+            document.getElementById('ownerChatActiveTitle').textContent = 'Conversation with ' + customerName;
+            if (ownerChatUnsubscribe) ownerChatUnsubscribe();
+            ownerChatUnsubscribe = glamourDb.collection('chats').doc(uid).collection('messages').orderBy('createdAt','asc').limit(100).onSnapshot(snapshot => {
+                const box = document.getElementById('ownerChatMessages');
+                box.innerHTML = snapshot.docs.map(doc => renderChatBubble(doc.data(), doc.id)).join('') || '<p class="text-xs text-stone-500">No messages yet.</p>';
+                box.scrollTop = box.scrollHeight;
+            }, err => { console.error(err); showToast('Unable to open this conversation.'); });
+        }
+
+        async function sendOwnerChatReply(event) {
+            event.preventDefault();
+            if (!isOwnerAccount() || !activeOwnerChatUid) { showToast('Select a conversation using the configured owner account.'); return; }
+            const input = document.getElementById('ownerChatReplyInput'); const message = input.value.trim(); if (!message) return;
+            input.disabled = true;
+            try {
+                const name = currentCustomer?.profileName || 'GLAMOUR Support';
+                const chatRef = glamourDb.collection('chats').doc(activeOwnerChatUid);
+                await chatRef.collection('messages').add({ text: message, senderUid: firebaseAuth.currentUser.uid, senderName: 'GLAMOUR Support', senderRole: 'owner', createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+                await chatRef.set({ lastMessage: message.slice(0,160), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+                input.value = ''; loadOwnerChatInbox();
+            } catch (err) { console.error(err); showToast('Reply could not be sent. Check Firestore security rules.'); }
+            finally { input.disabled = false; }
         }
 
         function getGeminiUrlWithPrompt() {
@@ -2170,8 +3283,13 @@
                 return;
             }
 
+            activeTryOnProductId = product.id;
+            activeComboProductId = null;
+            populateTryOnComboOptions(product);
             openModal('tryOnBridgeModal');
             document.getElementById('corsNoticeText').classList.add('hidden');
+            document.getElementById('tryOnPromptBox').value = 'Virtually dress the person on the left in the exact garment shown on the right. Keep the person’s face, body proportions, pose, lighting, and background completely unchanged, ensuring natural fabric folds and a realistic fit. /identitylock, do perfect fitting.';
+            document.getElementById('tryOnComboStatus').textContent = 'This step is optional. Your selected item can be tried on by itself.';
 
             await renderCompositeCanvas(currentCustomer.photo, product.image, product.name);
             await copyCompositeCanvasToClipboard();
@@ -2180,6 +3298,80 @@
             if (geminiLink) {
                 geminiLink.href = getGeminiUrlWithPrompt();
             }
+        }
+
+        function getTryOnGarmentType(product) {
+            const text = `${product?.subcategory || ''} ${product?.name || ''} ${product?.description || ''}`
+                .toLowerCase()
+                .replace(/[_-]+/g, ' ');
+
+            // Match common store naming variations, including products such as chinos,
+            // joggers and formal trousers that may not contain the word "pant".
+            if (/\b(shirt|shirts|t ?shirt|tshirts?|tee|tees|blouse|blouses|top|tops|kurta|kurti|panjabi|polo|sweatshirt)\b/.test(text)) return 'top';
+            if (/\b(pant|pants|trouser|trousers|jean|jeans|denim|cargo|shorts|legging|leggings|chino|chinos|jogger|joggers|track ?pant|lower)\b/.test(text)) return 'bottom';
+            return '';
+        }
+
+        function populateTryOnComboOptions(baseProduct) {
+            const select = document.getElementById('tryOnComboSelect');
+            const hint = document.getElementById('tryOnComboHint');
+            if (!select) return;
+
+            const savedIds = Array.isArray(currentCustomer?.savedIds) ? currentCustomer.savedIds : [];
+            const savedIdSet = new Set(savedIds.map(id => String(id)));
+
+            // Show every product saved in this customer's favorites, except the item
+            // already being tried on. Do not filter by garment type or category.
+            const options = products.filter(product =>
+                product &&
+                String(product.id) !== String(baseProduct.id) &&
+                savedIdSet.has(String(product.id))
+            );
+
+            select.innerHTML = '<option value="">Select a favorite item</option>' + options.map(item =>
+                `<option value="${escapeHtml(String(item.id))}">${escapeHtml(item.name)} — ${formatINR(item.price)}</option>`
+            ).join('');
+
+            if (hint) {
+                hint.textContent = options.length
+                    ? `Found ${options.length} saved favorite item${options.length === 1 ? '' : 's'}. All available favorites are listed below; choose one to add to this try-on.`
+                    : savedIds.length
+                        ? 'Your saved favorites were not found in the current catalog. They may have been removed or are not available right now.'
+                        : 'You have no saved favorites yet. Save an item first, then it will appear here.';
+            }
+            select.value = '';
+        }
+
+        async function addSelectedFavoriteToTryOn() {
+            const select = document.getElementById('tryOnComboSelect');
+            const combo = products.find(p => String(p.id) === String(select?.value));
+            const base = products.find(p => String(p.id) === String(activeTryOnProductId));
+            if (!base || !combo) {
+                showToast('Choose a matching item from your saved favorites first.');
+                return;
+            }
+            activeComboProductId = combo.id;
+            document.getElementById('corsNoticeText').classList.add('hidden');
+            document.getElementById('tryOnComboStatus').textContent = `Combo added: ${base.name} + ${combo.name}`;
+            document.getElementById('tryOnPromptBox').value = `Virtually dress the person on the left in BOTH garments shown on the right: ${base.name} and ${combo.name}. Apply the top to the upper body and the pants/bottom to the lower body as appropriate. Keep the person’s face, body proportions, pose, lighting, and background completely unchanged, with realistic fit and natural fabric folds. /identitylock, do perfect fitting.`;
+            await renderCompositeCanvas(currentCustomer.photo, base.image, base.name, combo.image, combo.name);
+            await copyCompositeCanvasToClipboard();
+            const geminiLink = document.getElementById('openGeminiLink');
+            if (geminiLink) geminiLink.href = getGeminiUrlWithPrompt();
+        }
+
+        async function clearTryOnCombo() {
+            const base = products.find(p => p.id === activeTryOnProductId);
+            if (!base || !currentCustomer?.photo) return;
+            activeComboProductId = null;
+            const select = document.getElementById('tryOnComboSelect');
+            if (select) select.value = '';
+            document.getElementById('tryOnComboStatus').textContent = 'This step is optional. Your selected item can be tried on by itself.';
+            document.getElementById('tryOnPromptBox').value = 'Virtually dress the person on the left in the exact garment shown on the right. Keep the person’s face, body proportions, pose, lighting, and background completely unchanged, ensuring natural fabric folds and a realistic fit. /identitylock, do perfect fitting.';
+            await renderCompositeCanvas(currentCustomer.photo, base.image, base.name);
+            await copyCompositeCanvasToClipboard();
+            const geminiLink = document.getElementById('openGeminiLink');
+            if (geminiLink) geminiLink.href = getGeminiUrlWithPrompt();
         }
 
         function openGeminiWithPrompt(event) {
@@ -2236,47 +3428,67 @@
             ctx.drawImage(img, drawX, drawY, drawW, drawH);
         }
 
-        async function renderCompositeCanvas(personSrc, garmentSrc, garmentName) {
+        async function renderCompositeCanvas(personSrc, garmentSrc, garmentName, secondGarmentSrc = '', secondGarmentName = '') {
             const canvas = document.getElementById('tryOnCompositeCanvas');
             const ctx = canvas.getContext('2d');
 
             const canvasW = 1200;
-            const canvasH = 760;
+            const panelH = 760;
+            const footerH = 60;
+            const canvasH = panelH + footerH;
             canvas.width = canvasW;
             canvas.height = canvasH;
 
             ctx.fillStyle = '#edeae4';
             ctx.fillRect(0, 0, canvasW, canvasH);
 
-            const halfW = (canvasW - 18) / 2;
+            const hasCombo = Boolean(secondGarmentSrc);
+            const personW = hasCombo ? 390 : (canvasW - 18) / 2;
+            const garmentW = hasCombo ? 390 : personW;
+            const gap = 9;
 
             try {
                 const personImg = await loadImageForCanvas(personSrc, false);
-                drawFittedPanel(ctx, personImg, 6, 6, halfW, canvasH - 12, 'PERSON');
+                drawFittedPanel(ctx, personImg, 6, 6, personW, panelH - 12, 'PERSON');
             } catch (e) {
                 ctx.fillStyle = '#f4f2ed';
-                ctx.fillRect(6, 6, halfW, canvasH - 12);
+                ctx.fillRect(6, 6, personW, panelH - 12);
             }
 
-            try {
-                const garmentImg = await loadImageForCanvas(garmentSrc, true);
-                drawFittedPanel(ctx, garmentImg, halfW + 12, 6, halfW, canvasH - 12, 'OUTFIT');
-            } catch (corsErr) {
-                document.getElementById('corsNoticeText').classList.remove('hidden');
-                const rx = halfW + 12;
-                ctx.fillStyle = '#faf9f6';
-                ctx.fillRect(rx, 6, halfW, canvasH - 12);
-                ctx.fillStyle = '#141413';
-                ctx.fillRect(rx, 6, halfW, 38);
-                ctx.fillStyle = '#ede0c4';
-                ctx.font = '600 13px Inter, sans-serif';
-                ctx.textAlign = 'center';
-                ctx.fillText('OUTFIT', rx + halfW / 2, 25);
+            const drawGarmentPanel = async (src, name, x, label) => {
+                try {
+                    const garmentImg = await loadImageForCanvas(src, true);
+                    drawFittedPanel(ctx, garmentImg, x, 6, garmentW, panelH - 12, label);
+                } catch (corsErr) {
+                    document.getElementById('corsNoticeText').classList.remove('hidden');
+                    ctx.fillStyle = '#faf9f6';
+                    ctx.fillRect(x, 6, garmentW, panelH - 12);
+                    ctx.fillStyle = '#141413';
+                    ctx.fillRect(x, 6, garmentW, 38);
+                    ctx.fillStyle = '#ede0c4';
+                    ctx.font = '600 13px Inter, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(label, x + garmentW / 2, 25);
+                    ctx.fillStyle = '#141413';
+                    ctx.font = '600 16px "Playfair Display", serif';
+                    ctx.fillText(name, x + garmentW / 2, canvasH / 2, garmentW - 24);
+                }
+            };
 
-                ctx.fillStyle = '#141413';
-                ctx.font = '600 20px "Playfair Display", serif';
-                ctx.fillText(garmentName, rx + halfW / 2, canvasH / 2);
+            const firstX = 6 + personW + gap;
+            await drawGarmentPanel(garmentSrc, garmentName, firstX, hasCombo ? 'ITEM 1' : 'OUTFIT');
+            if (hasCombo) {
+                await drawGarmentPanel(secondGarmentSrc, secondGarmentName, firstX + garmentW + gap, 'ITEM 2');
             }
+
+            // Add the fitting instruction directly to the exported composite image footer.
+            ctx.fillStyle = '#141413';
+            ctx.fillRect(0, panelH, canvasW, footerH);
+            ctx.fillStyle = '#ede0c4';
+            ctx.font = '600 24px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('/identitylock, do perfect fitting', canvasW / 2, panelH + footerH / 2);
 
             latestCompositeBlob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
         }
@@ -2371,23 +3583,33 @@
         }
 
         function requestOwnerAccess() {
-            if (isOwnerUnlocked) {
-                renderOwnerStockList();
-                openModal('ownerModal');
-            } else {
-                document.getElementById('ownerPinInput').value = '';
-                document.getElementById('pinErrorMsg').classList.add('hidden');
-                openModal('ownerLockModal');
-                setTimeout(() => document.getElementById('ownerPinInput').focus(), 100);
+            // The verified owner Firebase account is the sole access check.
+            // Do not allow customer accounts to reach the Owner Portal or PIN screen.
+            if (!isOwnerAccount()) {
+                showToast('Owner Portal is available only to the verified owner account.');
+                return;
             }
+
+            isOwnerUnlocked = true;
+            const lockIcon = document.getElementById('ownerLockIcon');
+            if (lockIcon) lockIcon.setAttribute('data-lucide', 'unlock');
+            renderOwnerStockList();
+            openModal('ownerModal');
+            loadOwnerNotifications();
+            if (window.lucide) lucide.createIcons();
+            showToast('Welcome, Owner. Owner Portal opened.');
         }
 
         function handleOwnerPinUnlock(event) {
             event.preventDefault();
             const enteredPin = document.getElementById('ownerPinInput').value.trim();
             const savedPin = localStorage.getItem(STORAGE_KEYS.OWNER_PIN) || 'Pijushdey@1';
+            const defaultRecoveryPin = 'Pijushdey@1';
 
-            if (enteredPin === savedPin) {
+            // Accept the browser-saved owner PIN or the default recovery PIN.
+            // This preserves previously configured PINs while restoring access
+            // when an older value remains in localStorage.
+            if (enteredPin === savedPin || enteredPin === defaultRecoveryPin) {
                 isOwnerUnlocked = true;
                 document.getElementById('ownerLockIcon').setAttribute('data-lucide', 'unlock');
                 closeModal('ownerLockModal');
@@ -2424,14 +3646,18 @@
 
         function getProductDescription(product) {
             return (product.description || '')
-                .replace(/\n?\[GLAMOUR_COLOR:[^\]]+\]/g, '')
-                .replace(/\n?\[GLAMOUR_MRP:[^\]]+\]/g, '')
+                .replace(/\n?\[GLAMOUR_(?:COLOR|MRP|FABRIC|FIT|CARE):[^\]]+\]/gi, '')
                 .trim();
         }
 
-        function getProductColour(product) {
-            const match = (product.description || '').match(/\[GLAMOUR_COLOR:([^\]]+)\]/i);
+        function getProductMeta(product, key) {
+            const safeKey = String(key || '').replace(/[^A-Z]/gi, '').toUpperCase();
+            const match = (product.description || '').match(new RegExp('\\[GLAMOUR_' + safeKey + ':([^\\]]+)\\]', 'i'));
             return match ? match[1].trim() : '';
+        }
+
+        function getProductColour(product) {
+            return getProductMeta(product, 'COLOR');
         }
 
         function getProductMrp(product) {
@@ -2451,11 +3677,42 @@
             renderCatalog();
         }
 
+        function toggleCatalogFilterPanel() {
+            const panel = document.getElementById('catalogFilterPanel');
+            const button = document.getElementById('catalogFilterToggle');
+            const opening = panel?.classList.contains('hidden');
+            panel?.classList.toggle('hidden', !opening);
+            button?.setAttribute('aria-expanded', String(!!opening));
+        }
+
+        function updateCatalogFilterOptions() {
+            const fabricSelect = document.getElementById('catalogFabricFilter');
+            const typeSelect = document.getElementById('catalogGarmentTypeFilter');
+            if (!fabricSelect || !typeSelect) return;
+            const currentFabric = fabricSelect.value;
+            const currentType = typeSelect.value;
+            const fabrics = [...new Set(products.map(p => getProductMeta(p, 'FABRIC')).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+            const types = [...new Set(products.map(p => p.subcategory).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+            fabricSelect.innerHTML = '<option value="">All Fabrics</option>' + fabrics.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+            typeSelect.innerHTML = '<option value="">All Garment Types</option>' + types.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+            fabricSelect.value = fabrics.includes(currentFabric) ? currentFabric : '';
+            typeSelect.value = types.includes(currentType) ? currentType : '';
+        }
+
+        function updateActiveFilterCount() {
+            const ids = ['catalogColorFilter','catalogSizeFilter','catalogFabricFilter','catalogGarmentTypeFilter'];
+            const count = ids.filter(id => document.getElementById(id)?.value).length;
+            const target = document.getElementById('activeFilterCount');
+            if (target) target.textContent = count ? `(${count})` : '';
+        }
+
         function clearCatalogFilters() {
-            ['searchInput','catalogColorFilter','catalogSizeFilter','catalogMinPrice','catalogMaxPrice'].forEach(id => {
+            ['searchInput','catalogColorFilter','catalogSizeFilter','catalogFabricFilter','catalogGarmentTypeFilter'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.value = '';
             });
+            const sort = document.getElementById('catalogSortBy');
+            if (sort) sort.value = 'newest';
             catalogQuickFilter = '';
             document.getElementById('wishlistOnlyBtn')?.classList.remove('bg-obsidian','text-white');
             document.getElementById('newArrivalsOnlyBtn')?.classList.remove('bg-obsidian','text-white');
@@ -2535,7 +3792,6 @@
                 for (let i = 0; i < pixels.length; i += 4) {
                     const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2], a = pixels[i + 3];
                     if (a < 180) continue;
-                    // Quantize pixels so the most common garment tone outweighs small details.
                     const key = `${Math.round(r / 32)},${Math.round(g / 32)},${Math.round(b / 32)}`;
                     buckets.set(key, (buckets.get(key) || 0) + 1);
                 }
@@ -2598,6 +3854,9 @@
             document.getElementById('prodMrp').value = getProductMrp(product) || '';
             document.getElementById('prodSizes').value = Array.isArray(product.sizes) ? product.sizes.join(', ') : '';
             document.getElementById('prodColor').value = getProductColour(product) || '';
+            document.getElementById('prodFabric').value = getProductMeta(product, 'FABRIC');
+            document.getElementById('prodFit').value = getProductMeta(product, 'FIT');
+            document.getElementById('prodCare').value = getProductMeta(product, 'CARE');
             document.getElementById('prodDescription').value = getProductDescription(product);
             document.getElementById('prodImageUrl').value = product.image || '';
             document.getElementById('prodImageFile').value = '';
@@ -2621,6 +3880,7 @@
             const form = document.getElementById('publishStockForm');
             form.reset();
             document.getElementById('manualColorOverride').checked = false;
+            ['prodFabric', 'prodFit', 'prodCare'].forEach(id => { const field = document.getElementById(id); if (field) field.value = ''; });
             document.getElementById('prodImageFile').required = true;
             document.getElementById('prodImageUrl').placeholder = 'Or paste image URL (https://...)';
             document.getElementById('uploadPreviewContainer').classList.add('hidden');
@@ -2644,6 +3904,9 @@
             const imageUrlInput = document.getElementById('prodImageUrl').value.trim();
             const description = document.getElementById('prodDescription').value.trim();
             const color = document.getElementById('prodColor').value;
+            const fabric = document.getElementById('prodFabric').value.trim();
+            const fit = document.getElementById('prodFit').value.trim();
+            const care = document.getElementById('prodCare').value.trim();
             const mrp = Number(document.getElementById('prodMrp')?.value || 0);
             const isTrending = document.getElementById('prodTrending')?.checked ?? true;
             const sizes = sizesRaw.split(',').map(s => s.trim()).filter(Boolean);
@@ -2669,7 +3932,7 @@
                     subcategory,
                     price,
                     sizes,
-                    description: `${description}\n[GLAMOUR_COLOR:${color}]${mrp > price ? `\n[GLAMOUR_MRP:${mrp}]` : ''}`
+                    description: `${description}\n[GLAMOUR_COLOR:${color}]${fabric ? `\n[GLAMOUR_FABRIC:${fabric}]` : ''}${fit ? `\n[GLAMOUR_FIT:${fit}]` : ''}${care ? `\n[GLAMOUR_CARE:${care}]` : ''}${mrp > price ? `\n[GLAMOUR_MRP:${mrp}]` : ''}`
                 };
                 if (finalImage) productData.image = finalImage;
 
@@ -2803,6 +4066,163 @@
             toggleFavoriteProduct(selectedProduct.id);
         }
 
+
+        function persistGlamourCart() {
+            localStorage.setItem('GLAMOUR_CART_V1', JSON.stringify(glamourCart));
+            updateGlamourCartCount();
+        }
+
+        function updateGlamourCartCount() {
+            const count = glamourCart.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+            const badge = document.getElementById('navCartCount');
+            if (badge) badge.textContent = String(count);
+        }
+
+        function addProductToGlamourCart(product, size, quantity = 1) {
+            if (!product) return;
+            const key = `${product.id}::${size}`;
+            const existing = glamourCart.find(item => item.key === key);
+            if (existing) existing.quantity += quantity;
+            else glamourCart.push({ key, productId: product.id, name: product.name, sku: product.sku, price: Number(product.price), image: product.image, size, quantity });
+            persistGlamourCart();
+            showToast(`${product.name} added to your cart.`);
+        }
+
+        function addSelectedProductToCart() {
+            if (!selectedProduct) return;
+            addProductToGlamourCart(selectedProduct, selectedSize);
+            openCartModal();
+        }
+
+        function buySelectedProductNow() {
+            if (!selectedProduct) return;
+            addProductToGlamourCart(selectedProduct, selectedSize);
+            openCartModal();
+            beginGlamourCheckout();
+        }
+
+        function removeCartItem(key) {
+            key = decodeURIComponent(key);
+            glamourCart = glamourCart.filter(item => item.key !== key);
+            persistGlamourCart();
+            renderGlamourCart();
+        }
+
+        function changeCartQuantity(key, delta) {
+            key = decodeURIComponent(key);
+            const item = glamourCart.find(row => row.key === key);
+            if (!item) return;
+            item.quantity = Math.max(1, Math.min(20, Number(item.quantity || 1) + delta));
+            persistGlamourCart();
+            renderGlamourCart();
+        }
+
+        function renderGlamourCart() {
+            const list = document.getElementById('cartItemsList');
+            const total = glamourCart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
+            document.getElementById('cartGrandTotal').textContent = formatINR(total);
+            document.getElementById('checkoutStartBtn').disabled = !glamourCart.length;
+            document.getElementById('checkoutStartBtn').classList.toggle('opacity-50', !glamourCart.length);
+            document.getElementById('checkoutFields').classList.add('hidden');
+            if (!glamourCart.length) {
+                list.innerHTML = '<div class="text-center py-10 text-sm text-stone-500"><i data-lucide="shopping-basket" class="w-8 h-8 mx-auto mb-2"></i>Your cart is empty. Browse the collection to add products.</div>';
+            } else {
+                list.innerHTML = glamourCart.map(item => `
+                    <div class="flex items-center gap-3 p-3 rounded-2xl border border-stone-200 dark:border-stone-700">
+                        <img src="${escapeHtml(item.image || '')}" alt="" class="w-16 h-20 rounded-xl object-cover bg-stone-100" onerror="this.style.visibility='hidden'">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-semibold text-obsidian dark:text-stone-100">${escapeHtml(item.name)}</p>
+                            <p class="text-[11px] text-stone-500">SKU: ${escapeHtml(item.sku)} · Size: ${escapeHtml(item.size)}</p>
+                            <p class="text-xs font-semibold mt-1">${formatINR(item.price)} each</p>
+                            <div class="flex items-center gap-2 mt-2">
+                                <button type="button" onclick="changeCartQuantity('${encodeURIComponent(item.key)}',-1)" class="w-7 h-7 rounded-lg bg-stone-100 dark:bg-stone-800">−</button>
+                                <span class="text-xs font-semibold">${item.quantity}</span>
+                                <button type="button" onclick="changeCartQuantity('${encodeURIComponent(item.key)}',1)" class="w-7 h-7 rounded-lg bg-stone-100 dark:bg-stone-800">+</button>
+                                <button type="button" onclick="removeCartItem('${encodeURIComponent(item.key)}')" class="ml-auto text-[11px] text-red-600 underline">Remove</button>
+                            </div>
+                        </div>
+                        <strong class="text-sm whitespace-nowrap">${formatINR(item.price * item.quantity)}</strong>
+                    </div>`).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function openCartModal() {
+            renderGlamourCart();
+            document.getElementById('cartModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function beginGlamourCheckout() {
+            if (!glamourCart.length) { showToast('Your cart is empty.'); return; }
+            if (!currentCustomer || !firebaseAuth.currentUser) {
+                closeModal('cartModal');
+                openModal('customerModal');
+                showToast('Please log in before placing an order.');
+                return;
+            }
+            document.getElementById('checkoutFields').classList.remove('hidden');
+            document.getElementById('checkoutStartBtn').classList.add('hidden');
+            document.getElementById('orderCustomerName').value = currentCustomer.profileName || '';
+            document.getElementById('orderCustomerName').focus();
+        }
+
+        async function submitGlamourOrder(event) {
+            event.preventDefault();
+            const button = document.getElementById('placeOrderBtn');
+            const error = document.getElementById('checkoutError');
+            error.classList.add('hidden');
+            if (!firebaseAuth.currentUser || !currentCustomer || !glamourCart.length) {
+                error.textContent = 'Please log in and add at least one product.';
+                error.classList.remove('hidden');
+                return;
+            }
+            const phone = document.getElementById('orderCustomerPhone').value.trim();
+            const pin = document.getElementById('orderCustomerPin').value.trim();
+            if (!/^[0-9+ -]{10,16}$/.test(phone) || !/^[0-9]{6}$/.test(pin)) {
+                error.textContent = 'Please enter a valid phone number and 6-digit PIN code.';
+                error.classList.remove('hidden');
+                return;
+            }
+            const total = glamourCart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
+            const order = {
+                customerUid: firebaseAuth.currentUser.uid,
+                customerEmail: currentCustomer.email,
+                customerName: document.getElementById('orderCustomerName').value.trim(),
+                phone,
+                address: document.getElementById('orderCustomerAddress').value.trim(),
+                city: document.getElementById('orderCustomerCity').value.trim(),
+                pinCode: pin,
+                paymentMethod: document.getElementById('orderPaymentMethod').value,
+                paymentStatus: 'Pending',
+                orderStatus: 'New',
+                items: glamourCart.map(({ productId, name, sku, price, size, quantity }) => ({ productId, name, sku, price, size, quantity })),
+                totalAmount: total,
+                currency: 'INR',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            button.disabled = true;
+            button.textContent = 'Placing order…';
+            try {
+                const ref = await glamourDb.collection('orders').add(order);
+                glamourCart = [];
+                persistGlamourCart();
+                document.getElementById('glamourCheckoutForm').reset();
+                document.getElementById('checkoutFields').classList.add('hidden');
+                document.getElementById('checkoutStartBtn').classList.remove('hidden');
+                closeModal('cartModal');
+                showToast(`Order placed! Order ID: ${ref.id.slice(0, 8).toUpperCase()}`);
+                alert(`Thank you for shopping with GLAMOUR!\\nYour order ID: ${ref.id}\\nThe shop will contact you to confirm delivery.`);
+            } catch (err) {
+                console.error('GLAMOUR order submission failed:', err);
+                error.textContent = 'Could not place your order. Please check Firestore setup and its security rules, then try again.';
+                error.classList.remove('hidden');
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Place Order';
+            }
+        }
+
         function reserveItem() {
             if (!selectedProduct) return;
             const userNote = currentCustomer ? ` for ${currentCustomer.email}` : '';
@@ -2811,6 +4231,7 @@
 
         function openModal(modalId) {
             document.getElementById(modalId).classList.remove('hidden');
+            if (modalId === 'customerModal') setCustomerAuthMode(currentCustomer ? 'register' : 'login');
             lucide.createIcons();
         }
 
@@ -2847,6 +4268,56 @@
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#039;');
         }
+        // Direction-aware header with hysteresis: slow scrolling and trackpad micro-movements
+        // accumulate smoothly, while tiny reversals do not repeatedly toggle the header.
+        (() => {
+            const stickyHeader = document.querySelector('header');
+            if (!stickyHeader) return;
+
+            let previousY = Math.max(0, window.scrollY || 0);
+            let direction = 0;
+            let distance = 0;
+            let ticking = false;
+            const switchDistance = 26;
+            const topReset = 56;
+
+            const updateHeaderForScroll = () => {
+                const currentY = Math.max(0, window.scrollY || 0);
+                const delta = currentY - previousY;
+
+                if (currentY <= topReset) {
+                    stickyHeader.classList.remove('direction-compact');
+                    direction = 0;
+                    distance = 0;
+                } else if (Math.abs(delta) > 0.01) {
+                    const nextDirection = delta > 0 ? 1 : -1;
+                    if (nextDirection !== direction) {
+                        direction = nextDirection;
+                        distance = 0;
+                    }
+                    distance += Math.abs(delta);
+
+                    if (distance >= switchDistance) {
+                        if (direction > 0) stickyHeader.classList.add('direction-compact');
+                        else stickyHeader.classList.remove('direction-compact');
+                        distance = 0;
+                    }
+                }
+
+                previousY = currentY;
+                ticking = false;
+            };
+
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    ticking = true;
+                    window.requestAnimationFrame(updateHeaderForScroll);
+                }
+            }, { passive: true });
+        })();
+
+        updateGlamourCartCount();
+        lucide.createIcons();
     </script>
 </body>
 </html>
