@@ -161,8 +161,28 @@
             from { opacity: 0; transform: translateY(22px) scale(.985); filter: blur(5px); }
             to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
         }
-        #detailProductImage { transition: transform .8s cubic-bezier(.2,.7,.2,1), opacity .45s ease; }
-        #detailProductImage:hover { transform: scale(1.035); }
+        #productDetailView .product-visual-panel {
+            align-self: start;
+            height: fit-content;
+            min-height: 0;
+            width: 100%;
+            aspect-ratio: 4 / 5;
+            max-height: 680px;
+            overflow: hidden;
+        }
+        #detailProductImage {
+            display: block;
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: transform .45s ease, opacity .25s ease;
+        }
+        #detailProductImage:hover { transform: scale(1.025); }
+        @media (max-width: 1023px) {
+            #productDetailView .product-visual-panel { aspect-ratio: 4 / 4.5; max-height: 620px; }
+        }
         .detail-spec-card { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
         .detail-spec-card:hover { transform: translateY(-3px); border-color: rgba(190,160,105,.65); box-shadow: 0 12px 28px rgba(30,24,16,.07); }
         .detail-section-reveal { animation: glamourDetailEnter .65s .12s both; }
@@ -547,15 +567,15 @@
 
             <div class="bg-white/95 dark:bg-stone-900/95 backdrop-blur-sm rounded-3xl border border-champagne-500/30 shadow-md overflow-hidden">
                 <div class="grid grid-cols-1 lg:grid-cols-12">
-                    <div class="lg:col-span-6 studio-frame flex items-center justify-center p-6 sm:p-10 border-b lg:border-b-0 lg:border-r border-stone-200 dark:border-stone-800">
+                    <div class="lg:col-span-5 product-visual-panel studio-frame self-start w-full flex items-center justify-center p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-stone-200 dark:border-stone-800">
                         <img id="detailProductImage"
-                             src=""
-                             alt="Studio Garment"
-                             class="w-full max-w-md h-auto max-h-[520px] object-contain rounded-2xl shadow-sm"
-                             onerror="this.src='https://placehold.co/800x1000/f4f2ed/141413?text=Studio+Garment'">
+                             src="https://placehold.co/800x1000/f4f2ed/141413?text=GLAMOUR+Studio"
+                             alt="Selected garment"
+                             class="rounded-2xl shadow-sm"
+                             loading="eager">
                     </div>
 
-                    <div class="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between">
+                    <div class="lg:col-span-7 p-6 sm:p-8 lg:p-9 flex flex-col">
                         <div>
                             <div class="flex items-center justify-between gap-2 mb-3">
                                 <span id="detailCategory" class="text-xs font-semibold uppercase tracking-wider text-champagne-600 dark:text-champagne-200">Gentswear • Shirts</span>
@@ -568,9 +588,15 @@
                                 <span class="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">Ready to Try On</span>
                             </div>
 
-                            <p id="detailDescription" class="text-sm text-stone-600 dark:text-stone-300 leading-relaxed mb-6">
-                                Garment description.
-                            </p>
+                            <details id="detailDescriptionDisclosure" class="group mb-5 rounded-2xl border border-stone-200 dark:border-stone-700 bg-stone-50/80 dark:bg-stone-950/50 overflow-hidden">
+                                <summary class="flex items-center justify-between gap-3 px-4 py-3.5 cursor-pointer list-none text-sm font-semibold text-obsidian dark:text-stone-100 hover:bg-champagne-50/70 dark:hover:bg-stone-800/70">
+                                    <span class="flex items-center gap-2"><i data-lucide="file-text" class="w-4 h-4 text-champagne-600"></i> Product Description</span>
+                                    <i data-lucide="chevron-down" class="w-4 h-4 text-stone-500 transition-transform group-open:rotate-180"></i>
+                                </summary>
+                                <div class="border-t border-stone-200 dark:border-stone-700 px-4 py-4">
+                                    <p id="detailDescription" class="text-sm text-stone-600 dark:text-stone-300 leading-7 whitespace-pre-line">Product description will appear here.</p>
+                                </div>
+                            </details>
 
                             <div class="mb-7">
                                 <div class="flex items-center gap-2 mb-3">
@@ -651,15 +677,8 @@
                                 <i data-lucide="shopping-cart" class="w-4 h-4"></i> Add to Cart
                             </button>
                             <button type="button" onclick="buySelectedProductNow()" class="flex-1 py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-all flex items-center justify-center gap-2">
-                                <i data-lucide="credit-card" class="w-4 h-4"></i> Buy Now
-                            </button>
-                            <button onclick="reserveItem()" class="flex-1 py-3 px-4 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-obsidian dark:text-stone-100 text-xs font-semibold transition-all flex items-center justify-center gap-2">
                                 <i data-lucide="shopping-bag" class="w-4 h-4"></i>
-                                Reserve in Boutique
-                            </button>
-                            <button onclick="shareProductOnWhatsApp()" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-all flex items-center justify-center gap-2">
-                                <i data-lucide="message-circle" class="w-4 h-4"></i>
-                                WhatsApp Enquiry
+                                Checkout on GLAMOUR
                             </button>
                         </div>
                     </div>
@@ -749,7 +768,7 @@
                 <button onclick="openFavoritesModal()" class="hover:text-obsidian dark:hover:text-white underline underline-offset-4">My Saved Favorites</button>
                 <button onclick="openModal('customerModal')" class="hover:text-obsidian dark:hover:text-white underline underline-offset-4">My Account &amp; Photo</button>
                 <button onclick="requestOwnerAccess()" class="hover:text-obsidian dark:hover:text-white underline underline-offset-4">Owner Stock Portal</button>
-                <a href="https://wa.me/919475138049" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 font-semibold no-underline"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> WhatsApp</a>
+                <a href="https://wa.me/919475138049?text=Hello%20GLAMOUR%2C%20I%20need%20help%20with%20UPI%20payment%20for%20an%20online%20order." target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 font-semibold no-underline"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> UPI Payment Help</a>
             </div>
             <div class="w-full text-center pt-3 border-t border-champagne-500/20">
                 <p class="text-xs text-stone-700 dark:text-stone-300">
@@ -1398,7 +1417,7 @@
                     <label class="block text-xs font-semibold">Payment method
                         <select id="orderPaymentMethod" onchange="updateCheckoutPaymentHelp()" required class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-950 text-sm"></select>
                     </label>
-                    <div id="upiCheckoutHelp" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900"><strong>Manual UPI payment</strong><p class="mt-1">Before paying, contact GLAMOUR on WhatsApp to verify the current UPI ID. Do not pay until the owner confirms it. After placing your order, WhatsApp opens with your order details.</p></div>
+                    <div id="upiCheckoutHelp" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900"><strong>Manual UPI payment</strong><p class="mt-1">Place your order here on the GLAMOUR website. Before transferring money, verify the current UPI ID with the owner. WhatsApp is only for UPI/payment questions; your order will not be placed through WhatsApp.</p><a id="upiPaymentHelpLink" href="https://wa.me/919475138049?text=Hello%20GLAMOUR%2C%20I%20have%20a%20question%20about%20UPI%20payment." target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 mt-2 font-semibold underline underline-offset-2"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Ask about UPI payment on WhatsApp</a></div>
                     <p id="checkoutPaymentHelp" class="text-[11px] text-stone-500">Choose an available payment method. The shop will confirm your order.</p>
                     <p id="checkoutError" class="hidden text-xs text-red-600" role="alert"></p>
                     <button id="placeOrderBtn" type="submit" class="w-full py-3 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-sm font-semibold border border-champagne-500/40">Place Order</button>
@@ -2556,7 +2575,11 @@
                     ? product.sizes.find(s => normalizeSize(s) === normalizeSize(suggestedSize))
                     : (product.sizes[Math.floor(product.sizes.length / 2)] || product.sizes[0] || 'M');
 
-                document.getElementById('detailProductImage').src = product.image;
+                const detailImage = document.getElementById('detailProductImage');
+                const fallbackArtwork = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fbf8f2"/><stop offset="1" stop-color="#e9dfcd"/></linearGradient></defs><rect width="800" height="1000" fill="url(#g)"/><path d="M260 330h280l70 110-70 55v300H260V495l-70-55z" fill="#d4c6ae" opacity=".55"/><text x="400" y="850" font-family="Arial,sans-serif" font-size="34" letter-spacing="8" text-anchor="middle" fill="#75664f">GLAMOUR</text><text x="400" y="900" font-family="Arial,sans-serif" font-size="18" letter-spacing="3" text-anchor="middle" fill="#8b7c64">PRODUCT IMAGE</text></svg>';
+                const fallbackImage = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(fallbackArtwork);
+                detailImage.onerror = () => { detailImage.onerror = null; detailImage.src = fallbackImage; };
+                detailImage.src = product.image || fallbackImage;
                 document.getElementById('detailCategory').textContent = product.subcategory
                     ? `${product.category} • ${product.subcategory}`
                     : product.category;
@@ -2565,6 +2588,7 @@
                 const mrp = getProductMrp(product);
                 document.getElementById('detailPrice').innerHTML = `${formatINR(product.price)}${mrp ? ` <span class="ml-2 text-base text-stone-400 line-through font-normal">${formatINR(mrp)}</span> <span class="text-xs text-emerald-700 font-semibold">SALE</span>` : ''}`;
                 document.getElementById('detailDescription').textContent = getProductDescription(product);
+                document.getElementById('detailDescriptionDisclosure').open = false;
                 document.getElementById('detailColour').textContent = getProductColour(product) || 'Not specified';
                 document.getElementById('detailFabric').textContent = getProductMeta(product, 'FABRIC') || 'Not specified';
                 document.getElementById('detailFit').textContent = getProductMeta(product, 'FIT') || 'Not specified';
@@ -2588,7 +2612,7 @@
                 overlay.hidden = true;
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 lucide.createIcons();
-            }, 3000);
+            }, 140);
         }
 
         function closeProductDetail() {
@@ -3775,10 +3799,9 @@
         }
 
         function shareProductOnWhatsApp() {
-            if (!selectedProduct) return;
-            const p = selectedProduct;
-            const message = `Hello GLAMOUR, I am interested in ${p.name} (SKU: ${p.sku}), price ${formatINR(p.price)}, size ${selectedSize}. Please share availability and purchase details.`;
-            window.open('https://wa.me/919475138049?text=' + encodeURIComponent(message), '_blank', 'noopener');
+            const message = 'Hello GLAMOUR, I have a question about UPI/payment for an online order.';
+            const number = String(glamourCheckoutSettings.whatsapp || '919475138049').replace(/[^0-9]/g, '');
+            window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank', 'noopener');
         }
 
         function setDetectedGarmentColor(color) {
@@ -4239,7 +4262,7 @@
             const isUpi = document.getElementById('orderPaymentMethod')?.value === 'Manual UPI';
             document.getElementById('upiCheckoutHelp')?.classList.toggle('hidden', !isUpi);
             const help = document.getElementById('checkoutPaymentHelp');
-            if (help) help.textContent = isUpi ? 'You will be asked to verify the UPI ID with GLAMOUR on WhatsApp before making payment.' : 'Pay the order amount to the delivery person when your parcel arrives.';
+            if (help) help.textContent = isUpi ? 'Your order is placed on this website. Use WhatsApp only if you need help verifying UPI payment details.' : 'Your order is placed on this website. Pay the delivery person when your parcel arrives.';
         }
 
         function renderCheckoutPaymentOptionsIfOpen() {
@@ -4303,12 +4326,6 @@
                 return;
             }
 
-            // Open a tab during the click gesture so the browser does not block WhatsApp later.
-            let whatsappTab = null;
-            if (paymentMethod === 'Manual UPI') {
-                whatsappTab = window.open('about:blank', '_blank');
-            }
-
             const order = {
                 customerUid: user.uid,
                 customerEmail: user.email || currentCustomer.email || '',
@@ -4344,19 +4361,9 @@
                 closeModal('cartModal');
 
                 const shortId = ref.id.slice(0, 8).toUpperCase();
-                showToast(`Order placed! Order ID: ${shortId}`);
-                if (paymentMethod === 'Manual UPI') {
-                    const whatsapp = String(glamourCheckoutSettings.whatsapp || '919475138049').replace(/[^0-9]/g, '');
-                    const message = `Hello GLAMOUR, I have placed order ${ref.id}. Please confirm the current UPI ID and payment instructions before I pay. Order total: ₹${total.toFixed(2)}.`;
-                    const waUrl = `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;
-                    if (whatsappTab && !whatsappTab.closed) whatsappTab.location.href = waUrl;
-                    else window.location.href = waUrl;
-                } else {
-                    if (whatsappTab && !whatsappTab.closed) whatsappTab.close();
-                    alert(`Thank you for shopping with GLAMOUR!\nYour order ID: ${ref.id}\nPay on delivery. The shop will contact you to confirm delivery.`);
-                }
+                showToast(`Order placed successfully on GLAMOUR! Order ID: ${shortId}`);
+                alert(`Thank you for shopping with GLAMOUR!\n\nYour order has been placed on this website.\nOrder ID: ${ref.id}\nTotal: ₹${total.toFixed(2)}\nPayment: ${paymentMethod}\n\nYou can track/confirm your order with the shop. WhatsApp is only for payment-related questions.`);
             } catch (err) {
-                if (whatsappTab && !whatsappTab.closed) whatsappTab.close();
                 console.error('GLAMOUR order submission failed:', err);
                 const code = String(err && err.code || 'unknown').replace(/^firestore\//, '');
                 const detail = String(err && err.message || '').replace(/^FirebaseError:\s*/i, '').slice(0, 220);
