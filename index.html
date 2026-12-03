@@ -4216,63 +4216,124 @@
             event.preventDefault();
             const button = document.getElementById('placeOrderBtn');
             const error = document.getElementById('checkoutError');
+            const showError = (message) => {
+                error.textContent = message;
+                error.classList.remove('hidden');
+                error.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            };
             error.classList.add('hidden');
-            if (!firebaseAuth.currentUser || !currentCustomer || !glamourCart.length) {
-                error.textContent = 'Please log in and add at least one product.';
-                error.classList.remove('hidden');
+
+            const user = firebaseAuth.currentUser;
+            if (!user || !currentCustomer || !glamourCart.length) {
+                showError('Your login session or cart is missing. Please sign in again and retry.');
                 return;
             }
+            if (!user.emailVerified) {
+                showError('Please verify your email address, then sign in again before placing an order.');
+                return;
+            }
+
+            const name = document.getElementById('orderCustomerName').value.trim();
             const phone = document.getElementById('orderCustomerPhone').value.trim();
+            const address = document.getElementById('orderCustomerAddress').value.trim();
+            const city = document.getElementById('orderCustomerCity').value.trim();
             const pin = document.getElementById('orderCustomerPin').value.trim();
-            if (!/^[0-9+ -]{10,16}$/.test(phone) || !/^[0-9]{6}$/.test(pin)) {
-                error.textContent = 'Please enter a valid phone number and 6-digit PIN code.';
-                error.classList.remove('hidden');
+            const paymentMethod = document.getElementById('orderPaymentMethod').value;
+            if (!name || !address || !city || !/^[0-9+ -]{10,16}$/.test(phone) || !/^[0-9]{6}$/.test(pin)) {
+                showError('Please complete all delivery details and enter a valid phone number and 6-digit PIN code.');
                 return;
             }
-            const total = glamourCart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
+            if ((paymentMethod === 'Manual UPI' && !glamourCheckoutSettings.enableUpi) ||
+                (paymentMethod === 'Cash on Delivery' && !glamourCheckoutSettings.enableCod) ||
+                !['Manual UPI', 'Cash on Delivery'].includes(paymentMethod)) {
+                showError('This payment method is currently unavailable. Refresh checkout and select an enabled method.');
+                return;
+            }
+
+            const items = glamourCart.map(item => ({
+                productId: String(item.productId || ''),
+                name: String(item.name || 'Product').slice(0, 160),
+                sku: String(item.sku || '').slice(0, 80),
+                price: Number(item.price),
+                size: String(item.size || '').slice(0, 40),
+                quantity: Math.max(1, Math.floor(Number(item.quantity) || 1))
+            }));
+            if (items.some(item => !Number.isFinite(item.price) || item.price < 0)) {
+                showError('One of the cart prices is invalid. Please remove that item and add it again.');
+                return;
+            }
+            const total = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            if (!Number.isFinite(total) || total <= 0) {
+                showError('Your order total is invalid. Please refresh your cart and try again.');
+                return;
+            }
+
+            // Open a tab during the click gesture so the browser does not block WhatsApp later.
+            let whatsappTab = null;
+            if (paymentMethod === 'Manual UPI') {
+                whatsappTab = window.open('about:blank', '_blank');
+            }
+
             const order = {
-                customerUid: firebaseAuth.currentUser.uid,
-                customerEmail: currentCustomer.email,
-                customerName: document.getElementById('orderCustomerName').value.trim(),
+                customerUid: user.uid,
+                customerEmail: user.email || currentCustomer.email || '',
+                customerName: name,
                 phone,
-                address: document.getElementById('orderCustomerAddress').value.trim(),
-                city: document.getElementById('orderCustomerCity').value.trim(),
+                address,
+                city,
                 pinCode: pin,
-                paymentMethod: document.getElementById('orderPaymentMethod').value,
-                paymentStatus: document.getElementById('orderPaymentMethod').value === 'Manual UPI' ? 'Awaiting UPI verification' : 'Pay on delivery',
+                paymentMethod,
+                paymentStatus: paymentMethod === 'Manual UPI' ? 'Awaiting UPI verification' : 'Pay on delivery',
                 orderStatus: 'New',
                 deliveryStatus: 'Order received',
                 shippingPartner: '',
                 trackingNumber: '',
-                items: glamourCart.map(({ productId, name, sku, price, size, quantity }) => ({ productId, name, sku, price, size, quantity })),
+                items,
                 totalAmount: total,
                 currency: 'INR',
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
             };
+
             button.disabled = true;
             button.textContent = 'Placing order…';
             try {
+                // Refresh the Firebase ID token so Firestore rules receive current auth claims.
+                await user.getIdToken(true);
                 const ref = await glamourDb.collection('orders').add(order);
+
                 glamourCart = [];
                 persistGlamourCart();
                 document.getElementById('glamourCheckoutForm').reset();
                 document.getElementById('checkoutFields').classList.add('hidden');
                 document.getElementById('checkoutStartBtn').classList.remove('hidden');
                 closeModal('cartModal');
-                showToast(`Order placed! Order ID: ${ref.id.slice(0, 8).toUpperCase()}`);
-                alert(`Thank you for shopping with GLAMOUR!\\nYour order ID: ${ref.id}\\nThe shop will contact you to confirm delivery.`);
-            } catch (err) {
-                console.error('GLAMOUR order submission failed:', err);
-                const code = String(err?.code || 'unknown').replace(/^firestore\//, '');
-                const detail = String(err?.message || '').replace(/^FirebaseError:\s*/i, '').slice(0, 180);
-                if (code === 'permission-denied') {
-                    error.textContent = 'Order not saved: Firestore denied this request. Publish the GLAMOUR orders rules supplied with this file, then try again.';
-                } else if (code === 'unavailable' || code === 'failed-precondition') {
-                    error.textContent = 'Order service is not ready. Check that Cloud Firestore is enabled in the glamour-authenticate Firebase project and try again.';
+
+                const shortId = ref.id.slice(0, 8).toUpperCase();
+                showToast(`Order placed! Order ID: ${shortId}`);
+                if (paymentMethod === 'Manual UPI') {
+                    const whatsapp = String(glamourCheckoutSettings.whatsapp || '919475138049').replace(/[^0-9]/g, '');
+                    const message = `Hello GLAMOUR, I have placed order ${ref.id}. Please confirm the current UPI ID and payment instructions before I pay. Order total: ₹${total.toFixed(2)}.`;
+                    const waUrl = `https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`;
+                    if (whatsappTab && !whatsappTab.closed) whatsappTab.location.href = waUrl;
+                    else window.location.href = waUrl;
                 } else {
-                    error.textContent = `Could not save order (${code}). ${detail || 'Check the browser console and Firebase configuration.'}`;
+                    if (whatsappTab && !whatsappTab.closed) whatsappTab.close();
+                    alert(`Thank you for shopping with GLAMOUR!\nYour order ID: ${ref.id}\nPay on delivery. The shop will contact you to confirm delivery.`);
                 }
-                error.classList.remove('hidden');
+            } catch (err) {
+                if (whatsappTab && !whatsappTab.closed) whatsappTab.close();
+                console.error('GLAMOUR order submission failed:', err);
+                const code = String(err && err.code || 'unknown').replace(/^firestore\//, '');
+                const detail = String(err && err.message || '').replace(/^FirebaseError:\s*/i, '').slice(0, 220);
+                if (code === 'permission-denied') {
+                    showError('Firebase blocked this order (permission-denied). Publish the orders rule for this exact Firebase project and make sure the rule checks request.resource.data.customerUid == request.auth.uid.');
+                } else if (code === 'unauthenticated') {
+                    showError('Your sign-in session has expired. Please sign out, sign in again, and retry.');
+                } else if (code === 'unavailable' || code === 'failed-precondition') {
+                    showError('Firestore is unavailable or not fully configured. Confirm Cloud Firestore is created and enabled in the glamour-authenticate Firebase project.');
+                } else {
+                    showError(`Order was not saved (${code}): ${detail || 'Open the browser console for the Firebase error.'}`);
+                }
             } finally {
                 button.disabled = false;
                 button.textContent = 'Place Order';
