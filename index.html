@@ -246,6 +246,10 @@
                     <i data-lucide="moon" id="themeIcon" class="w-4 h-4 text-champagne-600 dark:text-champagne-200"></i>
                 </button>
 
+                <button type="button" onclick="openCartModal()" title="Shopping Cart" class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white/90 dark:bg-stone-800 hover:bg-white dark:hover:bg-stone-700 text-obsidian dark:text-stone-100 border border-champagne-500/30 shadow-sm transition-colors">
+                    <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i><span class="hidden lg:inline">Cart</span>
+                    <span id="navCartCount" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-champagne-100 text-obsidian">0</span>
+                </button>
                 <button onclick="openFavoritesModal()" title="My Saved Favorites" class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-white/90 dark:bg-stone-800 hover:bg-white dark:hover:bg-stone-700 text-obsidian dark:text-stone-100 border border-champagne-500/30 shadow-sm transition-colors">
                     <i data-lucide="heart" class="w-3.5 h-3.5 text-rose-500 fill-rose-500"></i>
                     <span class="hidden lg:inline">Favorites</span>
@@ -528,6 +532,12 @@
                             <button id="detailFavoriteBtn" onclick="saveToCustomerWardrobe()" class="flex-1 py-3 px-4 rounded-xl bg-white dark:bg-stone-800 hover:bg-stone-50 dark:hover:bg-stone-700 text-obsidian dark:text-stone-100 border border-stone-200 dark:border-stone-700 text-xs font-semibold transition-all flex items-center justify-center gap-2">
                                 <i data-lucide="heart" class="w-4 h-4 text-champagne-600 dark:text-champagne-200"></i>
                                 <span id="detailFavoriteBtnText">Save to Favorites</span>
+                            </button>
+                            <button type="button" onclick="addSelectedProductToCart()" class="flex-1 py-3 px-4 rounded-xl bg-champagne-100 hover:bg-champagne-200 text-obsidian border border-champagne-500/40 text-xs font-semibold transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="shopping-cart" class="w-4 h-4"></i> Add to Cart
+                            </button>
+                            <button type="button" onclick="buySelectedProductNow()" class="flex-1 py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-all flex items-center justify-center gap-2">
+                                <i data-lucide="credit-card" class="w-4 h-4"></i> Buy Now
                             </button>
                             <button onclick="reserveItem()" class="flex-1 py-3 px-4 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-obsidian dark:text-stone-100 text-xs font-semibold transition-all flex items-center justify-center gap-2">
                                 <i data-lucide="shopping-bag" class="w-4 h-4"></i>
@@ -1218,6 +1228,47 @@
         </div>
     </div>
 
+    <!-- GLAMOUR CART & CHECKOUT: additive storefront feature -->
+    <div id="cartModal" class="fixed inset-0 z-[80] hidden bg-obsidian/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+        <div class="bg-white dark:bg-stone-900 rounded-3xl border border-champagne-500/50 max-w-2xl w-full p-5 sm:p-7 shadow-2xl my-auto max-h-[94vh] overflow-y-auto">
+            <div class="flex items-center justify-between gap-3 mb-5">
+                <div><h3 class="font-serif text-2xl text-obsidian dark:text-stone-50">Your Shopping Cart</h3><p class="text-xs text-stone-500 mt-1">Review your items and place your GLAMOUR order.</p></div>
+                <button type="button" onclick="closeModal('cartModal')" class="p-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800" aria-label="Close cart"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="cartItemsList" class="space-y-3"></div>
+            <div class="flex items-center justify-between border-t border-stone-200 dark:border-stone-700 pt-4 mt-4">
+                <span class="text-sm font-semibold">Order total</span><strong id="cartGrandTotal" class="text-xl text-obsidian dark:text-stone-100">₹0</strong>
+            </div>
+            <div id="checkoutFields" class="hidden mt-6 border-t border-stone-200 dark:border-stone-700 pt-5">
+                <h4 class="font-serif text-xl mb-3">Delivery &amp; checkout details</h4>
+                <form id="glamourCheckoutForm" onsubmit="submitGlamourOrder(event)" class="space-y-3">
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <label class="text-xs font-semibold">Full name<input id="orderCustomerName" required maxlength="80" autocomplete="name" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-950 text-sm"></label>
+                        <label class="text-xs font-semibold">Mobile number<input id="orderCustomerPhone" required type="tel" inputmode="tel" pattern="[0-9+ -]{10,16}" autocomplete="tel" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-950 text-sm" placeholder="10-digit mobile number"></label>
+                    </div>
+                    <label class="block text-xs font-semibold">Delivery address<textarea id="orderCustomerAddress" required maxlength="500" rows="3" autocomplete="street-address" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-950 text-sm" placeholder="House, street, area, landmark"></textarea></label>
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <label class="text-xs font-semibold">City<input id="orderCustomerCity" required maxlength="80" autocomplete="address-level2" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-950 text-sm"></label>
+                        <label class="text-xs font-semibold">PIN code<input id="orderCustomerPin" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="postal-code" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-950 text-sm"></label>
+                    </div>
+                    <label class="block text-xs font-semibold">Payment method
+                        <select id="orderPaymentMethod" class="mt-1 w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-950 text-sm">
+                            <option value="Cash on Delivery">Cash on Delivery (pay when delivered)</option>
+                            <option value="Pay at Store">Pay at GLAMOUR store</option>
+                        </select>
+                    </label>
+                    <p class="text-[11px] text-stone-500">Online card/UPI payment is not activated in this version. Your order request will be saved for the shop to confirm.</p>
+                    <p id="checkoutError" class="hidden text-xs text-red-600" role="alert"></p>
+                    <button id="placeOrderBtn" type="submit" class="w-full py-3 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-sm font-semibold border border-champagne-500/40">Place Order</button>
+                </form>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-5">
+                <button id="checkoutStartBtn" type="button" onclick="beginGlamourCheckout()" class="flex-1 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">Proceed to Checkout</button>
+                <button type="button" onclick="closeModal('cartModal')" class="px-4 py-3 rounded-xl bg-stone-100 dark:bg-stone-800 text-sm font-semibold">Continue Shopping</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Custom Toast Notification Banner -->
     <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-obsidian text-white px-4 py-3 rounded-2xl shadow-xl border border-champagne-500/40 flex items-center gap-3 text-xs animate-fade-in">
         <i data-lucide="check-circle-2" class="w-4 h-4 text-champagne-200 shrink-0"></i>
@@ -1472,6 +1523,10 @@
         let activeSubcategory = 'All';
         let catalogQuickFilter = '';
         let selectedProduct = null;
+        // Customer cart is additive and stored locally; orders are written to Firebase Firestore.
+        let glamourCart = [];
+        try { glamourCart = JSON.parse(localStorage.getItem('GLAMOUR_CART_V1') || '[]'); } catch (_) { glamourCart = []; }
+
         let selectedSize = 'M';
         let currentCustomer = null;
         let pendingCustomerPhotoDataUrl = '';
@@ -3768,6 +3823,163 @@
             toggleFavoriteProduct(selectedProduct.id);
         }
 
+
+        function persistGlamourCart() {
+            localStorage.setItem('GLAMOUR_CART_V1', JSON.stringify(glamourCart));
+            updateGlamourCartCount();
+        }
+
+        function updateGlamourCartCount() {
+            const count = glamourCart.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
+            const badge = document.getElementById('navCartCount');
+            if (badge) badge.textContent = String(count);
+        }
+
+        function addProductToGlamourCart(product, size, quantity = 1) {
+            if (!product) return;
+            const key = `${product.id}::${size}`;
+            const existing = glamourCart.find(item => item.key === key);
+            if (existing) existing.quantity += quantity;
+            else glamourCart.push({ key, productId: product.id, name: product.name, sku: product.sku, price: Number(product.price), image: product.image, size, quantity });
+            persistGlamourCart();
+            showToast(`${product.name} added to your cart.`);
+        }
+
+        function addSelectedProductToCart() {
+            if (!selectedProduct) return;
+            addProductToGlamourCart(selectedProduct, selectedSize);
+            openCartModal();
+        }
+
+        function buySelectedProductNow() {
+            if (!selectedProduct) return;
+            addProductToGlamourCart(selectedProduct, selectedSize);
+            openCartModal();
+            beginGlamourCheckout();
+        }
+
+        function removeCartItem(key) {
+            key = decodeURIComponent(key);
+            glamourCart = glamourCart.filter(item => item.key !== key);
+            persistGlamourCart();
+            renderGlamourCart();
+        }
+
+        function changeCartQuantity(key, delta) {
+            key = decodeURIComponent(key);
+            const item = glamourCart.find(row => row.key === key);
+            if (!item) return;
+            item.quantity = Math.max(1, Math.min(20, Number(item.quantity || 1) + delta));
+            persistGlamourCart();
+            renderGlamourCart();
+        }
+
+        function renderGlamourCart() {
+            const list = document.getElementById('cartItemsList');
+            const total = glamourCart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
+            document.getElementById('cartGrandTotal').textContent = formatINR(total);
+            document.getElementById('checkoutStartBtn').disabled = !glamourCart.length;
+            document.getElementById('checkoutStartBtn').classList.toggle('opacity-50', !glamourCart.length);
+            document.getElementById('checkoutFields').classList.add('hidden');
+            if (!glamourCart.length) {
+                list.innerHTML = '<div class="text-center py-10 text-sm text-stone-500"><i data-lucide="shopping-basket" class="w-8 h-8 mx-auto mb-2"></i>Your cart is empty. Browse the collection to add products.</div>';
+            } else {
+                list.innerHTML = glamourCart.map(item => `
+                    <div class="flex items-center gap-3 p-3 rounded-2xl border border-stone-200 dark:border-stone-700">
+                        <img src="${escapeHtml(item.image || '')}" alt="" class="w-16 h-20 rounded-xl object-cover bg-stone-100" onerror="this.style.visibility='hidden'">
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-semibold text-obsidian dark:text-stone-100">${escapeHtml(item.name)}</p>
+                            <p class="text-[11px] text-stone-500">SKU: ${escapeHtml(item.sku)} · Size: ${escapeHtml(item.size)}</p>
+                            <p class="text-xs font-semibold mt-1">${formatINR(item.price)} each</p>
+                            <div class="flex items-center gap-2 mt-2">
+                                <button type="button" onclick="changeCartQuantity('${encodeURIComponent(item.key)}',-1)" class="w-7 h-7 rounded-lg bg-stone-100 dark:bg-stone-800">−</button>
+                                <span class="text-xs font-semibold">${item.quantity}</span>
+                                <button type="button" onclick="changeCartQuantity('${encodeURIComponent(item.key)}',1)" class="w-7 h-7 rounded-lg bg-stone-100 dark:bg-stone-800">+</button>
+                                <button type="button" onclick="removeCartItem('${encodeURIComponent(item.key)}')" class="ml-auto text-[11px] text-red-600 underline">Remove</button>
+                            </div>
+                        </div>
+                        <strong class="text-sm whitespace-nowrap">${formatINR(item.price * item.quantity)}</strong>
+                    </div>`).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function openCartModal() {
+            renderGlamourCart();
+            document.getElementById('cartModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function beginGlamourCheckout() {
+            if (!glamourCart.length) { showToast('Your cart is empty.'); return; }
+            if (!currentCustomer || !firebaseAuth.currentUser) {
+                closeModal('cartModal');
+                openModal('customerModal');
+                showToast('Please log in before placing an order.');
+                return;
+            }
+            document.getElementById('checkoutFields').classList.remove('hidden');
+            document.getElementById('checkoutStartBtn').classList.add('hidden');
+            document.getElementById('orderCustomerName').value = currentCustomer.profileName || '';
+            document.getElementById('orderCustomerName').focus();
+        }
+
+        async function submitGlamourOrder(event) {
+            event.preventDefault();
+            const button = document.getElementById('placeOrderBtn');
+            const error = document.getElementById('checkoutError');
+            error.classList.add('hidden');
+            if (!firebaseAuth.currentUser || !currentCustomer || !glamourCart.length) {
+                error.textContent = 'Please log in and add at least one product.';
+                error.classList.remove('hidden');
+                return;
+            }
+            const phone = document.getElementById('orderCustomerPhone').value.trim();
+            const pin = document.getElementById('orderCustomerPin').value.trim();
+            if (!/^[0-9+ -]{10,16}$/.test(phone) || !/^[0-9]{6}$/.test(pin)) {
+                error.textContent = 'Please enter a valid phone number and 6-digit PIN code.';
+                error.classList.remove('hidden');
+                return;
+            }
+            const total = glamourCart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
+            const order = {
+                customerUid: firebaseAuth.currentUser.uid,
+                customerEmail: currentCustomer.email,
+                customerName: document.getElementById('orderCustomerName').value.trim(),
+                phone,
+                address: document.getElementById('orderCustomerAddress').value.trim(),
+                city: document.getElementById('orderCustomerCity').value.trim(),
+                pinCode: pin,
+                paymentMethod: document.getElementById('orderPaymentMethod').value,
+                paymentStatus: 'Pending',
+                orderStatus: 'New',
+                items: glamourCart.map(({ productId, name, sku, price, size, quantity }) => ({ productId, name, sku, price, size, quantity })),
+                totalAmount: total,
+                currency: 'INR',
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            button.disabled = true;
+            button.textContent = 'Placing order…';
+            try {
+                const ref = await glamourDb.collection('orders').add(order);
+                glamourCart = [];
+                persistGlamourCart();
+                document.getElementById('glamourCheckoutForm').reset();
+                document.getElementById('checkoutFields').classList.add('hidden');
+                document.getElementById('checkoutStartBtn').classList.remove('hidden');
+                closeModal('cartModal');
+                showToast(`Order placed! Order ID: ${ref.id.slice(0, 8).toUpperCase()}`);
+                alert(`Thank you for shopping with GLAMOUR!\\nYour order ID: ${ref.id}\\nThe shop will contact you to confirm delivery.`);
+            } catch (err) {
+                console.error('GLAMOUR order submission failed:', err);
+                error.textContent = 'Could not place your order. Please check Firestore setup and its security rules, then try again.';
+                error.classList.remove('hidden');
+            } finally {
+                button.disabled = false;
+                button.textContent = 'Place Order';
+            }
+        }
+
         function reserveItem() {
             if (!selectedProduct) return;
             const userNote = currentCustomer ? ` for ${currentCustomer.email}` : '';
@@ -3813,6 +4025,8 @@
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#039;');
         }
+        updateGlamourCartCount();
+        lucide.createIcons();
     </script>
 </body>
 </html>
