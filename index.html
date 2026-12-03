@@ -982,6 +982,15 @@
             <p id="profileNameIntro" class="text-xs text-stone-500 dark:text-stone-400 mb-4">Enter your name and optional measurements for automatic size matching.</p>
             <label for="customerProfileNameInput" class="block text-xs font-semibold mb-1.5">Full Name *</label>
             <input id="customerProfileNameInput" type="text" required minlength="2" maxlength="60" autocomplete="name" placeholder="Enter your full name" class="w-full px-3.5 py-3 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm">
+            <div class="mt-5 mb-2"><h4 class="text-sm font-semibold text-obsidian dark:text-stone-100">Contact &amp; delivery address</h4><p class="text-[11px] text-stone-500 mt-1">Save your details once. They will be filled automatically at checkout, and you can edit them anytime.</p></div>
+            <div class="space-y-3">
+                <div><label for="customerProfilePhoneInput" class="block text-xs font-semibold mb-1.5">Mobile number</label><input id="customerProfilePhoneInput" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="10-digit mobile number" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm"></div>
+                <div><label for="customerProfileAddressInput" class="block text-xs font-semibold mb-1.5">Delivery address</label><textarea id="customerProfileAddressInput" maxlength="500" rows="2" autocomplete="street-address" placeholder="House, street, area, landmark" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm"></textarea></div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div><label for="customerProfileCityInput" class="block text-xs font-semibold mb-1.5">City</label><input id="customerProfileCityInput" type="text" maxlength="80" autocomplete="address-level2" placeholder="City / district" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm"></div>
+                    <div><label for="customerProfilePinInput" class="block text-xs font-semibold mb-1.5">PIN code</label><input id="customerProfilePinInput" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="postal-code" placeholder="6-digit PIN" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm"></div>
+                </div>
+            </div>
             <div class="mt-5 mb-2"><h4 class="text-sm font-semibold text-obsidian dark:text-stone-100">Body measurements <span class="text-[10px] font-normal text-stone-500">(Optional · inches)</span></h4><p class="text-[11px] text-stone-500 mt-1">Add measurements to find matching garments and preselect an available size.</p></div>
             <div class="grid grid-cols-2 gap-3">
                 <div><label for="customerChestInput" class="block text-xs font-semibold mb-1.5">Chest (in)</label><input id="customerChestInput" type="number" min="20" max="70" step="0.5" placeholder="e.g. 38" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm"></div>
@@ -2845,18 +2854,26 @@
             const photoToSave = pendingCustomerPhotoDataUrl || (sameCustomer ? currentCustomer.photo : '') || existingAccount.photo || '';
             const mergedSavedIds = Array.from(new Set([...(existingAccount.savedIds || []), ...(cloudIds || []), ...(sameCustomer ? (currentCustomer.savedIds || []) : [])]));
             let profileName = '';
+            let profilePhone = sameCustomer ? (currentCustomer.phone || '') : (existingAccount.phone || '');
+            let profileAddress = sameCustomer ? (currentCustomer.address || '') : (existingAccount.address || '');
+            let profileCity = sameCustomer ? (currentCustomer.city || '') : (existingAccount.city || '');
+            let profilePinCode = sameCustomer ? (currentCustomer.pinCode || '') : (existingAccount.pinCode || '');
             let bodyMeasurements = sameCustomer ? (currentCustomer.bodyMeasurements || {}) : (existingAccount.bodyMeasurements || {});
             try {
                 const profileSnap = await glamourDb.collection('users').doc(user.uid).get();
                 if (profileSnap.exists) {
                     const profileData = profileSnap.data() || {};
                     profileName = String(profileData.name || '').trim();
+                    profilePhone = String(profileData.phone || profilePhone || '');
+                    profileAddress = String(profileData.address || profileAddress || '');
+                    profileCity = String(profileData.city || profileCity || '');
+                    profilePinCode = String(profileData.pinCode || profilePinCode || '');
                     bodyMeasurements = profileData.bodyMeasurements || bodyMeasurements || {};
                 }
             } catch (profileError) {
                 console.warn('Customer profile read failed. Check Firestore setup/rules.', profileError);
             }
-            currentCustomer = { uid: user.uid, email, profileName, bodyMeasurements: bodyMeasurements || {}, photo: photoToSave, savedIds: mergedSavedIds, emailVerified: true };
+            currentCustomer = { uid: user.uid, email, profileName, phone: profilePhone, address: profileAddress, city: profileCity, pinCode: profilePinCode, bodyMeasurements: bodyMeasurements || {}, photo: photoToSave, savedIds: mergedSavedIds, emailVerified: true };
             persistCustomerAccount(currentCustomer);
             updateCustomerUI();
             renderTrendingDock();
@@ -2996,6 +3013,10 @@
         function openCustomerProfileEditor(required = false) {
             if (!currentCustomer) { openModal('customerModal'); return; }
             document.getElementById('customerProfileNameInput').value = currentCustomer.profileName || '';
+            document.getElementById('customerProfilePhoneInput').value = currentCustomer.phone || '';
+            document.getElementById('customerProfileAddressInput').value = currentCustomer.address || '';
+            document.getElementById('customerProfileCityInput').value = currentCustomer.city || '';
+            document.getElementById('customerProfilePinInput').value = currentCustomer.pinCode || '';
             const measurements = currentCustomer.bodyMeasurements || {};
             document.getElementById('customerChestInput').value = measurements.chest || '';
             document.getElementById('customerWaistInput').value = measurements.waist || '';
@@ -3025,18 +3046,28 @@
             const waist = document.getElementById('customerWaistInput').value;
             const height = document.getElementById('customerHeightInput').value;
             const preferredSize = document.getElementById('customerPreferredSizeInput').value;
+            const phone = document.getElementById('customerProfilePhoneInput').value.trim();
+            const address = document.getElementById('customerProfileAddressInput').value.trim();
+            const city = document.getElementById('customerProfileCityInput').value.trim();
+            const pinCode = document.getElementById('customerProfilePinInput').value.trim();
+            if (phone && !/^[0-9+ -]{10,16}$/.test(phone)) { error.textContent = 'Enter a valid mobile number (10–16 characters).'; error.classList.remove('hidden'); return; }
+            if (pinCode && !/^[0-9]{6}$/.test(pinCode)) { error.textContent = 'PIN code must contain exactly 6 digits.'; error.classList.remove('hidden'); return; }
             const bodyMeasurements = { chest: chest ? Number(chest) : null, waist: waist ? Number(waist) : null, height: height ? Number(height) : null, preferredSize: preferredSize || '' };
             if (bodyMeasurements.chest && (bodyMeasurements.chest < 20 || bodyMeasurements.chest > 70)) { error.textContent = 'Chest must be between 20 and 70 inches.'; error.classList.remove('hidden'); return; }
             if (bodyMeasurements.waist && (bodyMeasurements.waist < 18 || bodyMeasurements.waist > 70)) { error.textContent = 'Waist must be between 18 and 70 inches.'; error.classList.remove('hidden'); return; }
             button.disabled = true; button.textContent = 'Saving…';
             try {
-                await glamourDb.collection('users').doc(currentCustomer.uid).set({ name, email: currentCustomer.email, bodyMeasurements, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+                await glamourDb.collection('users').doc(currentCustomer.uid).set({ name, email: currentCustomer.email, phone, address, city, pinCode, bodyMeasurements, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
                 currentCustomer.profileName = name;
+                currentCustomer.phone = phone;
+                currentCustomer.address = address;
+                currentCustomer.city = city;
+                currentCustomer.pinCode = pinCode;
                 currentCustomer.bodyMeasurements = bodyMeasurements;
                 persistCustomerAccount(currentCustomer);
                 updateCustomerUI(); updateChatAvailability(); updateMySizeFilterButton(); renderCatalog();
                 document.getElementById('customerProfileModal').classList.add('hidden');
-                showToast('Your profile and size measurements have been saved.');
+                showToast('Your profile, delivery address and size measurements have been saved.');
                 if (isOwnerAccount()) loadOwnerChatInbox();
             } catch (err) {
                 console.error(err); error.textContent = 'Could not save your name. Please check that Cloud Firestore is enabled and its security rules are installed.'; error.classList.remove('hidden');
@@ -3098,10 +3129,8 @@
                 customerNotificationItems = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })).filter(item => item.active !== false);
                 renderCustomerNotifications();
             }, error => {
-                console.error('Customer notifications listener failed:', error);
-                const code = String(error && error.code || 'unknown').replace(/^firestore\//, '');
-                const detail = String(error && error.message || '').replace(/^FirebaseError:\s*/i, '').slice(0, 150);
-                showToast(`Notifications unavailable (${code}). ${detail || 'Check Firestore database and notification read rules.'}`);
+                console.warn('Customer notifications could not be loaded. Check Firestore rules.', error);
+                showToast('Notifications are unavailable. Please check the Firestore rules.');
             });
             customerNotificationReadsUnsubscribe = glamourDb.collection('users').doc(uid).collection('notificationReads').onSnapshot(snapshot => {
                 customerNotificationReadIds = new Set(snapshot.docs.map(doc => doc.id));
@@ -3183,9 +3212,7 @@
                 await loadOwnerNotifications();
             } catch (error) {
                 console.error('Notification publish failed:', error);
-                const code = String(error && error.code || 'unknown').replace(/^firestore\//, '');
-                const detail = String(error && error.message || '').replace(/^FirebaseError:\s*/i, '').slice(0, 150);
-                showToast(`Notification publish failed (${code}). ${detail || 'Check owner permissions for notifications.'}`);
+                showToast('Could not publish. Please check your Firestore security rules.');
             } finally {
                 submit.disabled = false;
                 submit.textContent = 'Publish Notification';
@@ -4189,6 +4216,10 @@
             document.getElementById('checkoutFields').classList.remove('hidden');
             document.getElementById('checkoutStartBtn').classList.add('hidden');
             document.getElementById('orderCustomerName').value = currentCustomer.profileName || '';
+            document.getElementById('orderCustomerPhone').value = currentCustomer.phone || '';
+            document.getElementById('orderCustomerAddress').value = currentCustomer.address || '';
+            document.getElementById('orderCustomerCity').value = currentCustomer.city || '';
+            document.getElementById('orderCustomerPin').value = currentCustomer.pinCode || '';
             renderCheckoutPaymentOptions();
             document.getElementById('orderCustomerName').focus();
         }
