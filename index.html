@@ -133,6 +133,12 @@
         body.product-detail-mode main > section:not(#productDetailView) {
             display: none !important;
         }
+        @media (min-width: 1280px) {
+            body:not(.product-detail-mode) main {
+                width: 100%;
+                max-width: none;
+            }
+        }
         body.product-detail-mode main {
             max-width: 100%;
             padding-top: 1.5rem;
@@ -203,7 +209,7 @@
 
     <!-- Sticky Navigation Header -->
     <header class="sticky top-0 z-40 bg-[#fbf8f2]/90 dark:bg-[#161412]/90 backdrop-blur-md border-b border-champagne-500/25 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 h-auto py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+        <div class="max-w-none w-full mx-auto px-4 sm:px-6 lg:px-10 2xl:px-14 min-h-16 h-auto py-2 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
             <!-- Brand Logo -->
             <a href="#" onclick="resetToCatalog(event)" class="flex items-center gap-3 group shrink-0">
                 <div class="w-9 h-9 rounded-xl bg-obsidian text-champagne-200 border border-champagne-500/50 flex items-center justify-center font-serif text-lg font-semibold tracking-tighter group-hover:scale-105 transition-transform shadow-sm">
@@ -246,6 +252,11 @@
                     <span id="navFavoritesCount" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-champagne-100 text-obsidian">0</span>
                 </button>
 
+                <button id="customerNotificationsBtn" type="button" onclick="openCustomerNotifications()" title="My Notifications" aria-label="My Notifications" class="hidden relative inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/90 dark:bg-stone-800 hover:bg-white dark:hover:bg-stone-700 text-obsidian dark:text-stone-100 border border-champagne-500/30 shadow-sm transition-colors">
+                    <i data-lucide="bell" class="w-4 h-4"></i>
+                    <span id="customerNotificationBadge" class="hidden absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-red-600 text-white text-[9px] font-bold leading-[17px] text-center ring-2 ring-white dark:ring-stone-900">0</span>
+                </button>
+
                 <button onclick="requestOwnerAccess()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-medium bg-white/90 dark:bg-stone-800 hover:bg-white dark:hover:bg-stone-700 text-obsidian dark:text-stone-100 border border-champagne-500/30 shadow-sm transition-colors">
                     <i data-lucide="lock" id="ownerLockIcon" class="w-3.5 h-3.5 text-champagne-600 dark:text-champagne-200"></i>
                     <span class="hidden sm:inline">Owner Portal</span>
@@ -262,7 +273,7 @@
 
         <!-- Compact single-line Search & Filters directly below the GLAMOUR shop header -->
         <div class="bg-[#fbf8f2]/95 dark:bg-[#161412]/95 border-t border-champagne-500/20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
+            <div class="max-w-none w-full mx-auto px-4 sm:px-6 lg:px-10 2xl:px-14 py-2">
                 <div class="flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar">
                     <div class="relative flex-[2] min-w-[150px]">
                         <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -285,7 +296,7 @@
 
         <!-- Subcategory Ribbon Bar (Dynamic per Selected Department or All) -->
         <div class="bg-[#f5efe4]/95 dark:bg-[#1c1a17]/95 border-t border-champagne-500/20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar" id="subcategoryBar">
+            <div class="max-w-none w-full mx-auto px-4 sm:px-6 lg:px-10 2xl:px-14 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar" id="subcategoryBar">
                 <!-- Populated dynamically via JS -->
             </div>
         </div>
@@ -561,7 +572,7 @@
                 <p class="text-xs text-stone-600 dark:text-stone-400 mt-0.5">Select any garment to inspect details, save to favorites, or click <strong>Try On in Gemini (Free)</strong> directly.</p>
             </div>
 
-            <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+            <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5 xl:gap-6"></div>
 
             <div id="emptyCatalogState" class="hidden text-center py-16 bg-white/95 dark:bg-stone-900/95 rounded-3xl border border-champagne-500/30 shadow-sm">
                 <i data-lucide="search-x" class="w-10 h-10 text-stone-300 mx-auto mb-3"></i>
@@ -605,7 +616,7 @@
 
     <!-- Footer -->
     <footer class="bg-[#fbf8f2]/95 dark:bg-[#161412]/95 border-t border-champagne-500/25 mt-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-600 dark:text-stone-400">
+        <div class="max-w-none w-full mx-auto px-4 sm:px-6 lg:px-10 2xl:px-14 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-600 dark:text-stone-400">
             <div class="flex items-center gap-2">
                 <span class="font-serif font-semibold text-obsidian dark:text-stone-100 text-sm">GLAMOUR</span>
                 <span>• Luxury Garment Boutique &amp; Personal Gemini Fitting Room</span>
@@ -901,6 +912,17 @@
         </div>
     </div>
 
+    <!-- CUSTOMER NOTIFICATIONS -->
+    <div id="customerNotificationsModal" class="fixed inset-0 z-[85] hidden bg-obsidian/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-lg max-h-[82vh] overflow-hidden rounded-3xl bg-white dark:bg-stone-900 border border-champagne-500/40 shadow-2xl flex flex-col">
+            <div class="flex items-center justify-between p-5 border-b border-stone-100 dark:border-stone-800">
+                <div><h3 class="font-serif text-xl font-semibold">Your Notifications</h3><p class="text-xs text-stone-500 mt-1">Updates and announcements from GLAMOUR</p></div>
+                <button type="button" onclick="closeModal('customerNotificationsModal')" class="p-2 rounded-xl text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800" aria-label="Close notifications"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <div id="customerNotificationsList" class="p-4 space-y-3 overflow-y-auto" aria-live="polite"><p class="text-sm text-stone-500 text-center py-8">Your notifications will appear here.</p></div>
+        </div>
+    </div>
+
     <!-- ===================================================================== -->
     <!-- MODAL 3: OWNER PORTAL SECURITY LOCK (PIN / PASSWORD)                  -->
     <!-- ===================================================================== -->
@@ -980,6 +1002,16 @@
                 </div>
                 <p id="ownerChatSetupNotice" class="text-[10px] text-amber-700 dark:text-amber-300 mt-3">Set your owner email in the code and Firestore rules before enabling private chat.</p>
             </section>
+            <section class="mb-6 rounded-2xl border border-champagne-500/40 bg-alabaster dark:bg-stone-950 p-4">
+                <div class="flex items-center justify-between gap-3 mb-3"><div><h4 class="font-semibold text-sm flex items-center gap-2"><i data-lucide="bell-ring" class="w-4 h-4 text-champagne-600"></i> Customer Notifications</h4><p class="text-[11px] text-stone-500">Publish announcements for every registered customer, including future registrations</p></div><button type="button" onclick="loadOwnerNotifications()" class="px-3 py-2 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs">Refresh</button></div>
+                <form id="ownerNotificationForm" onsubmit="publishOwnerNotification(event)" class="space-y-3">
+                    <input id="ownerNotificationTitle" type="text" required maxlength="90" placeholder="Notification title" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-sm">
+                    <textarea id="ownerNotificationMessage" required maxlength="1200" rows="3" placeholder="Write your message to customers..." class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-sm resize-y"></textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-2"><p class="text-[10px] text-stone-500">Audience: All registered customers (including future customers)</p><button id="ownerNotificationSubmitBtn" type="submit" class="px-4 py-2.5 rounded-xl bg-obsidian text-white text-xs font-semibold hover:bg-stone-800">Publish Notification</button></div>
+                </form>
+                <div class="mt-4 pt-3 border-t border-stone-200 dark:border-stone-800"><h5 class="text-xs font-semibold mb-2">Published notifications</h5><div id="ownerNotificationsList" class="space-y-2"><p class="text-xs text-stone-500">Your published notifications will appear here.</p></div></div>
+            </section>
+
             <form id="publishStockForm" onsubmit="handlePublishStock(event)" class="space-y-4">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div class="sm:col-span-1">
@@ -1225,6 +1257,10 @@
         let customerChatUnsubscribe = null;
         let ownerChatUnsubscribe = null;
         let activeOwnerChatUid = null;
+        let customerNotificationsUnsubscribe = null;
+        let customerNotificationReadsUnsubscribe = null;
+        let customerNotificationItems = [];
+        let customerNotificationReadIds = new Set();
 
 
         const CATEGORY_TREE = {
@@ -2575,7 +2611,12 @@
                 else { openModal('customerModal'); showToast('Upload your try-on photo to continue.'); }
             }
             updateChatAvailability();
-            if (isOwnerAccount()) loadOwnerChatInbox();
+            if (isOwnerAccount()) {
+                loadOwnerChatInbox();
+                stopCustomerNotifications();
+            } else {
+                startCustomerNotifications();
+            }
         }
 
         async function initFirebaseCustomerAuth() {
@@ -2588,6 +2629,7 @@
                     await activateFirebaseCustomer(user);
                 } else {
                     currentCustomer = null;
+                    stopCustomerNotifications();
                     updateCustomerUI();
                     renderTrendingDock();
                     renderCatalog();
@@ -2598,6 +2640,7 @@
         async function logoutCustomer() {
             try { await firebaseAuth.signOut(); } catch (error) { showToast(friendlyFirebaseError(error)); }
             currentCustomer = null;
+            stopCustomerNotifications();
             if (customerChatUnsubscribe) { customerChatUnsubscribe(); customerChatUnsubscribe = null; }
             if (ownerChatUnsubscribe) { ownerChatUnsubscribe(); ownerChatUnsubscribe = null; }
             closeCustomerChat();
@@ -2617,6 +2660,8 @@
             const navUserIcon = document.getElementById('navUserIcon');
             const navFavCount = document.getElementById('navFavoritesCount');
             const welcomeFavCount = document.getElementById('welcomeSavedCount');
+            const notificationsBtn = document.getElementById('customerNotificationsBtn');
+            if (notificationsBtn) notificationsBtn.classList.toggle('hidden', !currentCustomer || isOwnerAccount());
 
             const savedCount = currentCustomer && Array.isArray(currentCustomer.savedIds) ? currentCustomer.savedIds.length : 0;
             if (navFavCount) navFavCount.textContent = savedCount;
@@ -2758,6 +2803,157 @@
         function closeCustomerChat() {
             document.getElementById('customerChatPanel').classList.add('hidden');
             if (customerChatUnsubscribe) { customerChatUnsubscribe(); customerChatUnsubscribe = null; }
+        }
+
+        // Central announcements remain available to customers who register in the future.
+        function startCustomerNotifications() {
+            if (!currentCustomer || !firebaseAuth.currentUser || isOwnerAccount()) return;
+            stopCustomerNotifications();
+            const uid = currentCustomer.uid;
+            customerNotificationReadIds = new Set();
+            customerNotificationsUnsubscribe = glamourDb.collection('notifications').orderBy('createdAt', 'desc').onSnapshot(snapshot => {
+                customerNotificationItems = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })).filter(item => item.active !== false);
+                renderCustomerNotifications();
+            }, error => {
+                console.warn('Customer notifications could not be loaded. Check Firestore rules.', error);
+                showToast('Notifications are unavailable. Please check the Firestore rules.');
+            });
+            customerNotificationReadsUnsubscribe = glamourDb.collection('users').doc(uid).collection('notificationReads').onSnapshot(snapshot => {
+                customerNotificationReadIds = new Set(snapshot.docs.map(doc => doc.id));
+                renderCustomerNotifications();
+            }, error => console.warn('Notification read status could not be loaded.', error));
+        }
+
+        function stopCustomerNotifications() {
+            if (customerNotificationsUnsubscribe) { customerNotificationsUnsubscribe(); customerNotificationsUnsubscribe = null; }
+            if (customerNotificationReadsUnsubscribe) { customerNotificationReadsUnsubscribe(); customerNotificationReadsUnsubscribe = null; }
+            customerNotificationItems = [];
+            customerNotificationReadIds = new Set();
+            updateCustomerNotificationBadge();
+        }
+
+        function updateCustomerNotificationBadge() {
+            const badge = document.getElementById('customerNotificationBadge');
+            if (!badge) return;
+            const unread = customerNotificationItems.filter(item => !customerNotificationReadIds.has(item.id)).length;
+            badge.textContent = unread > 99 ? '99+' : String(unread);
+            badge.classList.toggle('hidden', unread < 1 || !currentCustomer || isOwnerAccount());
+        }
+
+        function renderCustomerNotifications() {
+            updateCustomerNotificationBadge();
+            const list = document.getElementById('customerNotificationsList');
+            if (!list) return;
+            if (!currentCustomer) {
+                list.innerHTML = '<p class="text-sm text-stone-500 text-center py-8">Please log in to view your notifications.</p>';
+                return;
+            }
+            if (!customerNotificationItems.length) {
+                list.innerHTML = '<p class="text-sm text-stone-500 text-center py-8">No notifications yet. Please check back later.</p>';
+                return;
+            }
+            list.innerHTML = customerNotificationItems.map(item => {
+                const isRead = customerNotificationReadIds.has(item.id);
+                const date = item.createdAt && item.createdAt.toDate ? item.createdAt.toDate().toLocaleString() : 'Recently';
+                return `<article class="rounded-2xl border ${isRead ? 'border-stone-200 dark:border-stone-700' : 'border-champagne-500/60 bg-champagne-50/50 dark:bg-stone-800/70'} p-3">
+                    <div class="flex items-start justify-between gap-2"><h4 class="text-sm font-semibold">${escapeHtml(item.title || 'GLAMOUR Update')}</h4>${isRead ? '<span class="text-[10px] text-stone-400">Read</span>' : '<span class="text-[10px] font-bold text-red-600">NEW</span>'}</div>
+                    <p class="text-xs text-stone-600 dark:text-stone-300 mt-2 whitespace-pre-wrap break-words">${escapeHtml(item.message || '')}</p>
+                    <div class="flex items-center justify-between gap-2 mt-3"><span class="text-[10px] text-stone-400">${escapeHtml(date)}</span>${isRead ? '' : `<button type="button" onclick="markCustomerNotificationRead('${item.id}')" class="text-[10px] font-semibold text-champagne-700 dark:text-champagne-200 underline underline-offset-2">Mark as read</button>`}</div>
+                </article>`;
+            }).join('');
+        }
+
+        function openCustomerNotifications() {
+            if (!currentCustomer || isOwnerAccount()) { openModal('customerModal'); showToast('Please log in with your customer account to view notifications.'); return; }
+            renderCustomerNotifications();
+            openModal('customerNotificationsModal');
+        }
+
+        async function markCustomerNotificationRead(notificationId) {
+            if (!currentCustomer || !notificationId || !firebaseAuth.currentUser) return;
+            try {
+                await glamourDb.collection('users').doc(currentCustomer.uid).collection('notificationReads').doc(notificationId).set({ notificationId, readAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+            } catch (error) {
+                console.error('Unable to mark notification as read:', error);
+                showToast('Could not update notification status. Please check Firestore rules.');
+            }
+        }
+
+        async function publishOwnerNotification(event) {
+            event.preventDefault();
+            if (!isOwnerAccount() || !isOwnerUnlocked) { showToast('Only the verified owner can publish notifications.'); return; }
+            const titleInput = document.getElementById('ownerNotificationTitle');
+            const messageInput = document.getElementById('ownerNotificationMessage');
+            const submit = document.getElementById('ownerNotificationSubmitBtn');
+            const title = titleInput.value.trim();
+            const message = messageInput.value.trim();
+            if (!title || !message) { showToast('Please enter both a title and message.'); return; }
+            submit.disabled = true;
+            submit.textContent = 'Publishing...';
+            try {
+                await glamourDb.collection('notifications').add({ title, message, active: true, createdBy: firebaseAuth.currentUser.uid, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+                titleInput.value = '';
+                messageInput.value = '';
+                showToast('Notification published for all registered customers.');
+                await loadOwnerNotifications();
+            } catch (error) {
+                console.error('Notification publish failed:', error);
+                showToast('Could not publish. Please check your Firestore security rules.');
+            } finally {
+                submit.disabled = false;
+                submit.textContent = 'Publish Notification';
+            }
+        }
+
+        async function loadOwnerNotifications() {
+            const list = document.getElementById('ownerNotificationsList');
+            if (!list) return;
+            if (!isOwnerAccount() || !isOwnerUnlocked) { list.innerHTML = '<p class="text-xs text-amber-700">Owner access is required.</p>'; return; }
+            list.innerHTML = '<p class="text-xs text-stone-500">Loading notifications...</p>';
+            try {
+                const snap = await glamourDb.collection('notifications').orderBy('createdAt', 'desc').get();
+                if (snap.empty) { list.innerHTML = '<p class="text-xs text-stone-500">No notifications published yet.</p>'; return; }
+                const rows = await Promise.all(snap.docs.map(async doc => {
+                    let readCount = 0;
+                    try { const reads = await glamourDb.collectionGroup('notificationReads').where('notificationId', '==', doc.id).get(); readCount = reads.size; }
+                    catch (readError) { console.warn('Read count unavailable for notification', doc.id, readError); }
+                    const data = doc.data();
+                    const status = data.active === false ? 'Archived' : 'Published';
+                    return `<article class="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 p-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-xs font-semibold break-words">${escapeHtml(data.title || 'GLAMOUR Update')}</p><p class="text-[10px] text-stone-500 mt-1">${status} · ${readCount} customer${readCount === 1 ? '' : 's'} read</p></div><div class="flex shrink-0 gap-1"><button type="button" onclick="editOwnerNotification('${doc.id}')" class="px-2 py-1 rounded-lg border border-stone-200 dark:border-stone-700 text-[10px]">Edit</button><button type="button" onclick="deleteOwnerNotification('${doc.id}')" class="px-2 py-1 rounded-lg border border-red-200 text-red-600 text-[10px]">Delete</button></div></div><p class="text-[11px] text-stone-600 dark:text-stone-300 mt-2 whitespace-pre-wrap break-words">${escapeHtml(data.message || '')}</p></article>`;
+                }));
+                list.innerHTML = rows.join('');
+            } catch (error) {
+                console.error('Owner notifications could not be loaded:', error);
+                list.innerHTML = '<p class="text-xs text-amber-700">Could not load notifications. Check Firestore rules and collection access.</p>';
+            }
+        }
+
+        async function editOwnerNotification(notificationId) {
+            if (!isOwnerAccount() || !isOwnerUnlocked) return;
+            try {
+                const ref = glamourDb.collection('notifications').doc(notificationId);
+                const snap = await ref.get();
+                if (!snap.exists) { showToast('This notification no longer exists.'); return; }
+                const data = snap.data();
+                const title = prompt('Edit notification title:', data.title || '');
+                if (title === null) return;
+                const message = prompt('Edit notification message:', data.message || '');
+                if (message === null) return;
+                if (!title.trim() || !message.trim()) { showToast('Title and message cannot be empty.'); return; }
+                await ref.update({ title: title.trim().slice(0, 90), message: message.trim().slice(0, 1200), updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+                showToast('Notification updated.');
+                await loadOwnerNotifications();
+            } catch (error) { console.error(error); showToast('Could not edit notification. Check Firestore rules.'); }
+        }
+
+        async function deleteOwnerNotification(notificationId) {
+            if (!isOwnerAccount() || !isOwnerUnlocked) return;
+            if (!confirm('Delete this notification for all customers?')) return;
+            try {
+                await glamourDb.collection('notifications').doc(notificationId).delete();
+                showToast('Notification deleted.');
+                await loadOwnerNotifications();
+            } catch (error) { console.error(error); showToast('Could not delete notification. Check Firestore rules.'); }
         }
 
         async function loadOwnerChatInbox() {
@@ -3132,6 +3328,7 @@
             if (lockIcon) lockIcon.setAttribute('data-lucide', 'unlock');
             renderOwnerStockList();
             openModal('ownerModal');
+            loadOwnerNotifications();
             if (window.lucide) lucide.createIcons();
             showToast('Welcome, Owner. Owner Portal opened.');
         }
