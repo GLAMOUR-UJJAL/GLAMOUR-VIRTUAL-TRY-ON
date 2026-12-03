@@ -291,6 +291,7 @@
                     </select>
                     <input id="catalogMinPrice" type="number" min="0" placeholder="Min ₹" oninput="renderCatalog()" aria-label="Minimum price" class="flex-1 min-w-[75px] px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs">
                     <input id="catalogMaxPrice" type="number" min="0" placeholder="Max ₹" oninput="renderCatalog()" aria-label="Maximum price" class="flex-1 min-w-[75px] px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs">
+                    <button type="button" id="mySizeFilterBtn" onclick="toggleMySizeFilter()" class="hidden shrink-0 px-2.5 py-2 rounded-lg border border-champagne-500/40 text-[11px] font-semibold whitespace-nowrap">My Size: On</button>
                     <button type="button" id="wishlistOnlyBtn" onclick="toggleCatalogQuickFilter('wishlist')" class="shrink-0 px-2.5 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-[11px] font-semibold whitespace-nowrap">♡ Wishlist</button>
                     <button type="button" id="newArrivalsOnlyBtn" onclick="toggleCatalogQuickFilter('new')" class="shrink-0 px-2.5 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-[11px] font-semibold whitespace-nowrap">✦ New</button>
                     <button type="button" onclick="clearCatalogFilters()" class="shrink-0 px-2.5 py-2 rounded-lg border border-stone-200 dark:border-stone-700 text-[11px] whitespace-nowrap">Clear</button>
@@ -508,6 +509,25 @@
                                     <span id="selectedSizeText" class="text-xs text-stone-500 dark:text-stone-400">Selected: M</span>
                                 </div>
                                 <div id="detailSizesContainer" class="flex flex-wrap gap-2"></div>
+                                <p id="detailSizeRecommendation" class="hidden mt-2 text-[11px] font-medium text-emerald-700 dark:text-emerald-300"></p>
+                            </div>
+
+                            <div class="mb-7 rounded-2xl border border-champagne-500/35 bg-white/80 dark:bg-stone-950/70 p-4">
+                                <div class="flex items-center justify-between gap-2 mb-3">
+                                    <h3 class="text-xs font-bold uppercase tracking-wider text-obsidian dark:text-champagne-200">GLAMOUR Size Chart</h3>
+                                    <span class="text-[10px] text-stone-500">Measurements in inches</span>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-xs text-left">
+                                        <thead><tr class="border-b border-stone-200 dark:border-stone-700 text-stone-500"><th class="py-2 pr-3">Size</th><th class="py-2 px-3">Chest</th><th class="py-2 pl-3">Waist</th></tr></thead>
+                                        <tbody class="text-obsidian dark:text-stone-100">
+                                            <tr class="border-b border-stone-100 dark:border-stone-800"><td class="py-2 pr-3 font-semibold">M</td><td class="py-2 px-3">36</td><td class="py-2 pl-3">26–28</td></tr>
+                                            <tr class="border-b border-stone-100 dark:border-stone-800"><td class="py-2 pr-3 font-semibold">L</td><td class="py-2 px-3">38</td><td class="py-2 pl-3">32–34</td></tr>
+                                            <tr><td class="py-2 pr-3 font-semibold">XL</td><td class="py-2 px-3">40–42</td><td class="py-2 pl-3">36–38</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <p class="mt-2 text-[10px] leading-relaxed text-stone-500 dark:text-stone-400">Use this chart as a size guide. Actual fit can vary by garment, fabric and brand.</p>
                             </div>
 
                             <div class="bg-gradient-to-br from-champagne-100/90 via-alabaster to-stone-100 dark:from-stone-800 dark:via-stone-900 dark:to-stone-800 border border-champagne-500/40 rounded-2xl p-5 mb-6">
@@ -862,12 +882,20 @@
     </div>
 
     <!-- CUSTOMER PROFILE NAME EDITOR -->
-    <div id="customerProfileModal" class="fixed inset-0 z-[70] hidden bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <form onsubmit="saveCustomerProfileName(event)" class="bg-white dark:bg-stone-900 rounded-3xl border border-champagne-500/40 max-w-sm w-full p-6 shadow-2xl">
+    <div id="customerProfileModal" class="fixed inset-0 z-[70] hidden bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <form onsubmit="saveCustomerProfileName(event)" class="bg-white dark:bg-stone-900 rounded-3xl border border-champagne-500/40 max-w-md w-full p-6 shadow-2xl my-auto max-h-[92vh] overflow-y-auto">
             <h3 class="font-serif text-2xl font-semibold text-obsidian dark:text-stone-50 mb-1">Your GLAMOUR Profile</h3>
-            <p id="profileNameIntro" class="text-xs text-stone-500 dark:text-stone-400 mb-4">Enter your name to complete your customer profile.</p>
+            <p id="profileNameIntro" class="text-xs text-stone-500 dark:text-stone-400 mb-4">Enter your name and optional measurements for automatic size matching.</p>
             <label for="customerProfileNameInput" class="block text-xs font-semibold mb-1.5">Full Name *</label>
             <input id="customerProfileNameInput" type="text" required minlength="2" maxlength="60" autocomplete="name" placeholder="Enter your full name" class="w-full px-3.5 py-3 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm">
+            <div class="mt-5 mb-2"><h4 class="text-sm font-semibold text-obsidian dark:text-stone-100">Body measurements <span class="text-[10px] font-normal text-stone-500">(Optional · inches)</span></h4><p class="text-[11px] text-stone-500 mt-1">Add measurements to find matching garments and preselect an available size.</p></div>
+            <div class="grid grid-cols-2 gap-3">
+                <div><label for="customerChestInput" class="block text-xs font-semibold mb-1.5">Chest (in)</label><input id="customerChestInput" type="number" min="20" max="70" step="0.5" placeholder="e.g. 38" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm"></div>
+                <div><label for="customerWaistInput" class="block text-xs font-semibold mb-1.5">Waist (in)</label><input id="customerWaistInput" type="number" min="18" max="70" step="0.5" placeholder="e.g. 32" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm"></div>
+                <div><label for="customerHeightInput" class="block text-xs font-semibold mb-1.5">Height (cm)</label><input id="customerHeightInput" type="number" min="90" max="230" step="1" placeholder="Height in cm" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm"></div>
+                <div><label for="customerPreferredSizeInput" class="block text-xs font-semibold mb-1.5">Preferred shirt size</label><select id="customerPreferredSizeInput" class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm"><option value="">Not selected</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option></select></div>
+            </div>
+            <p class="text-[10px] text-stone-500 mt-3">Your measurements are saved to your GLAMOUR customer profile. Size suggestions are guides and do not guarantee fit.</p>
             <p id="profileNameError" class="hidden text-xs text-red-600 mt-2"></p>
             <div class="flex gap-2 mt-4">
                 <button id="profileNameCancelBtn" type="button" onclick="closeCustomerProfileEditor()" class="hidden flex-1 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 text-xs font-semibold">Cancel</button>
@@ -1528,6 +1556,7 @@
         try { glamourCart = JSON.parse(localStorage.getItem('GLAMOUR_CART_V1') || '[]'); } catch (_) { glamourCart = []; }
 
         let selectedSize = 'M';
+        let mySizeFilterEnabled = true;
         let currentCustomer = null;
         let pendingCustomerPhotoDataUrl = '';
         let pendingTryOnProductId = null;
@@ -1975,6 +2004,7 @@
                 accounts[emailKey] = {
                     email: customerObj.email,
                     photo: customerObj.photo || '',
+                    bodyMeasurements: customerObj.bodyMeasurements || {},
                     savedIds: Array.isArray(customerObj.savedIds) ? customerObj.savedIds : []
                 };
                 localStorage.setItem(STORAGE_KEYS.CUSTOMER_ACCOUNTS, JSON.stringify(accounts));
@@ -1984,6 +2014,7 @@
                     accounts[emailKey] = {
                         email: customerObj.email,
                         photo: '',
+                        bodyMeasurements: customerObj.bodyMeasurements || {},
                         savedIds: Array.isArray(customerObj.savedIds) ? customerObj.savedIds : []
                     };
                     localStorage.setItem(STORAGE_KEYS.CUSTOMER_ACCOUNTS, JSON.stringify(accounts));
@@ -2186,6 +2217,60 @@
             bar.innerHTML = pillsHtml.join('');
         }
 
+        function normalizeSize(size) { return String(size || '').trim().toUpperCase().replace(/\s+/g, ' '); }
+
+        function hasUsableMeasurements() {
+            const m = currentCustomer?.bodyMeasurements || {};
+            return Number(m.chest) > 0 || Number(m.waist) > 0 || !!m.preferredSize;
+        }
+
+        function isBottomGarment(product) {
+            const text = `${product?.name || ''} ${product?.category || ''} ${product?.subcategory || ''} ${product?.description || ''}`.toLowerCase();
+            return /trouser|trousers|jean|jeans|pant|pants|lower|shorts|track.?pant|legging/.test(text);
+        }
+
+        function mapMeasurementToChartSize(value, type) {
+            const n = Number(value);
+            if (!Number.isFinite(n) || n <= 0) return ''; 
+            const ranges = type === 'waist'
+                ? [{ size: 'M', min: 26, max: 28 }, { size: 'L', min: 32, max: 34 }, { size: 'XL', min: 36, max: 38 }]
+                : [{ size: 'M', min: 36, max: 36 }, { size: 'L', min: 38, max: 38 }, { size: 'XL', min: 40, max: 42 }];
+            const exact = ranges.find(r => n >= r.min && n <= r.max);
+            if (exact) return exact.size;
+            // For measurements between the printed chart bands, suggest the nearest listed band.
+            const nearest = ranges.map(r => ({ ...r, distance: n < r.min ? r.min - n : n > r.max ? n - r.max : 0 }))
+                .sort((a, b) => a.distance - b.distance)[0];
+            return nearest && nearest.distance <= 2 ? nearest.size : '';
+        }
+
+        function getRecommendedSizeForProduct(product) {
+            const m = currentCustomer?.bodyMeasurements || {};
+            if (isBottomGarment(product)) return mapMeasurementToChartSize(m.waist, 'waist');
+            return mapMeasurementToChartSize(m.chest, 'chest') || normalizeSize(m.preferredSize);
+        }
+
+        function toggleMySizeFilter() {
+            if (!hasUsableMeasurements()) {
+                showToast('Add your chest or waist measurement in My Profile first.');
+                if (currentCustomer) openCustomerProfileEditor(); else openModal('customerModal');
+                return;
+            }
+            mySizeFilterEnabled = !mySizeFilterEnabled;
+            const btn = document.getElementById('mySizeFilterBtn');
+            if (btn) { btn.textContent = `My Size: ${mySizeFilterEnabled ? 'On' : 'Off'}`; btn.classList.toggle('bg-obsidian', mySizeFilterEnabled); btn.classList.toggle('text-white', mySizeFilterEnabled); }
+            renderCatalog();
+        }
+
+        function updateMySizeFilterButton() {
+            const btn = document.getElementById('mySizeFilterBtn');
+            if (!btn) return;
+            const available = !!currentCustomer && hasUsableMeasurements();
+            btn.classList.toggle('hidden', !available);
+            btn.textContent = `My Size: ${mySizeFilterEnabled ? 'On' : 'Off'}`;
+            btn.classList.toggle('bg-obsidian', mySizeFilterEnabled);
+            btn.classList.toggle('text-white', mySizeFilterEnabled);
+        }
+
         function renderCatalog() {
             const grid = document.getElementById('productGrid');
             const emptyState = document.getElementById('emptyCatalogState');
@@ -2210,7 +2295,9 @@
                 const price = Number(p.price) || 0;
                 const matchesPrice = price >= minPrice && price <= maxPrice;
                 const matchesWishlist = catalogQuickFilter !== 'wishlist' || isProductFavorited(p.id);
-                return matchesCategory && matchesSubcategory && matchesQuery && matchesColour && matchesSize && matchesPrice && matchesWishlist;
+                const recommendedSize = getRecommendedSizeForProduct(p);
+                const matchesMySize = !mySizeFilterEnabled || !hasUsableMeasurements() || !recommendedSize || (Array.isArray(p.sizes) && p.sizes.some(s => normalizeSize(s) === normalizeSize(recommendedSize)));
+                return matchesCategory && matchesSubcategory && matchesQuery && matchesColour && matchesSize && matchesPrice && matchesWishlist && matchesMySize;
             });
             if (catalogQuickFilter === 'new') filtered = filtered.slice(0, 8);
 
@@ -2249,7 +2336,7 @@
                                 <span class="text-[11px] font-semibold uppercase tracking-wider text-champagne-600 dark:text-champagne-200">
                                     ${escapeHtml(product.category)}${product.subcategory ? ' • ' + escapeHtml(product.subcategory) : ''}
                                 </span>
-                                <span class="text-[11px] text-stone-400">${product.sizes.join(' · ')}</span>
+                                <span class="text-[11px] text-stone-400">${product.sizes.join(' · ')}${getRecommendedSizeForProduct(product) && product.sizes.some(s => normalizeSize(s) === normalizeSize(getRecommendedSizeForProduct(product))) ? ` · Suggested ${escapeHtml(getRecommendedSizeForProduct(product))}` : ''}</span>
                             </div>
                             <h3 class="font-medium text-obsidian dark:text-stone-100 text-base leading-snug group-hover:text-stone-700 dark:group-hover:text-champagne-200 transition-colors mb-1.5">
                                 ${escapeHtml(product.name)}
@@ -2342,7 +2429,10 @@
             productOpenTimer = setTimeout(() => {
                 productOpenTimer = null;
                 selectedProduct = product;
-                selectedSize = product.sizes[Math.floor(product.sizes.length / 2)] || product.sizes[0] || 'M';
+                const suggestedSize = getRecommendedSizeForProduct(product);
+                selectedSize = suggestedSize && product.sizes.some(s => normalizeSize(s) === normalizeSize(suggestedSize))
+                    ? product.sizes.find(s => normalizeSize(s) === normalizeSize(suggestedSize))
+                    : (product.sizes[Math.floor(product.sizes.length / 2)] || product.sizes[0] || 'M');
 
                 document.getElementById('detailProductImage').src = product.image;
                 document.getElementById('detailCategory').textContent = product.subcategory
@@ -2359,6 +2449,12 @@
                 document.getElementById('detailCare').textContent = getProductMeta(product, 'CARE') || 'Not specified';
 
                 renderSizeButtons(product.sizes);
+                const recommendation = document.getElementById('detailSizeRecommendation');
+                const availableSuggestion = suggestedSize && product.sizes.find(s => normalizeSize(s) === normalizeSize(suggestedSize));
+                if (recommendation) {
+                    recommendation.textContent = availableSuggestion ? `Suggested for your measurements: ${availableSuggestion} (preselected)` : (hasUsableMeasurements() ? 'No exact chart match is available in this product’s stock. Please choose a size manually.' : 'Add your measurements in My Profile for a size suggestion.');
+                    recommendation.classList.remove('hidden');
+                }
                 updateDetailFavoriteButton(product.id);
 
                 document.getElementById('heroBanner').classList.add('hidden');
@@ -2636,13 +2732,18 @@
             const photoToSave = pendingCustomerPhotoDataUrl || (sameCustomer ? currentCustomer.photo : '') || existingAccount.photo || '';
             const mergedSavedIds = Array.from(new Set([...(existingAccount.savedIds || []), ...(cloudIds || []), ...(sameCustomer ? (currentCustomer.savedIds || []) : [])]));
             let profileName = '';
+            let bodyMeasurements = sameCustomer ? (currentCustomer.bodyMeasurements || {}) : (existingAccount.bodyMeasurements || {});
             try {
                 const profileSnap = await glamourDb.collection('users').doc(user.uid).get();
-                profileName = profileSnap.exists ? String(profileSnap.data().name || '').trim() : '';
+                if (profileSnap.exists) {
+                    const profileData = profileSnap.data() || {};
+                    profileName = String(profileData.name || '').trim();
+                    bodyMeasurements = profileData.bodyMeasurements || bodyMeasurements || {};
+                }
             } catch (profileError) {
                 console.warn('Customer profile read failed. Check Firestore setup/rules.', profileError);
             }
-            currentCustomer = { uid: user.uid, email, profileName, photo: photoToSave, savedIds: mergedSavedIds, emailVerified: true };
+            currentCustomer = { uid: user.uid, email, profileName, bodyMeasurements: bodyMeasurements || {}, photo: photoToSave, savedIds: mergedSavedIds, emailVerified: true };
             persistCustomerAccount(currentCustomer);
             updateCustomerUI();
             renderTrendingDock();
@@ -2762,6 +2863,7 @@
                 navUserIcon.classList.remove('hidden');
             }
             updateChatAvailability();
+            updateMySizeFilterButton();
         }
 
         function isOwnerAccount() {
@@ -2781,7 +2883,12 @@
         function openCustomerProfileEditor(required = false) {
             if (!currentCustomer) { openModal('customerModal'); return; }
             document.getElementById('customerProfileNameInput').value = currentCustomer.profileName || '';
-            document.getElementById('profileNameIntro').textContent = required ? 'Please enter your full name before using GLAMOUR customer chat.' : 'You can update the name shown on your GLAMOUR profile and conversations.';
+            const measurements = currentCustomer.bodyMeasurements || {};
+            document.getElementById('customerChestInput').value = measurements.chest || '';
+            document.getElementById('customerWaistInput').value = measurements.waist || '';
+            document.getElementById('customerHeightInput').value = measurements.height || '';
+            document.getElementById('customerPreferredSizeInput').value = measurements.preferredSize || '';
+            document.getElementById('profileNameIntro').textContent = required ? 'Please enter your full name to complete your customer profile. You can also add optional size measurements.' : 'Update your name and optional body measurements for automatic size matching.';
             document.getElementById('profileNameCancelBtn').classList.toggle('hidden', required);
             document.getElementById('customerProfileModal').classList.remove('hidden');
             document.getElementById('profileNameError').classList.add('hidden');
@@ -2801,14 +2908,22 @@
             const error = document.getElementById('profileNameError');
             if (name.length < 2 || name.length > 60) { error.textContent = 'Please enter a name between 2 and 60 characters.'; error.classList.remove('hidden'); return; }
             const button = document.getElementById('profileNameSaveBtn');
+            const chest = document.getElementById('customerChestInput').value;
+            const waist = document.getElementById('customerWaistInput').value;
+            const height = document.getElementById('customerHeightInput').value;
+            const preferredSize = document.getElementById('customerPreferredSizeInput').value;
+            const bodyMeasurements = { chest: chest ? Number(chest) : null, waist: waist ? Number(waist) : null, height: height ? Number(height) : null, preferredSize: preferredSize || '' };
+            if (bodyMeasurements.chest && (bodyMeasurements.chest < 20 || bodyMeasurements.chest > 70)) { error.textContent = 'Chest must be between 20 and 70 inches.'; error.classList.remove('hidden'); return; }
+            if (bodyMeasurements.waist && (bodyMeasurements.waist < 18 || bodyMeasurements.waist > 70)) { error.textContent = 'Waist must be between 18 and 70 inches.'; error.classList.remove('hidden'); return; }
             button.disabled = true; button.textContent = 'Saving…';
             try {
-                await glamourDb.collection('users').doc(currentCustomer.uid).set({ name, email: currentCustomer.email, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
+                await glamourDb.collection('users').doc(currentCustomer.uid).set({ name, email: currentCustomer.email, bodyMeasurements, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true });
                 currentCustomer.profileName = name;
+                currentCustomer.bodyMeasurements = bodyMeasurements;
                 persistCustomerAccount(currentCustomer);
-                updateCustomerUI(); updateChatAvailability();
+                updateCustomerUI(); updateChatAvailability(); updateMySizeFilterButton(); renderCatalog();
                 document.getElementById('customerProfileModal').classList.add('hidden');
-                showToast('Your profile name has been saved.');
+                showToast('Your profile and size measurements have been saved.');
                 if (isOwnerAccount()) loadOwnerChatInbox();
             } catch (err) {
                 console.error(err); error.textContent = 'Could not save your name. Please check that Cloud Firestore is enabled and its security rules are installed.'; error.classList.remove('hidden');
