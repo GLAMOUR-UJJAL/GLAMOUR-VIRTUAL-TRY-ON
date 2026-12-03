@@ -3098,8 +3098,10 @@
                 customerNotificationItems = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })).filter(item => item.active !== false);
                 renderCustomerNotifications();
             }, error => {
-                console.warn('Customer notifications could not be loaded. Check Firestore rules.', error);
-                showToast('Notifications are unavailable. Please check the Firestore rules.');
+                console.error('Customer notifications listener failed:', error);
+                const code = String(error && error.code || 'unknown').replace(/^firestore\//, '');
+                const detail = String(error && error.message || '').replace(/^FirebaseError:\s*/i, '').slice(0, 150);
+                showToast(`Notifications unavailable (${code}). ${detail || 'Check Firestore database and notification read rules.'}`);
             });
             customerNotificationReadsUnsubscribe = glamourDb.collection('users').doc(uid).collection('notificationReads').onSnapshot(snapshot => {
                 customerNotificationReadIds = new Set(snapshot.docs.map(doc => doc.id));
@@ -3181,7 +3183,9 @@
                 await loadOwnerNotifications();
             } catch (error) {
                 console.error('Notification publish failed:', error);
-                showToast('Could not publish. Please check your Firestore security rules.');
+                const code = String(error && error.code || 'unknown').replace(/^firestore\//, '');
+                const detail = String(error && error.message || '').replace(/^FirebaseError:\s*/i, '').slice(0, 150);
+                showToast(`Notification publish failed (${code}). ${detail || 'Check owner permissions for notifications.'}`);
             } finally {
                 submit.disabled = false;
                 submit.textContent = 'Publish Notification';
