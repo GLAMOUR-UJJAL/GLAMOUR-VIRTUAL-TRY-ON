@@ -4263,7 +4263,15 @@
                 alert(`Thank you for shopping with GLAMOUR!\\nYour order ID: ${ref.id}\\nThe shop will contact you to confirm delivery.`);
             } catch (err) {
                 console.error('GLAMOUR order submission failed:', err);
-                error.textContent = 'Could not place your order. Please check Firestore setup and its security rules, then try again.';
+                const code = String(err?.code || 'unknown').replace(/^firestore\//, '');
+                const detail = String(err?.message || '').replace(/^FirebaseError:\s*/i, '').slice(0, 180);
+                if (code === 'permission-denied') {
+                    error.textContent = 'Order not saved: Firestore denied this request. Publish the GLAMOUR orders rules supplied with this file, then try again.';
+                } else if (code === 'unavailable' || code === 'failed-precondition') {
+                    error.textContent = 'Order service is not ready. Check that Cloud Firestore is enabled in the glamour-authenticate Firebase project and try again.';
+                } else {
+                    error.textContent = `Could not save order (${code}). ${detail || 'Check the browser console and Firebase configuration.'}`;
+                }
                 error.classList.remove('hidden');
             } finally {
                 button.disabled = false;
