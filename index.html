@@ -1325,7 +1325,15 @@
                         </button>
 </div>
 </div>
-</form><div class="mt-7 pt-6 border-t border-stone-200 dark:border-stone-800 bg-alabaster dark:bg-stone-950 rounded-2xl p-4 space-y-4">
+</form>
+<section class="mt-8 rounded-2xl border border-champagne-500/50 bg-alabaster dark:bg-stone-950 p-4 space-y-3" id="bulkProductUploadSection">
+  <div><h5 class="font-semibold text-sm">Bulk Product Upload</h5><p class="text-xs text-stone-500 mt-1">Select multiple product photos at once. Each filename becomes that product’s title. The category, price, sizes, colour and description above will be applied to every selected item.</p></div>
+  <label class="block text-xs font-semibold">Choose multiple product images *</label>
+  <input id="bulkProductImageFiles" type="file" accept="image/*" multiple class="text-xs w-full text-stone-600 dark:text-stone-300 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-obsidian file:text-white" />
+  <p id="bulkProductSelectionInfo" class="text-xs text-stone-500">No images selected.</p>
+  <div class="flex flex-wrap items-center gap-3"><button type="button" id="bulkPublishProductsBtn" onclick="handleBulkPublishProducts()" class="px-5 py-2.5 rounded-xl bg-obsidian text-white text-xs font-semibold">Upload All Products</button><span id="bulkProductUploadStatus" class="text-xs text-stone-500" aria-live="polite"></span></div>
+</section>
+<div class="mt-7 pt-6 border-t border-stone-200 dark:border-stone-800 bg-alabaster dark:bg-stone-950 rounded-2xl p-4 space-y-4">
 <h4 class="text-xs font-semibold text-obsidian dark:text-stone-100 flex items-center gap-1.5">
 <i class="w-3.5 h-3.5 text-champagne-600 dark:text-champagne-200" data-lucide="video"></i>
                     How-To Try-On Videos (PC &amp; Mobile)
@@ -3998,6 +4006,76 @@
                 '<i data-lucide="plus-circle" class="w-4 h-4 text-champagne-200"></i> Publish Garment';
             updateOwnerSubcategoryOptions();
             lucide.createIcons();
+        }
+
+        const bulkImageInput = document.getElementById('bulkProductImageFiles');
+        if (bulkImageInput) bulkImageInput.addEventListener('change', () => {
+            const count = bulkImageInput.files?.length || 0;
+            const info = document.getElementById('bulkProductSelectionInfo');
+            if (info) info.textContent = count ? `${count} image${count === 1 ? '' : 's'} selected. Product titles will be taken from the filenames.` : 'No images selected.';
+        });
+
+        async function handleBulkPublishProducts() {
+            if (!isOwnerUnlocked) { showToast('Unlock the Owner Portal first.'); return; }
+            if (editingProductId) { showToast('Finish or cancel the current product edit before bulk uploading.'); return; }
+            const files = Array.from(document.getElementById('bulkProductImageFiles')?.files || []);
+            if (!files.length) { showToast('Please select multiple product images first.'); return; }
+            const category = document.getElementById('prodCategory').value;
+            const subcategory = document.getElementById('prodSubcategory').value;
+            const price = Number(document.getElementById('prodPrice').value);
+            const sizesRaw = document.getElementById('prodSizes').value;
+            const sizes = sizesRaw.split(',').map(x => x.trim()).filter(Boolean);
+            const color = document.getElementById('prodColor').value;
+            const fabric = document.getElementById('prodFabric').value.trim();
+            const fit = document.getElementById('prodFit').value.trim();
+            const care = document.getElementById('prodCare').value.trim();
+            const description = document.getElementById('prodDescription').value.trim();
+            const mrp = Number(document.getElementById('prodMrp')?.value || 0);
+            const isTrending = document.getElementById('prodTrending')?.checked ?? true;
+            if (!category || !subcategory || !Number.isFinite(price) || price < 1 || (!sizes.length && category !== 'Accessories') || !color || !description) {
+                showToast('Complete Department, Subcategory, Price, Sizes (except Accessories), Colour and Description above before bulk upload.'); return;
+            }
+            if (files.some(f => !f.type.startsWith('image/'))) { showToast('Please select image files only.'); return; }
+            const button = document.getElementById('bulkPublishProductsBtn');
+            const status = document.getElementById('bulkProductUploadStatus');
+            button.disabled = true; button.classList.add('opacity-50');
+            let uploaded = 0; const failed = [];
+            try {
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    if (status) status.textContent = `Uploading ${i + 1} of ${files.length}: ${file.name}`;
+                    try {
+                        const imageUrl = await uploadGarmentImageToStorage(await new Promise((resolve, reject) => {
+                            const reader = new FileReader();
+                            reader.onload = () => resolve(reader.result);
+                            reader.onerror = () => reject(new Error('Could not read image file'));
+                            reader.readAsDataURL(file);
+                        }));
+                        const title = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim() || `Product ${i + 1}`;
+                        const productData = {
+                            id: 'prod-' + Date.now() + '-' + i,
+                            sku: 'ATL-' + Math.floor(100 + Math.random() * 900),
+                            name: title, category, subcategory,
+                            price, sizes: sizes.length ? sizes : ['One Size'], image: imageUrl,
+                            description: `${description}\n[GLAMOUR_COLOR:${color}]${fabric ? `\n[GLAMOUR_FABRIC:${fabric}]` : ''}${fit ? `\n[GLAMOUR_FIT:${fit}]` : ''}${care ? `\n[GLAMOUR_CARE:${care}]` : ''}${mrp > price ? `\n[GLAMOUR_MRP:${mrp}]` : ''}`
+                        };
+                        const { error } = await supabaseClient.from('products').insert([productData]);
+                        if (error) throw error;
+                        products.unshift(productData);
+                        setProductTrendingFlag(productData.id, isTrending);
+                        uploaded++;
+                    } catch (e) { failed.push(`${file.name}: ${e?.message || e}`); }
+                }
+                if (uploaded) {
+                    saveProductsCache(); renderTrendingDock(); renderCatalog(); renderOwnerStockList();
+                }
+                if (status) status.textContent = `${uploaded} of ${files.length} products uploaded.`;
+                showToast(failed.length ? `${uploaded} uploaded; ${failed.length} failed. See upload status.` : `Successfully uploaded ${uploaded} products!`);
+                if (failed.length) console.error('Bulk product upload errors:', failed);
+                if (uploaded === files.length) document.getElementById('bulkProductImageFiles').value = '';
+            } finally {
+                button.disabled = false; button.classList.remove('opacity-50');
+            }
         }
 
         async function handlePublishStock(event) {
