@@ -328,6 +328,14 @@
         body.my-orders-open { overflow: hidden; }
         #myOrdersView .order-status-pill { display:inline-flex;align-items:center;border-radius:999px;padding:5px 10px;font-size:10px;font-weight:700;background:#f6efe0;color:#6f511d;border:1px solid rgba(197,160,89,.45); }
 
+
+        @media (max-width: 640px) {
+            #catalogSection .catalog-search-row { flex-wrap: wrap !important; }
+            #catalogSection .catalog-search-row > .catalog-search-box { flex: 1 1 100% !important; width: 100%; }
+            #catalogSection .catalog-search-row #catalogSortBy { flex: 1 1 100%; width: 100%; }
+            #catalogSection .catalog-search-row button { min-height: 38px; }
+            #catalogSection #searchInput { min-height: 40px; font-size: 14px; }
+        }
 </style>
 </head>
 <body class="boutique-atmosphere text-obsidian dark:text-stone-100 font-sans antialiased selection:bg-obsidian selection:text-white flex flex-col min-h-screen transition-colors">
@@ -399,8 +407,8 @@
 <!-- Compact search, consolidated filters and sorting -->
 <div class="bg-[#fbf8f2]/95 dark:bg-[#161412]/95 border-t border-champagne-500/20">
 <div class="max-w-none w-full mx-auto px-4 sm:px-6 lg:px-10 2xl:px-14 py-1.5">
-<div class="flex flex-nowrap items-center gap-2">
-<div class="relative flex-1 min-w-0">
+<div class="catalog-search-row flex flex-nowrap items-center gap-2">
+<div class="catalog-search-box relative flex-1 min-w-0">
 <i class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" data-lucide="search"></i>
 <input class="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs text-obsidian dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-champagne-500/30 focus:border-champagne-500" id="searchInput" oninput="renderCatalog()" placeholder="Search products..." type="text"/>
 </div>
@@ -644,7 +652,7 @@
 </div>
 <p class="mt-2 text-[10px] leading-relaxed text-stone-500 dark:text-stone-400">Use this chart as a size guide. Actual fit can vary by garment, fabric and brand.</p>
 </div>
-<div class="bg-gradient-to-br from-champagne-100/90 via-alabaster to-stone-100 dark:from-stone-800 dark:via-stone-900 dark:to-stone-800 border border-champagne-500/40 rounded-2xl p-5 mb-6">
+<div id="detailTryOnPanel" class="bg-gradient-to-br from-champagne-100/90 via-alabaster to-stone-100 dark:from-stone-800 dark:via-stone-900 dark:to-stone-800 border border-champagne-500/40 rounded-2xl p-5 mb-6">
 <div class="flex items-center justify-between gap-2 mb-2">
 <span class="text-xs font-bold uppercase tracking-wider text-obsidian dark:text-champagne-200 flex items-center gap-1.5">
 <i class="w-4 h-4 text-champagne-600 dark:text-champagne-200" data-lucide="sparkles"></i>
@@ -2194,7 +2202,7 @@
         }
 
         function toggleFavoriteProduct(productId) {
-            const product = products.find(p => p.id === productId);
+            const product = products.find(p => String(p.id) === String(productId));
             if (!product) return;
 
             if (!currentCustomer || !currentCustomer.email) {
@@ -2603,10 +2611,11 @@
             productOpenTimer = setTimeout(() => {
                 productOpenTimer = null;
                 selectedProduct = product;
+                const productSizes = Array.isArray(product.sizes) && product.sizes.length ? product.sizes : (product.category === 'Accessories' ? ['One Size'] : ['S', 'M', 'L', 'XL']);
                 const suggestedSize = getRecommendedSizeForProduct(product);
-                selectedSize = suggestedSize && product.sizes.some(s => normalizeSize(s) === normalizeSize(suggestedSize))
-                    ? product.sizes.find(s => normalizeSize(s) === normalizeSize(suggestedSize))
-                    : (product.sizes[Math.floor(product.sizes.length / 2)] || product.sizes[0] || 'M');
+                selectedSize = suggestedSize && productSizes.some(s => normalizeSize(s) === normalizeSize(suggestedSize))
+                    ? productSizes.find(s => normalizeSize(s) === normalizeSize(suggestedSize))
+                    : (productSizes[Math.floor(productSizes.length / 2)] || productSizes[0] || 'M');
 
                 const detailImage = document.getElementById('detailProductImage');
                 const fallbackArtwork = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fbf8f2"/><stop offset="1" stop-color="#e9dfcd"/></linearGradient></defs><rect width="800" height="1000" fill="url(#g)"/><path d="M260 330h280l70 110-70 55v300H260V495l-70-55z" fill="#d4c6ae" opacity=".55"/><text x="400" y="850" font-family="Arial,sans-serif" font-size="34" letter-spacing="8" text-anchor="middle" fill="#75664f">GLAMOUR</text><text x="400" y="900" font-family="Arial,sans-serif" font-size="18" letter-spacing="3" text-anchor="middle" fill="#8b7c64">PRODUCT IMAGE</text></svg>';
@@ -2627,11 +2636,11 @@
                 document.getElementById('detailFit').textContent = getProductMeta(product, 'FIT') || 'Not specified';
                 document.getElementById('detailCare').textContent = getProductMeta(product, 'CARE') || 'Not specified';
 
-                renderSizeButtons(product.sizes || ['One Size']);
-                const tryOnPanel = document.querySelector('#productDetailView .bg-gradient-to-br.from-champagne-100\/90');
+                renderSizeButtons(productSizes);
+                const tryOnPanel = document.getElementById('detailTryOnPanel');
                 if (tryOnPanel) tryOnPanel.classList.toggle('hidden', product.category === 'Accessories');
                 const recommendation = document.getElementById('detailSizeRecommendation');
-                const availableSuggestion = suggestedSize && product.sizes.find(s => normalizeSize(s) === normalizeSize(suggestedSize));
+                const availableSuggestion = suggestedSize && productSizes.find(s => normalizeSize(s) === normalizeSize(suggestedSize));
                 if (recommendation) {
                     recommendation.textContent = availableSuggestion ? `Suggested for your measurements: ${availableSuggestion} (preselected)` : (hasUsableMeasurements() ? 'No exact chart match is available in this product’s stock. Please choose a size manually.' : 'Add your measurements in My Profile for a size suggestion.');
                     recommendation.classList.toggle('hidden', product.category === 'Accessories');
