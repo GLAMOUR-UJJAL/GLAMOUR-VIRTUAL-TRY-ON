@@ -4701,7 +4701,7 @@
             else if (page !== 'editproducts') restorePublishProductFormLocation();
             const dashboard = document.getElementById('ownerPortalDashboard');
             const intro = dashboard ? dashboard.previousElementSibling : null;
-            const pages = document.querySelectorAll('#ownerModal .owner-portal-page');
+            const pages = document.querySelectorAll('.owner-portal-page');
             if (page === 'home') {
                 if (dashboard) dashboard.classList.remove('hidden');
                 if (intro) intro.classList.remove('hidden');
