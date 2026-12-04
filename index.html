@@ -2600,16 +2600,14 @@
         }
 
         function openProductDetail(productId) {
-            const product = products.find(p => p.id === productId);
+            const product = products.find(p => String(p.id) === String(productId));
             if (!product) return;
 
-            // Prevent multiple clicks from opening overlapping detail transitions.
-            if (productOpenTimer) clearTimeout(productOpenTimer);
-            const overlay = document.getElementById('productLoadingOverlay');
-            overlay.hidden = false;
-
-            productOpenTimer = setTimeout(() => {
+            // Open product details immediately; no artificial loading delay.
+            if (productOpenTimer) {
+                clearTimeout(productOpenTimer);
                 productOpenTimer = null;
+            }
                 selectedProduct = product;
                 const productSizes = Array.isArray(product.sizes) && product.sizes.length ? product.sizes : (product.category === 'Accessories' ? ['One Size'] : ['S', 'M', 'L', 'XL']);
                 const suggestedSize = getRecommendedSizeForProduct(product);
@@ -2655,10 +2653,9 @@
                 void detailView.offsetWidth;
                 detailView.classList.add('detail-enter');
                 document.body.classList.add('product-detail-mode');
-                overlay.hidden = true;
+                document.getElementById('productLoadingOverlay').hidden = true;
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 lucide.createIcons();
-            }, 140);
         }
 
         function closeProductDetail() {
