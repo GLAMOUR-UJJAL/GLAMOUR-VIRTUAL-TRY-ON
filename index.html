@@ -950,8 +950,9 @@
     <div class="flex items-center gap-3"><button type="button" onclick="closeMyOrders()" class="px-3 py-2 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-semibold"><i class="w-4 h-4 inline-block align-middle mr-1" data-lucide="arrow-left"></i>Back to Shop</button><div><h2 class="font-serif text-xl sm:text-2xl font-semibold">My Orders</h2><p class="text-[10px] sm:text-xs text-stone-500">Your order history, status and delivery updates</p></div></div>
     <button type="button" onclick="loadMyOrders()" class="px-3 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold"><i class="w-3.5 h-3.5 inline-block align-middle mr-1" data-lucide="refresh-cw"></i>Refresh</button>
   </div>
-  <main class="max-w-5xl mx-auto w-full px-4 sm:px-6 py-6"><div id="myOrdersSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5"></div><div id="myOrdersList" class="space-y-4"><div class="rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-6 text-sm text-stone-500">Loading your orders…</div></div></main>
+  <main class="max-w-5xl mx-auto w-full px-4 sm:px-6 py-6"><section class="mb-5 rounded-2xl border border-champagne-500/40 bg-white dark:bg-stone-900 p-4"><h3 class="font-semibold text-sm">7-Day Return Policy</h3><p class="text-xs text-stone-600 dark:text-stone-300 mt-1">Return requests must be raised within 7 days of delivery. Items must be unused, unwashed and in original condition, with all original tags and stickers attached. Do not apply perfume, fragrance or deodorant to returned items. Returns are subject to owner verification.</p></section><div id="myOrdersSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5"></div><div id="myOrdersList" class="space-y-4"><div class="rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-6 text-sm text-stone-500">Loading your orders…</div></div></main>
 </div>
+<div id="returnRequestModal" class="hidden fixed inset-0 z-[120] bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"><form class="w-full max-w-md my-auto rounded-2xl bg-white dark:bg-stone-900 text-obsidian dark:text-stone-100 border border-champagne-500/50 p-5 shadow-2xl space-y-3" onsubmit="submitReturnRequest(event)"><div class="flex items-center justify-between"><h3 class="font-serif text-xl font-semibold">Request a Product Return</h3><button type="button" onclick="closeReturnRequest()" class="px-2 py-1 rounded-lg bg-stone-100 dark:bg-stone-800">✕</button></div><p id="returnRequestOrderLabel" class="text-xs text-stone-500"></p><label class="block text-xs font-semibold">Reason for return <select id="returnReason" required onchange="toggleOtherReturnReason()" class="mt-1 w-full rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-950 p-3 text-sm"><option value="">Select a reason</option><option>Wrong product received</option><option>Size or fit issue</option><option>Damaged or defective product</option><option>Product differs from description</option><option>Quality issue</option><option>Other</option></select></label><div id="otherReturnReasonWrap" class="hidden"><label class="block text-xs font-semibold">Please explain your reason (required)<textarea id="otherReturnReason" rows="3" maxlength="700" class="mt-1 w-full rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-950 p-3 text-sm" placeholder="Write your reason..."></textarea></label></div><div class="rounded-xl bg-stone-50 dark:bg-stone-950 p-3 text-[11px] text-stone-600 dark:text-stone-300">By continuing, you confirm the item is unused and unwashed, original tags/stickers are attached, and no perfume/fragrance has been applied. Return requests are accepted within 7 days after delivery.</div><div class="flex gap-2"><button type="button" onclick="closeReturnRequest()" class="flex-1 rounded-xl border border-stone-300 dark:border-stone-700 py-2.5 text-xs font-semibold">Back</button><button type="submit" class="flex-1 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white py-2.5 text-xs font-semibold">Send request on WhatsApp</button></div></form></div>
 <!-- CUSTOMER PROFILE NAME EDITOR -->
 <div class="fixed inset-0 z-[70] hidden bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" id="customerProfileModal">
 <form class="bg-white dark:bg-stone-900 rounded-3xl border border-champagne-500/40 max-w-md w-full p-6 shadow-2xl my-auto max-h-[92vh] overflow-y-auto" onsubmit="saveCustomerProfileName(event)">
@@ -4415,9 +4416,60 @@
                 const itemRows = items.map(i => `<div class="flex justify-between gap-3 text-xs py-1"><span>${escapeHtml(i.name || 'Product')} · Size ${escapeHtml(i.size || '-')} × ${Math.max(1,Number(i.quantity)||1)}</span><span class="font-semibold whitespace-nowrap">${formatINR((Number(i.price)||0)*(Math.max(1,Number(i.quantity)||1)))}</span></div>`).join('');
                 const trackingUrl = o.trackingUrl || o.trackingURL || '';
                 const deliveryId = 'delivery_' + o.id;
-                return `<article class="rounded-2xl border border-champagne-500/30 bg-white dark:bg-stone-900 shadow-sm overflow-hidden"><div class="p-4 sm:p-5"><div class="flex flex-wrap items-start justify-between gap-3"><div><p class="text-[10px] uppercase tracking-wider text-stone-500">Order ID</p><h3 class="font-semibold text-sm">#${escapeHtml(o.id.toUpperCase())}</h3><p class="text-[10px] text-stone-500 mt-1">${escapeHtml(orderDateText(o.createdAt))}</p></div><div class="text-right"><span class="order-status-pill">${escapeHtml(status)}</span><p class="font-semibold mt-2">${formatINR(Number(o.totalAmount)||0)}</p></div></div><div class="border-t border-stone-100 dark:border-stone-800 my-3"></div><div class="space-y-1">${itemRows}</div><div class="mt-3 grid sm:grid-cols-2 gap-3 text-[11px]"><div><p class="font-semibold text-stone-600 dark:text-stone-300 mb-1">Delivery Address</p><p class="text-stone-500">${escapeHtml(o.address || '')}, ${escapeHtml(o.city || '')} – ${escapeHtml(o.pinCode || '')}</p><p class="text-stone-500">${escapeHtml(o.phone || '')}</p></div><div><p class="font-semibold text-stone-600 dark:text-stone-300 mb-1">Payment</p><p class="text-stone-500">${escapeHtml(o.paymentMethod || '-')} · ${escapeHtml(o.paymentStatus || '-')}</p><p class="text-stone-500">Delivery: ${escapeHtml(o.deliveryStatus || status)}</p></div></div><div class="flex flex-wrap gap-2 mt-4"><button type="button" onclick="toggleMyOrderDelivery('${o.id}')" class="px-3 py-2 rounded-xl border border-champagne-500/50 bg-champagne-50 dark:bg-stone-800 text-xs font-semibold">Delivery Details</button>${canCancel ? `<button type="button" onclick="cancelMyOrder('${o.id}')" class="px-3 py-2 rounded-xl border border-red-200 text-red-700 dark:text-red-300 dark:border-red-900 text-xs font-semibold">Cancel Order</button>` : `<span class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-[10px] text-stone-500">Cancellation unavailable after owner confirmation</span>`}</div><div id="${deliveryId}" class="hidden mt-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3 text-xs space-y-1"><p><strong>Courier:</strong> ${escapeHtml(o.shippingPartner || 'Not assigned yet')}</p><p><strong>Tracking number:</strong> ${escapeHtml(o.trackingNumber || 'Not available yet')}</p><p><strong>Delivery status:</strong> ${escapeHtml(o.deliveryStatus || status)}</p>${o.estimatedDelivery ? `<p><strong>Estimated delivery:</strong> ${escapeHtml(o.estimatedDelivery)}</p>` : ''}${trackingUrl ? `<a class="inline-block mt-2 text-champagne-600 underline font-semibold" href="${escapeHtml(trackingUrl)}" target="_blank" rel="noopener noreferrer">Track shipment with courier</a>` : '<p class="text-stone-500 mt-1">Courier tracking link will appear here when the owner adds it.</p>'}</div></div></article>`;
+                return `<article class="rounded-2xl border border-champagne-500/30 bg-white dark:bg-stone-900 shadow-sm overflow-hidden"><div class="p-4 sm:p-5"><div class="flex flex-wrap items-start justify-between gap-3"><div><p class="text-[10px] uppercase tracking-wider text-stone-500">Order ID</p><h3 class="font-semibold text-sm">#${escapeHtml(o.id.toUpperCase())}</h3><p class="text-[10px] text-stone-500 mt-1">${escapeHtml(orderDateText(o.createdAt))}</p></div><div class="text-right"><span class="order-status-pill">${escapeHtml(status)}</span><p class="font-semibold mt-2">${formatINR(Number(o.totalAmount)||0)}</p></div></div><div class="border-t border-stone-100 dark:border-stone-800 my-3"></div><div class="space-y-1">${itemRows}</div><div class="mt-3 grid sm:grid-cols-2 gap-3 text-[11px]"><div><p class="font-semibold text-stone-600 dark:text-stone-300 mb-1">Delivery Address</p><p class="text-stone-500">${escapeHtml(o.address || '')}, ${escapeHtml(o.city || '')} – ${escapeHtml(o.pinCode || '')}</p><p class="text-stone-500">${escapeHtml(o.phone || '')}</p></div><div><p class="font-semibold text-stone-600 dark:text-stone-300 mb-1">Payment</p><p class="text-stone-500">${escapeHtml(o.paymentMethod || '-')} · ${escapeHtml(o.paymentStatus || '-')}</p><p class="text-stone-500">Delivery: ${escapeHtml(o.deliveryStatus || status)}</p></div></div><div class="flex flex-wrap gap-2 mt-4"><button type="button" onclick="toggleMyOrderDelivery('${o.id}')" class="px-3 py-2 rounded-xl border border-champagne-500/50 bg-champagne-50 dark:bg-stone-800 text-xs font-semibold">Delivery Details</button>${isReturnEligible(o) ? `<button type="button" onclick="openReturnRequest('${o.id}')" class="px-3 py-2 rounded-xl border border-emerald-300 text-emerald-800 dark:text-emerald-300 dark:border-emerald-800 text-xs font-semibold">Product Return</button>` : (status === 'Delivered' ? `<span class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-[10px] text-stone-500">7-day return period ended</span>` : '')}${canCancel ? `<button type="button" onclick="cancelMyOrder('${o.id}')" class="px-3 py-2 rounded-xl border border-red-200 text-red-700 dark:text-red-300 dark:border-red-900 text-xs font-semibold">Cancel Order</button>` : `<span class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-[10px] text-stone-500">Cancellation unavailable after owner confirmation</span>`}</div><div id="${deliveryId}" class="hidden mt-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3 text-xs space-y-1"><p><strong>Courier:</strong> ${escapeHtml(o.shippingPartner || 'Not assigned yet')}</p><p><strong>Tracking number:</strong> ${escapeHtml(o.trackingNumber || 'Not available yet')}</p><p><strong>Delivery status:</strong> ${escapeHtml(o.deliveryStatus || status)}</p>${o.estimatedDelivery ? `<p><strong>Estimated delivery:</strong> ${escapeHtml(o.estimatedDelivery)}</p>` : ''}${trackingUrl ? `<a class="inline-block mt-2 text-champagne-600 underline font-semibold" href="${escapeHtml(trackingUrl)}" target="_blank" rel="noopener noreferrer">Track shipment with courier</a>` : '<p class="text-stone-500 mt-1">Courier tracking link will appear here when the owner adds it.</p>'}</div></div></article>`;
             }).join('');
         }
+        let activeReturnOrder = null;
+        function toReturnDate(value) { try { return value && typeof value.toDate === 'function' ? value.toDate() : (value ? new Date(value) : null); } catch (_) { return null; } }
+        function isReturnEligible(order) {
+            if ((order.orderStatus || '') !== 'Delivered') return false;
+            const delivered = toReturnDate(order.deliveredAt || order.updatedAt || order.createdAt);
+            if (!delivered || Number.isNaN(delivered.getTime())) return false;
+            const age = Date.now() - delivered.getTime();
+            return age >= 0 && age <= 7 * 24 * 60 * 60 * 1000;
+        }
+        function openReturnRequest(orderId) {
+            const user = firebaseAuth.currentUser;
+            if (!user || !currentCustomer || isOwnerAccount()) { showToast('Please log in with your customer account.'); return; }
+            const order = (window.__glamourCustomerOrders || []).find(o => o.id === orderId);
+            if (!order || order.customerUid !== user.uid || !isReturnEligible(order)) { showToast('Return requests are available within 7 days of delivery only.'); return; }
+            activeReturnOrder = order;
+            document.getElementById('returnRequestOrderLabel').textContent = 'Order #' + order.id.toUpperCase();
+            document.getElementById('returnReason').value = '';
+            document.getElementById('otherReturnReason').value = '';
+            document.getElementById('otherReturnReasonWrap').classList.add('hidden');
+            document.getElementById('returnRequestModal').classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+        }
+        function closeReturnRequest() { document.getElementById('returnRequestModal').classList.add('hidden'); activeReturnOrder = null; }
+        function toggleOtherReturnReason() {
+            const isOther = document.getElementById('returnReason').value === 'Other';
+            const wrap = document.getElementById('otherReturnReasonWrap');
+            wrap.classList.toggle('hidden', !isOther);
+            document.getElementById('otherReturnReason').required = isOther;
+        }
+        function submitReturnRequest(event) {
+            event.preventDefault();
+            const order = activeReturnOrder;
+            const user = firebaseAuth.currentUser;
+            if (!order || !user || order.customerUid !== user.uid || !isReturnEligible(order)) { showToast('This order is not eligible for return.'); closeReturnRequest(); return; }
+            const reason = document.getElementById('returnReason').value;
+            const other = document.getElementById('otherReturnReason').value.trim();
+            if (!reason || (reason === 'Other' && !other)) { showToast('Please provide the return reason.'); return; }
+            const detail = reason === 'Other' ? other : reason;
+            const productLines = (Array.isArray(order.items) ? order.items : []).map(i => `${i.name || 'Product'} (Size ${i.size || '-'}, Qty ${Math.max(1, Number(i.quantity)||1)})`).join(', ');
+            const phone = String((glamourCheckoutSettings && glamourCheckoutSettings.whatsapp) || '919475138049').replace(/[^0-9]/g, '');
+            const message = `Hello GLAMOUR, I want to request a return.
+Order ID: ${order.id}
+Customer: ${currentCustomer.name || currentCustomer.email || user.email}
+Products: ${productLines}
+Reason: ${detail}
+I confirm the item is unused and unwashed, original tags/stickers are attached, and no perfume/fragrance has been applied. Please guide me with the return process.`;
+            if (!phone) { showToast('Owner WhatsApp number is not configured.'); return; }
+            closeReturnRequest();
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+        }
+
         function toggleMyOrderDelivery(orderId) {
             const panel = document.getElementById('delivery_' + orderId);
             if (panel) panel.classList.toggle('hidden');
@@ -4435,6 +4487,7 @@
                     const bt = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
                     return bt-at;
                 });
+                window.__glamourCustomerOrders = orders;
                 renderMyOrders(orders);
             } catch (err) {
                 console.error('Customer orders load failed:', err);
@@ -4566,7 +4619,7 @@
             const tracking = document.getElementById('tr_' + orderId).value.trim();
             const parts = tracking.split('|').map(x => x.trim());
             try {
-                await glamourDb.collection('orders').doc(orderId).update({ orderStatus: status, paymentStatus, shippingPartner: parts[0] || '', trackingNumber: parts[1] || '', deliveryStatus: status, updatedAt: firebase.firestore.FieldValue.serverTimestamp(), updatedBy: firebaseAuth.currentUser.uid });
+                const orderPatch = { orderStatus: status, paymentStatus, shippingPartner: parts[0] || '', trackingNumber: parts[1] || '', deliveryStatus: status, updatedAt: firebase.firestore.FieldValue.serverTimestamp(), updatedBy: firebaseAuth.currentUser.uid }; if (status === 'Delivered') orderPatch.deliveredAt = firebase.firestore.FieldValue.serverTimestamp(); await glamourDb.collection('orders').doc(orderId).update(orderPatch);
                 showToast('Order updated.');
                 loadOwnerOrders();
             } catch (err) { console.error(err); showToast('Could not update order. Check Firestore owner update rules.'); }
