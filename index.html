@@ -1271,7 +1271,7 @@
   <section class="rounded-2xl border border-champagne-500/40 bg-alabaster dark:bg-stone-950 p-3 space-y-2">
     <div class="flex items-center justify-between gap-2">
       <div><h5 class="font-semibold text-sm">Uploaded Products <span class="text-[11px] font-normal text-stone-500">(<span id="ownerEditProductCount">0</span>)</span></h5></div>
-      <button type="button" onclick="renderOwnerEditProducts()" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-[11px]">Refresh</button>
+      <button type="button" onclick="refreshOwnerEditProducts()" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-[11px]">Refresh</button>
     </div>
     <input id="ownerEditProductSearch" type="search" oninput="renderOwnerEditProducts()" placeholder="Search product name, category or SKU..." class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-sm"/>
     <div id="ownerEditProductsList" class="grid grid-cols-1 md:grid-cols-2 gap-2"><p class="text-xs text-stone-500">Your uploaded products will appear here.</p></div>
@@ -4241,6 +4241,18 @@
             }
         }
 
+        async function refreshOwnerEditProducts() {
+            const list = document.getElementById('ownerEditProductsList');
+            if (list) list.innerHTML = '<p class="text-xs text-stone-500 p-3">Loading uploaded products...</p>';
+            try {
+                // Re-fetch from Supabase so this section does not depend on an old/empty page cache.
+                await loadProductsFromCloud();
+            } catch (err) {
+                console.error('Could not refresh Edit Uploaded Products:', err);
+            }
+            renderOwnerEditProducts();
+        }
+
         function renderOwnerEditProducts() {
             const list = document.getElementById('ownerEditProductsList');
             const count = document.getElementById('ownerEditProductCount');
@@ -4252,7 +4264,10 @@
             });
             if (count) count.textContent = String(products.length);
             if (!filtered.length) {
-                list.innerHTML = '<div class="rounded-xl border border-dashed border-stone-300 dark:border-stone-700 p-6 text-center text-xs text-stone-500">No matching uploaded products found.</div>';
+                const message = products.length
+                    ? 'No products match your search. Clear the search box to see all uploaded products.'
+                    : 'No products were returned from the product database. Check the website connection and Supabase products table.';
+                list.innerHTML = `<div class="rounded-xl border border-dashed border-stone-300 dark:border-stone-700 p-6 text-center text-xs text-stone-500">${message}</div>`;
                 return;
             }
             list.innerHTML = filtered.map(p => `
@@ -4695,7 +4710,7 @@
                 if (dashboard) dashboard.classList.add('hidden');
                 if (intro) intro.classList.add('hidden');
                 pages.forEach(panel => panel.classList.toggle('hidden', panel.id !== 'ownerPortalPage-' + page));
-                if (page === 'editproducts') renderOwnerEditProducts();
+                if (page === 'editproducts') refreshOwnerEditProducts();
             }
             const modal = document.getElementById('ownerModal');
             if (modal) modal.scrollTo({ top: 0, behavior: 'auto' });
