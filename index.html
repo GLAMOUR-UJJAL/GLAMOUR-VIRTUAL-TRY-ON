@@ -359,6 +359,9 @@
 <button class="cat-btn px-4 py-1.5 rounded-full text-xs font-medium text-stone-700 dark:text-stone-300 hover:text-obsidian dark:hover:text-white transition-all" data-cat="Winter" onclick="filterCategory('Winter')">
                     Winter Collection
                 </button>
+<button class="cat-btn px-4 py-1.5 rounded-full text-xs font-medium text-stone-700 dark:text-stone-300 hover:text-obsidian dark:hover:text-white transition-all" data-cat="Accessories" onclick="filterCategory('Accessories')">
+                    Accessories
+                </button>
 </nav>
 <!-- Action Controls: Dark/Light Switch, Favorites, Protected Owner Portal & Customer Profile/Login -->
 <div class="flex w-full sm:w-auto items-center justify-between sm:justify-end gap-2 sm:gap-2.5 shrink-0">
@@ -424,6 +427,7 @@
 <button class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-stone-200/70 dark:bg-stone-800 text-stone-700 dark:text-stone-300" data-cat="Ladieswear" onclick="filterCategory('Ladieswear')">Ladieswear</button>
 <button class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-stone-200/70 dark:bg-stone-800 text-stone-700 dark:text-stone-300" data-cat="Kids" onclick="filterCategory('Kids')">Kids</button>
 <button class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-stone-200/70 dark:bg-stone-800 text-stone-700 dark:text-stone-300" data-cat="Winter" onclick="filterCategory('Winter')">Winter Collection</button>
+<button class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-stone-200/70 dark:bg-stone-800 text-stone-700 dark:text-stone-300" data-cat="Accessories" onclick="filterCategory('Accessories')">Accessories</button>
 </div>
 </header>
 <!-- Main Content Area -->
@@ -688,13 +692,31 @@
 <section id="catalogSection">
 <div class="mb-6 bg-white/80 dark:bg-stone-900/80 backdrop-blur-sm p-4 sm:px-6 rounded-2xl border border-champagne-500/25 shadow-xs">
 <h2 class="font-serif text-2xl font-medium text-obsidian dark:text-stone-50" id="catalogHeading">All Available Stock</h2>
-<p class="text-xs text-stone-600 dark:text-stone-400 mt-0.5">Select any garment to inspect details, save to favorites, or click <strong>Try On in Gemini (Free)</strong> directly.</p>
+<p class="text-xs text-stone-600 dark:text-stone-400 mt-0.5">Explore our clothing collections and carefully selected accessories.</p>
+</div>
+<div class="hidden relative mb-6 h-44 sm:h-56 lg:h-64 overflow-hidden rounded-3xl border border-champagne-500/30 shadow-sm" id="accessoriesCategoryBanner" aria-live="polite">
+  <img id="accessoriesBannerImage" src="" alt="Accessories collection banner" class="absolute inset-0 w-full h-full object-cover" loading="lazy">
+  <div class="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-transparent"></div>
+  <div class="relative z-10 flex h-full flex-col justify-center px-6 sm:px-10 text-white max-w-xl">
+    <p class="text-[10px] sm:text-xs uppercase tracking-[0.28em] text-champagne-200 mb-2">GLAMOUR AI • ACCESSORIES</p>
+    <h3 id="accessoriesBannerTitle" class="font-serif text-2xl sm:text-4xl font-semibold">Accessories Collection</h3>
+    <p id="accessoriesBannerSubtitle" class="mt-2 text-xs sm:text-sm text-white/90">Explore our selected accessories at affordable prices.</p>
+  </div>
+</div>
+<div class="mb-6 rounded-2xl border border-champagne-500/40 bg-gradient-to-r from-champagne-50 to-white dark:from-stone-900 dark:to-stone-950 p-4 sm:p-5 shadow-sm" id="productSourcingNotice" role="note" aria-label="Product sourcing information">
+  <div class="flex items-start gap-3">
+    <span class="w-9 h-9 shrink-0 rounded-xl bg-champagne-100 dark:bg-stone-800 text-champagne-700 dark:text-champagne-200 flex items-center justify-center"><i data-lucide="badge-info" class="w-4 h-4"></i></span>
+    <div>
+      <h3 class="text-sm font-semibold text-obsidian dark:text-stone-100 mb-1">A Note About Our Products</h3>
+      <p class="text-xs sm:text-sm leading-relaxed text-stone-700 dark:text-stone-300">Not every item at GLAMOUR AI is manufactured by us. We also source selected products directly from factories and offer them to you at affordable prices, aiming to give you better value than many other markets.</p>
+    </div>
+  </div>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5 xl:gap-6" id="productGrid"></div>
 <div class="hidden text-center py-16 bg-white/95 dark:bg-stone-900/95 rounded-3xl border border-champagne-500/30 shadow-sm" id="emptyCatalogState">
 <i class="w-10 h-10 text-stone-300 mx-auto mb-3" data-lucide="search-x"></i>
-<h3 class="text-base font-medium text-obsidian dark:text-stone-100">No garments match your filter</h3>
-<p class="text-xs text-stone-500 dark:text-stone-400 mt-1 mb-4">Try clearing your search or switching departments/subcategories.</p>
+<h3 class="text-base font-medium text-obsidian dark:text-stone-100">No products match your filter</h3>
+<p class="text-xs text-stone-500 dark:text-stone-400 mt-1 mb-4">Try clearing your search or switching departments or subcategories.</p>
 <button class="px-4 py-2 rounded-xl bg-obsidian text-white text-xs font-medium" onclick="resetToCatalog()">Reset Filters</button>
 </div>
 </section>
@@ -1204,6 +1226,7 @@
 <option value="Ladieswear">Ladieswear</option>
 <option value="Kids">Kids</option>
 <option value="Winter">Winter Collection</option>
+<option value="Accessories">Accessories</option>
 </select>
 </div>
 <div>
@@ -1452,6 +1475,11 @@
                 'Winter Cap',
                 'Jackets',
                 'Muffler'
+            ],
+            Accessories: [
+                'Wrist Watches',
+                'Belts',
+                'Wallets'
             ]
         };
 
@@ -2021,10 +2049,7 @@
                             </div>
                         </div>
                         <div class="px-3 pb-3">
-                            <button onclick="launchZeroApiTryOn('${product.id}')" class="w-full py-2 px-2.5 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-[11px] font-semibold transition-all flex items-center justify-center gap-1.5">
-                                <i data-lucide="sparkles" class="w-3 h-3 text-champagne-200"></i>
-                                Try On Free
-                            </button>
+                            ${product.category === 'Accessories' ? '' : `<button onclick="launchZeroApiTryOn('${product.id}')" class="w-full py-2 px-2.5 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-[11px] font-semibold transition-all flex items-center justify-center gap-1.5"><i data-lucide="sparkles" class="w-3 h-3 text-champagne-200"></i>Try On Free</button>`}
                         </div>
                     </div>
                 `;
@@ -2261,7 +2286,8 @@
                 subcats = [
                     'Shirts', 'T-Shirts', 'Jeans', 'Blazer', 'Cargo', 'Panjabi',
                     'Churidar', 'Tops', 'Anarkali', 'Gown', 'Maxi', 'Co-ord Set',
-                    'Shirt Pant Combo', 'Sweatshirt', 'Woolen Sweater', 'Hoodie', 'Jackets', 'Muffler'
+                    'Shirt Pant Combo', 'Sweatshirt', 'Woolen Sweater', 'Hoodie', 'Jackets', 'Muffler',
+                    'Wrist Watches', 'Belts', 'Wallets'
                 ];
             } else {
                 subcats = CATEGORY_TREE[activeCategory] || [];
@@ -2346,7 +2372,57 @@
             btn.classList.toggle('text-white', mySizeFilterEnabled);
         }
 
+        function renderAccessoriesCategoryBanner() {
+            const banner = document.getElementById('accessoriesCategoryBanner');
+            const image = document.getElementById('accessoriesBannerImage');
+            const title = document.getElementById('accessoriesBannerTitle');
+            const subtitle = document.getElementById('accessoriesBannerSubtitle');
+            if (!banner || !image || !title || !subtitle) return;
+
+            const accessoryTypes = ['Wrist Watches', 'Belts', 'Wallets'];
+            const isAccessoryView = activeCategory === 'Accessories' || (activeCategory === 'All' && accessoryTypes.includes(activeSubcategory));
+            if (!isAccessoryView) {
+                banner.classList.add('hidden');
+                return;
+            }
+
+            const selectedType = accessoryTypes.includes(activeSubcategory)
+                ? activeSubcategory
+                : (activeCategory === 'Accessories' ? 'Accessories' : activeSubcategory);
+            const bannerContent = {
+                'Wrist Watches': {
+                    title: 'Wrist Watches',
+                    subtitle: 'Discover stylish watches selected to complete your look.',
+                    fallback: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1600&q=85'
+                },
+                'Belts': {
+                    title: 'Belts',
+                    subtitle: 'Find the finishing touch for your everyday and formal style.',
+                    fallback: 'https://images.unsplash.com/photo-1624222247344-550fb8c7b1f3?auto=format&fit=crop&w=1600&q=85'
+                },
+                'Wallets': {
+                    title: 'Wallets',
+                    subtitle: 'Explore practical wallets with a clean, timeless look.',
+                    fallback: 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=1600&q=85'
+                },
+                'Accessories': {
+                    title: 'Accessories Collection',
+                    subtitle: 'Explore wrist watches, belts and wallets at affordable prices.',
+                    fallback: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1600&q=85'
+                }
+            };
+            const content = bannerContent[selectedType] || bannerContent.Accessories;
+            const matchingProduct = products.find(product => product.category === 'Accessories' && (selectedType === 'Accessories' || product.subcategory === selectedType) && product.image);
+            title.textContent = content.title;
+            subtitle.textContent = content.subtitle;
+            image.src = matchingProduct ? matchingProduct.image : content.fallback;
+            image.alt = content.title + ' banner';
+            image.onerror = () => { image.onerror = null; image.src = content.fallback; };
+            banner.classList.remove('hidden');
+        }
+
         function renderCatalog() {
+            renderAccessoriesCategoryBanner();
             const grid = document.getElementById('productGrid');
             const emptyState = document.getElementById('emptyCatalogState');
             const searchQuery = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
@@ -2418,7 +2494,7 @@
                                 <span class="text-[11px] font-semibold uppercase tracking-wider text-champagne-600 dark:text-champagne-200">
                                     ${escapeHtml(product.category)}${product.subcategory ? ' • ' + escapeHtml(product.subcategory) : ''}
                                 </span>
-                                <span class="text-[11px] text-stone-400">${product.sizes.join(' · ')}${getRecommendedSizeForProduct(product) && product.sizes.some(s => normalizeSize(s) === normalizeSize(getRecommendedSizeForProduct(product))) ? ` · Suggested ${escapeHtml(getRecommendedSizeForProduct(product))}` : ''}</span>
+                                <span class="text-[11px] text-stone-400">${(product.sizes || ['One Size']).join(' · ')}${getRecommendedSizeForProduct(product) && (product.sizes || []).some(s => normalizeSize(s) === normalizeSize(getRecommendedSizeForProduct(product))) ? ` · Suggested ${escapeHtml(getRecommendedSizeForProduct(product))}` : ''}</span>
                             </div>
                             <h3 class="font-medium text-obsidian dark:text-stone-100 text-base leading-snug group-hover:text-stone-700 dark:group-hover:text-champagne-200 transition-colors mb-1.5">
                                 ${escapeHtml(product.name)}
@@ -2435,10 +2511,7 @@
                                     Details
                                 </button>
                             </div>
-                            <button onclick="launchZeroApiTryOn('${product.id}')" class="w-full py-2.5 px-3 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-xs font-semibold shadow-sm transition-all flex items-center justify-center gap-1.5">
-                                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-champagne-200"></i>
-                                Try On in Gemini (Free)
-                            </button>
+                            ${product.category === 'Accessories' ? '' : `<button onclick="launchZeroApiTryOn('${product.id}')" class="w-full py-2.5 px-3 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-xs font-semibold shadow-sm transition-all flex items-center justify-center gap-1.5"><i data-lucide="sparkles" class="w-3.5 h-3.5 text-champagne-200"></i>Try On in Gemini (Free)</button>`}
                         </div>
                     </div>
                 </article>
@@ -2535,13 +2608,17 @@
                 document.getElementById('detailFit').textContent = getProductMeta(product, 'FIT') || 'Not specified';
                 document.getElementById('detailCare').textContent = getProductMeta(product, 'CARE') || 'Not specified';
 
-                renderSizeButtons(product.sizes);
+                renderSizeButtons(product.sizes || ['One Size']);
+                const tryOnPanel = document.querySelector('#productDetailView .bg-gradient-to-br.from-champagne-100\/90');
+                if (tryOnPanel) tryOnPanel.classList.toggle('hidden', product.category === 'Accessories');
                 const recommendation = document.getElementById('detailSizeRecommendation');
                 const availableSuggestion = suggestedSize && product.sizes.find(s => normalizeSize(s) === normalizeSize(suggestedSize));
                 if (recommendation) {
                     recommendation.textContent = availableSuggestion ? `Suggested for your measurements: ${availableSuggestion} (preselected)` : (hasUsableMeasurements() ? 'No exact chart match is available in this product’s stock. Please choose a size manually.' : 'Add your measurements in My Profile for a size suggestion.');
-                    recommendation.classList.remove('hidden');
+                    recommendation.classList.toggle('hidden', product.category === 'Accessories');
                 }
+                const sizeSection = document.getElementById('detailSizesContainer')?.parentElement;
+                if (sizeSection) sizeSection.classList.toggle('hidden', product.category === 'Accessories');
                 updateDetailFavoriteButton(product.id);
 
                 document.getElementById('heroBanner').classList.add('hidden');
@@ -3595,6 +3672,16 @@
             const subSelect = document.getElementById('prodSubcategory');
             const options = CATEGORY_TREE[dept] || [];
             subSelect.innerHTML = options.map(sub => `<option value="${escapeHtml(sub)}">${escapeHtml(sub)}</option>`).join('');
+            const sizeInput = document.getElementById('prodSizes');
+            const sizeLabel = sizeInput?.previousElementSibling;
+            if (sizeInput) {
+                const isAccessory = dept === 'Accessories';
+                sizeInput.required = !isAccessory;
+                sizeInput.placeholder = isAccessory ? 'One Size (or enter a size)' : 'S, M, L, XL';
+                if (isAccessory && !sizeInput.value.trim()) sizeInput.value = 'One Size';
+                if (!isAccessory && sizeInput.value.trim() === 'One Size') sizeInput.value = 'XS, S, M, L, XL';
+                if (sizeLabel) sizeLabel.textContent = isAccessory ? 'Available Sizes (optional)' : 'Available Sizes *';
+            }
         }
 
         function requestOwnerAccess() {
@@ -3930,12 +4017,13 @@
             const care = document.getElementById('prodCare').value.trim();
             const mrp = Number(document.getElementById('prodMrp')?.value || 0);
             const isTrending = document.getElementById('prodTrending')?.checked ?? true;
-            const sizes = sizesRaw.split(',').map(s => s.trim()).filter(Boolean);
+            let sizes = sizesRaw.split(',').map(s => s.trim()).filter(Boolean);
+            if (category === 'Accessories' && !sizes.length) sizes = ['One Size'];
             const editingProduct = editingProductId
                 ? products.find(p => String(p.id) === String(editingProductId))
                 : null;
 
-            if (!name || !category || !subcategory || !Number.isFinite(price) || price < 1 || !sizes.length || !description || !color) {
+            if (!name || !category || !subcategory || !Number.isFinite(price) || price < 1 || (category !== 'Accessories' && !sizes.length) || !description || !color) {
                 showToast('Please complete all required product fields.');
                 return;
             }
