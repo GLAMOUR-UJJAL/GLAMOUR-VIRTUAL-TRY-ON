@@ -224,11 +224,14 @@
 
 
         @media (max-width: 640px) {
-            #catalogSection .catalog-search-row { flex-wrap: wrap !important; }
-            #catalogSection .catalog-search-row > .catalog-search-box { flex: 1 1 100% !important; width: 100%; }
-            #catalogSection .catalog-search-row #catalogSortBy { flex: 1 1 100%; width: 100%; }
-            #catalogSection .catalog-search-row button { min-height: 38px; }
-            #catalogSection #searchInput { min-height: 40px; font-size: 14px; }
+            /* The search row is inside the sticky header, not #catalogSection. */
+            .catalog-search-row { display:flex !important; flex-wrap:wrap !important; gap:7px !important; }
+            .catalog-search-row > .catalog-search-box { flex:1 1 100% !important; width:100% !important; min-width:0 !important; }
+            .catalog-search-row #searchInput { width:100%; min-height:42px; font-size:14px; }
+            .catalog-search-row #catalogSortBy { flex:1 1 145px; width:auto; min-width:0; min-height:38px; }
+            .catalog-search-row button { flex:0 1 auto; min-height:38px; padding-left:9px !important; padding-right:9px !important; font-size:11px !important; }
+            .catalog-search-row #mySizeFilterBtn { display:none !important; }
+            .catalog-search-row select, .catalog-search-row button { max-width:100%; }
         }
 </style>
 </head>
@@ -4896,6 +4899,51 @@ I confirm the item is unused and unwashed, original tags/stickers are attached, 
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#039;');
         }
+
+
+        // Mobile browser-back support: keep navigation inside GLAMOUR AI.
+        // Back closes the topmost open view/modal; at the catalogue it stays on the site.
+        (function installMobileBackNavigation() {
+            if (window.__glamourBackNavigationInstalled) return;
+            window.__glamourBackNavigationInstalled = true;
+            const stateKey = '__glamourAiStayOnSite';
+            const addGuard = () => {
+                try { history.pushState({ [stateKey]: true }, '', location.href); } catch (_) {}
+            };
+            const isVisible = (id) => {
+                const el = document.getElementById(id);
+                return !!el && !el.classList.contains('hidden') && getComputedStyle(el).display !== 'none';
+            };
+            const closeTopView = () => {
+                const modalOrder = [
+                    'returnRequestModal', 'tryOnBridgeModal', 'customerProfileModal',
+                    'customerNotificationsModal', 'favoritesModal', 'cartModal',
+                    'customerModal', 'ownerLockModal', 'promoPopupModal'
+                ];
+                for (const id of modalOrder) {
+                    if (isVisible(id)) {
+                        if (typeof closeModal === 'function') closeModal(id);
+                        else document.getElementById(id).classList.add('hidden');
+                        return true;
+                    }
+                }
+                if (isVisible('myOrdersView')) { if (typeof closeMyOrders === 'function') closeMyOrders(); return true; }
+                if (isVisible('productDetailView')) { if (typeof closeProductDetail === 'function') closeProductDetail(); return true; }
+                // If the Owner Portal is open on a sub-page, go back to its dashboard first.
+                const ownerSubpage = document.querySelector('#ownerModal .owner-portal-page:not(.hidden)');
+                if (isVisible('ownerModal') && ownerSubpage) { showOwnerPortalPage('home'); return true; }
+                if (isVisible('ownerModal')) { closeModal('ownerModal'); return true; }
+                return false;
+            };
+            addGuard();
+            window.addEventListener('popstate', () => {
+                closeTopView();
+                // Re-arm the guard so Android/browser Back never exits to Google
+                // while the customer is still using the storefront.
+                addGuard();
+            });
+            window.addEventListener('pageshow', (event) => { if (event.persisted) addGuard(); });
+        })();
 
         updateGlamourCartCount();
         lucide.createIcons();
