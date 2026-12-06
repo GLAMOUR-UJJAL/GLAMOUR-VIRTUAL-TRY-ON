@@ -2926,7 +2926,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                 if (sizeSection) sizeSection.classList.toggle('hidden', product.category === 'Accessories');
                 updateDetailFavoriteButton(product.id);
 
-                document.getElementById('heroBanner').classList.add('hidden');
+                document.getElementById('heroBanner')?.classList.add('hidden');
                 const detailView = document.getElementById('productDetailView');
                 detailView.classList.remove('hidden', 'detail-enter');
                 void detailView.offsetWidth;
@@ -2946,7 +2946,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             selectedProduct = null;
             document.body.classList.remove('product-detail-mode');
             document.getElementById('productDetailView').classList.add('hidden');
-            document.getElementById('heroBanner').classList.remove('hidden');
+            document.getElementById('heroBanner')?.classList.remove('hidden');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
