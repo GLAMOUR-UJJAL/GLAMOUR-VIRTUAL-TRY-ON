@@ -286,7 +286,8 @@
 .trend-garment-card-list{position:relative;min-height:440px;height:440px;overflow:visible;isolation:isolate;perspective:1100px}
 .trend-garment-popup-card{--fan-x:0px;--fan-y:0px;--fan-angle:0deg;position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:stretch;gap:10px;width:clamp(150px,62%,205px);height:310px;padding:12px;border:1px solid #c5a05966;border-radius:18px;background:linear-gradient(155deg,#fffdf9 0%,#f4eee5 100%);text-align:left;color:#29251f;cursor:pointer;box-shadow:0 12px 28px #34271925;transform:translate(calc(-50% + var(--fan-x)),calc(-50% + var(--fan-y))) rotate(var(--fan-angle));transform-origin:50% 88%;transition:transform .62s cubic-bezier(.2,.8,.2,1),background .32s,border-color .32s,box-shadow .32s;will-change:transform}
 .dark .trend-garment-popup-card{background:linear-gradient(155deg,#38332b 0%,#211f1c 100%);color:#f5eee2;border-color:#c5a05966}
-.trend-garment-popup-card:hover,.trend-garment-popup-card.is-active{z-index:100!important;transform:translate(calc(-50% + var(--fan-x)),calc(-50% + var(--fan-y) - 24px)) rotate(0deg) scale(1.07);border-color:#c5a059;background:#fff;box-shadow:0 24px 48px #34271945}
+.trend-garment-popup-card:hover{transform:translate(calc(-50% + var(--fan-x)),calc(-50% + var(--fan-y))) rotate(var(--fan-angle)) scale(.96);border-color:#c5a059;background:#fff;box-shadow:0 8px 20px #34271930}
+.trend-garment-popup-card.is-active{border-color:#c5a059;box-shadow:0 14px 30px #34271930}
 .dark .trend-garment-popup-card:hover,.dark .trend-garment-popup-card.is-active{background:#393329}
 .trend-garment-card-number{font-size:10px;font-weight:800;color:#a18454;letter-spacing:.12em}
 .trend-garment-card-image{flex:1;min-height:0;width:100%;border-radius:12px;background:#eee8de;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -2027,7 +2028,7 @@
                 const spread = Math.min(31, 310 / Math.max(items.length - 1, 1));
                 const angle = Math.max(-34, Math.min(34, offset * (items.length > 7 ? 5 : 9)));
                 const isActive = String(product.id) === String(activeTrendingGarmentId);
-                return `<button type="button" class="trend-garment-popup-card ${isActive ? 'is-active' : ''}" style="--fan-x:${(offset * spread).toFixed(1)}px;--fan-y:${(Math.abs(offset) * 2.5).toFixed(1)}px;--fan-angle:${angle.toFixed(1)}deg;z-index:${isActive ? 50 : index + 1}" onmouseenter="selectTrendingGarment('${product.id}')" onfocus="selectTrendingGarment('${product.id}')" onclick="selectTrendingGarment('${product.id}')" aria-label="Preview ${escapeHtml(product.name)}">
+                return `<button type="button" class="trend-garment-popup-card ${isActive ? 'is-active' : ''}" style="--fan-x:${(offset * spread).toFixed(1)}px;--fan-y:${(Math.abs(offset) * 2.5).toFixed(1)}px;--fan-angle:${angle.toFixed(1)}deg;z-index:${index + 1}" onmouseenter="selectTrendingGarment('${product.id}')" onfocus="selectTrendingGarment('${product.id}')" onclick="selectTrendingGarment('${product.id}')" aria-label="Preview ${escapeHtml(product.name)}">
                   <span class="trend-garment-card-number">${String(index + 1).padStart(2,'0')} / ${String(items.length).padStart(2,'0')}</span>
                   <span class="trend-garment-card-image"><img src="${escapeHtml(product.image || '')}" alt="${escapeHtml(product.name)}" loading="lazy" onerror="this.src='https://placehold.co/160x180/f4f2ed/141413?text=GLAMOUR'"></span>
                   <span class="trend-garment-card-copy"><strong>${escapeHtml(product.name)}</strong><small>${formatINR(product.price)}</small></span>
