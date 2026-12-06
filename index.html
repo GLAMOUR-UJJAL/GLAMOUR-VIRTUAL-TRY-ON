@@ -305,7 +305,7 @@
 
 
 /* Accessories collection is a separate in-page view; the site header stays visible. */
-main.accessories-page-mode > :not(#accessoriesCollectionPageHeader):not(#trendingAccessoriesSection):not(#catalogSection){display:none!important}
+main.accessories-page-mode > :not(#accessoriesCollectionPageHeader):not(#catalogSection){display:none!important}
 main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!important}
 .trend-accessory-showcase .trend-garment-preview{min-height:440px}
 .trend-accessory-showcase .trend-garment-card-list{min-height:440px;height:440px}
@@ -2556,7 +2556,24 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             banner.classList.remove('hidden');
         }
 
+        function syncTrendingSectionVisibility() {
+            const main = document.querySelector('main');
+            const searchQuery = (document.getElementById('searchInput')?.value || '').trim();
+            const isFrontPage = activeCategory === 'All'
+                && activeSubcategory === 'All'
+                && !searchQuery
+                && catalogQuickFilter === 'all'
+                && !main?.classList.contains('accessories-page-mode')
+                && !document.body.classList.contains('product-detail-mode');
+            const garmentsSection = document.getElementById('trendingGarmentsSection');
+            const accessoriesSection = document.getElementById('trendingAccessoriesSection');
+            [garmentsSection, accessoriesSection].forEach(section => {
+                if (section) section.classList.toggle('hidden', !isFrontPage);
+            });
+        }
+
         function renderCatalog() {
+            syncTrendingSectionVisibility();
             renderAccessoriesCategoryBanner();
             const grid = document.getElementById('productGrid');
             const emptyState = document.getElementById('emptyCatalogState');
