@@ -1632,6 +1632,7 @@
             updateOwnerSubcategoryOptions();
             renderSubcategoryBar();
             renderTrendingDock();
+            startTrendingSlideshows();
             renderCatalog();
             renderTutorialVideoPlayer();
             renderOwnerStockList();
@@ -2037,6 +2038,32 @@
 
         function openSelectedTrendingAccessory() {
             if (activeTrendingAccessoryId) openProductDetail(activeTrendingAccessoryId);
+        }
+
+        // Automatically advance both featured collections while preserving manual controls.
+        let trendingSlideshowTimer = null;
+        function startTrendingSlideshows() {
+            if (trendingSlideshowTimer) clearInterval(trendingSlideshowTimer);
+            const garmentsSection = document.getElementById('trendingGarmentsSection');
+            const accessoriesSection = document.getElementById('trendingAccessoriesSection');
+            let paused = false;
+            [garmentsSection, accessoriesSection].filter(Boolean).forEach(section => {
+                section.addEventListener('mouseenter', () => { paused = true; });
+                section.addEventListener('mouseleave', () => { paused = false; });
+                section.addEventListener('focusin', () => { paused = true; });
+                section.addEventListener('focusout', () => { paused = false; });
+            });
+            trendingSlideshowTimer = setInterval(() => {
+                if (paused || document.hidden) return;
+                const garments = getTrendingProductsByType('garments');
+                const accessories = getTrendingProductsByType('accessories');
+                if (garments.length > 1) moveTrendingGarment(1);
+                if (accessories.length > 1) {
+                    const currentIndex = accessories.findIndex(p => String(p.id) === String(activeTrendingAccessoryId));
+                    const nextIndex = (currentIndex + 1 + accessories.length) % accessories.length;
+                    selectTrendingAccessory(accessories[nextIndex].id);
+                }
+            }, 4500);
         }
 
         function scrollTrendingDock(direction) {
