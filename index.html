@@ -1405,15 +1405,48 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 <div>
 <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Fabric / Material</label>
-<input class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian" id="prodFabric" placeholder="e.g. 100% cotton, linen blend" type="text"/>
+<select class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian" id="prodFabric">
+<option value="">Select Fabric / Material</option>
+<option value="COTTON">COTTON</option>
+<option value="COTTON BLEND">COTTON BLEND</option>
+<option value="Linen">Linen</option>
+<option value="Silk">Silk</option>
+<option value="Wool">Wool</option>
+<option value="Leather">Leather</option>
+<option value="Polyester">Polyester</option>
+<option value="Rayon">Rayon</option>
+<option value="Elastane">Elastane</option>
+<option value="Nylon">Nylon</option>
+<option value="Denim">Denim</option>
+<option value="Jersey">Jersey</option>
+<option value="Georgette">Georgette</option>
+<option value="Velvet">Velvet</option>
+<option value="Corduroy">Corduroy</option>
+<option value="KULTI">KULTI</option>
+<option value="METAL BODY &amp; LATHER BELT">METAL BODY &amp; LATHER BELT</option>
+<option value="METAL">METAL</option>
+<option value="METAL BODY &amp; SILICON BELT">METAL BODY &amp; SILICON BELT</option>
+<option value="PLASTIC">PLASTIC</option>
+</select>
 </div>
 <div>
 <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Fit</label>
-<input class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian" id="prodFit" placeholder="e.g. Regular, slim, relaxed" type="text"/>
+<select class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian" id="prodFit">
+<option value="">Select Fit</option>
+<option value="REGULER">REGULER</option>
+<option value="SLIM FIT">SLIM FIT</option>
+<option value="RELAX FIT">RELAX FIT</option>
+<option value="OVERSIZE">OVERSIZE</option>
+</select>
 </div>
 <div>
 <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Care Instructions</label>
-<input class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian" id="prodCare" placeholder="e.g. Gentle machine wash" type="text"/>
+<select class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian" id="prodCare">
+<option value="">Select Care Instructions</option>
+<option value="NOT WASHABLE">NOT WASHABLE</option>
+<option value="GENTLE MACHINE WASH">GENTLE MACHINE WASH</option>
+<option value="DRY WASH">DRY WASH</option>
+</select>
 </div>
 </div>
 <div class="bg-alabaster dark:bg-stone-950 p-4 rounded-2xl border border-stone-200 dark:border-stone-800 space-y-3">
