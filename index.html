@@ -286,7 +286,7 @@
 .trend-garment-card-list{position:relative;min-height:440px;height:440px;overflow:visible;isolation:isolate;perspective:1100px}
 .trend-garment-popup-card{--fan-x:0px;--fan-y:0px;--fan-angle:0deg;position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:stretch;gap:10px;width:clamp(150px,62%,205px);height:310px;padding:12px;border:1px solid #c5a05966;border-radius:18px;background:linear-gradient(155deg,#fffdf9 0%,#f4eee5 100%);text-align:left;color:#29251f;cursor:pointer;box-shadow:0 12px 28px #34271925;transform:translate(calc(-50% + var(--fan-x)),calc(-50% + var(--fan-y))) rotate(var(--fan-angle));transform-origin:50% 88%;transition:transform .62s cubic-bezier(.2,.8,.2,1),background .32s,border-color .32s,box-shadow .32s;will-change:transform}
 .dark .trend-garment-popup-card{background:linear-gradient(155deg,#38332b 0%,#211f1c 100%);color:#f5eee2;border-color:#c5a05966}
-.trend-garment-popup-card:hover{transform:translate(calc(-50% + var(--fan-x)),calc(-50% + var(--fan-y))) rotate(var(--fan-angle)) scale(.96);border-color:#c5a059;background:#fff;box-shadow:0 8px 20px #34271930}
+.trend-garment-popup-card:hover{z-index:1000!important;transform:translate(calc(-50% + var(--fan-x)),calc(-50% + var(--fan-y) - 5cm)) rotate(var(--fan-angle)) scale(.96);border-color:#c5a059;background:#fff;box-shadow:0 8px 20px #34271930}
 .trend-garment-popup-card.is-active{border-color:#c5a059;box-shadow:0 14px 30px #34271930}
 .dark .trend-garment-popup-card:hover,.dark .trend-garment-popup-card.is-active{background:#393329}
 .trend-garment-card-number{font-size:10px;font-weight:800;color:#a18454;letter-spacing:.12em}
