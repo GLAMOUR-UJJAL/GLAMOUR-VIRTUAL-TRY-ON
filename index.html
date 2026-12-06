@@ -286,7 +286,7 @@
 .trend-garment-card-list{position:relative;min-height:440px;height:440px;overflow:visible;isolation:isolate;perspective:1100px}
 .trend-garment-popup-card{--fan-x:0px;--fan-y:0px;--fan-angle:0deg;position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:stretch;gap:10px;width:clamp(150px,62%,205px);height:310px;padding:12px;border:1px solid #c5a05966;border-radius:18px;background:linear-gradient(155deg,#fffdf9 0%,#f4eee5 100%);text-align:left;color:#29251f;cursor:pointer;box-shadow:0 12px 28px #34271925;transform:translate(calc(-50% + var(--fan-x)),calc(-50% + var(--fan-y))) rotate(var(--fan-angle));transform-origin:50% 88%;transition:transform .62s cubic-bezier(.2,.8,.2,1),background .32s,border-color .32s,box-shadow .32s;will-change:transform}
 .dark .trend-garment-popup-card{background:linear-gradient(155deg,#38332b 0%,#211f1c 100%);color:#f5eee2;border-color:#c5a05966}
-.trend-garment-popup-card:hover{transform:translate(calc(-50% + var(--fan-x)),calc(-50% + var(--fan-y))) rotate(var(--fan-angle)) scale(.96);border-color:#c5a059;background:#fff;box-shadow:0 8px 20px #34271930}
+.trend-garment-popup-card:hover{z-index:1000!important;transform:translate(calc(-50% + var(--fan-x)),calc(-50% + var(--fan-y) - 5cm)) rotate(var(--fan-angle)) scale(.96);border-color:#c5a059;background:#fff;box-shadow:0 8px 20px #34271930}
 .trend-garment-popup-card.is-active{border-color:#c5a059;box-shadow:0 14px 30px #34271930}
 .dark .trend-garment-popup-card:hover,.dark .trend-garment-popup-card.is-active{background:#393329}
 .trend-garment-card-number{font-size:10px;font-weight:800;color:#a18454;letter-spacing:.12em}
@@ -302,6 +302,21 @@
 .trend-garment-preview-empty{padding:40px;text-align:center;color:#8b7a62;font-size:13px}
 @media(max-width:760px){.trend-garment-showcase{grid-template-columns:1fr;padding:14px;gap:14px}.trend-garment-preview{min-height:360px}.trend-garment-card-list{min-height:350px;height:350px}.trend-garment-popup-card{width:clamp(142px,48%,180px);height:260px;padding:10px}}
 @media(prefers-reduced-motion:reduce){.trend-garment-preview-image img,.trend-garment-popup-card,.trend-garment-card-image img{animation:none!important;transition:none!important}}
+
+
+/* Accessories collection is a separate in-page view; the site header stays visible. */
+main.accessories-page-mode > :not(#accessoriesCollectionPageHeader):not(#trendingAccessoriesSection):not(#catalogSection){display:none!important}
+main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!important}
+.trend-accessory-showcase .trend-garment-preview{min-height:440px}
+.trend-accessory-showcase .trend-garment-card-list{min-height:440px;height:440px}
+.trend-accessory-fan-card{--fan-x:0px;--fan-y:0px;--fan-angle:0deg;position:absolute;left:50%;top:50%;display:flex;flex-direction:column;gap:10px;width:clamp(150px,62%,205px);height:310px;padding:12px;border:1px solid #c5a05966;border-radius:18px;background:linear-gradient(155deg,#fffdf9 0%,#f4eee5 100%);color:#29251f;text-align:left;box-shadow:0 12px 28px #34271925;transform:translate(calc(-50% + var(--fan-x)),calc(-50% + var(--fan-y))) rotate(var(--fan-angle));transform-origin:50% 88%;transition:transform .62s cubic-bezier(.2,.8,.2,1),background .32s,border-color .32s,box-shadow .32s;cursor:pointer;will-change:transform}
+.dark .trend-accessory-fan-card{background:linear-gradient(155deg,#38332b 0%,#211f1c 100%);color:#f5eee2}
+.trend-accessory-fan-card:hover{z-index:1000!important;transform:translate(calc(-50% + var(--fan-x)),calc(-50% + var(--fan-y) - 5cm)) rotate(var(--fan-angle)) scale(.96);border-color:#c5a059;box-shadow:0 8px 20px #34271930}
+.trend-accessory-fan-card.is-active{border-color:#c5a059;box-shadow:0 14px 30px #34271930}
+.trend-accessory-fan-card .trend-garment-card-image{flex:1;min-height:0;width:100%;border-radius:12px;background:#eee8de;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.trend-accessory-fan-card .trend-garment-card-image img{width:100%;height:100%;object-fit:contain;transition:transform .45s ease}
+.trend-accessory-fan-card:hover .trend-garment-card-image img,.trend-accessory-fan-card.is-active .trend-garment-card-image img{transform:scale(1.08)}
+@media(max-width:760px){.trend-accessory-showcase .trend-garment-preview{min-height:360px}.trend-accessory-showcase .trend-garment-card-list{min-height:350px;height:350px}.trend-accessory-fan-card{width:clamp(142px,48%,180px);height:260px;padding:10px}}
 
 </style>
 </head>
@@ -515,17 +530,24 @@
     <div class="flex gap-2"><button type="button" onclick="moveTrendingGarment(-1)" class="px-3 py-2 rounded-xl border border-champagne-500/40 text-xs font-semibold">Previous</button><button type="button" onclick="openSelectedTrendingGarment()" class="px-4 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold">View Product</button><button type="button" onclick="moveTrendingGarment(1)" class="px-3 py-2 rounded-xl border border-champagne-500/40 text-xs font-semibold">Next</button></div>
   </div>
 </section>
-<!-- TRENDING ACCESSORIES: PREMIUM PRODUCT SPOTLIGHT -->
+<!-- SAME-WINDOW ACCESSORIES COLLECTION PAGE HEADER -->
+<section id="accessoriesCollectionPageHeader" class="hidden mb-6 rounded-3xl border border-champagne-500/30 bg-white/90 dark:bg-stone-900/90 p-5 sm:p-7 shadow-sm">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div><p class="text-[10px] uppercase tracking-[.24em] text-champagne-600 dark:text-champagne-200 font-bold">GLAMOUR AI COLLECTION</p><h2 class="font-serif text-3xl sm:text-4xl mt-1">All Accessories</h2><p class="text-xs text-stone-500 dark:text-stone-400 mt-2">Explore trending picks, watches, belts and wallets in one place.</p></div>
+    <button type="button" onclick="closeAccessoriesCollectionPage()" class="px-5 py-3 rounded-xl bg-obsidian text-white text-xs font-semibold shadow-sm hover:bg-stone-800">← Back to Boutique</button>
+  </div>
+</section>
+<!-- TRENDING ACCESSORIES: INTERACTIVE FAN CARDS -->
 <section class="mb-10" id="trendingAccessoriesSection">
-  <div class="flex items-end justify-between gap-3 mb-4 px-1">
-    <div><p class="text-[10px] font-bold uppercase tracking-[.22em] text-champagne-600 dark:text-champagne-200">The finishing touch</p><h2 class="font-serif text-2xl sm:text-3xl text-obsidian dark:text-stone-50 mt-1">Trending Accessories</h2><p class="text-xs text-stone-500 dark:text-stone-400 mt-1">A spotlight on the accessories everyone is noticing</p></div>
-    <span class="text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full bg-champagne-100 dark:bg-stone-800 text-obsidian dark:text-champagne-200 border border-champagne-500/30">Featured edit</span>
+  <div class="flex items-end justify-between gap-3 mb-4 px-1 flex-wrap">
+    <div><p class="text-[10px] font-bold uppercase tracking-[.22em] text-champagne-600 dark:text-champagne-200">The finishing touch</p><h2 class="font-serif text-2xl sm:text-3xl text-obsidian dark:text-stone-50 mt-1">Trending Accessories</h2><p class="text-xs text-stone-500 dark:text-stone-400 mt-1">Explore featured watches, belts and wallets</p></div>
+    <button type="button" onclick="openAccessoriesCollectionPage()" class="px-4 py-2.5 rounded-xl bg-obsidian text-white text-xs font-semibold hover:bg-stone-800 transition-colors">Shop All Accessories →</button>
   </div>
-  <div class="trend-accessory-stage shadow-xl" id="trendingAccessoriesStage">
-    <div class="trend-accessory-copy"><p class="text-[10px] uppercase tracking-[.25em] text-amber-200">GLAMOUR selection</p><h3 class="font-serif text-3xl sm:text-4xl leading-tight mt-3" id="trendingAccessoryName">The details matter.</h3><p class="text-xs text-white/70 mt-3" id="trendingAccessoryCategory">Discover the featured collection</p><p class="text-xl font-semibold mt-5" id="trendingAccessoryPrice"></p><button type="button" onclick="openSelectedTrendingAccessory()" class="mt-5 px-5 py-3 rounded-xl bg-amber-200 text-stone-950 text-xs font-bold hover:bg-white transition-colors">Explore Product</button></div>
-    <div class="trend-accessory-product" id="trendingAccessoryHero"><div class="text-white/60 text-xs">Loading accessories…</div></div>
-    <div class="trend-accessory-picker" id="trendingAccessoryPicker" aria-label="Choose a featured accessory"></div>
+  <div class="trend-garment-showcase trend-accessory-showcase">
+    <div class="trend-garment-preview" id="trendingAccessoryHero"><div class="trend-garment-preview-empty">Loading featured accessories…</div></div>
+    <div class="trend-garment-card-list" id="trendingAccessoryPicker" aria-label="Featured accessory cards"><div class="text-center text-xs text-stone-500 py-10">Loading featured accessories…</div></div>
   </div>
+  <div class="trend-wardrobe-info"><div><p class="text-[10px] uppercase tracking-wider text-stone-500 dark:text-stone-400">Selected accessory</p><p class="font-serif text-lg text-obsidian dark:text-white" id="trendingAccessoryName">Explore the collection</p><p class="text-xs text-stone-500 dark:text-stone-400" id="trendingAccessoryCategory"></p><p class="text-sm font-semibold text-champagne-600 dark:text-champagne-200" id="trendingAccessoryPrice"></p></div><div class="flex gap-2"><button type="button" onclick="moveTrendingAccessory(-1)" class="px-3 py-2 rounded-xl border border-champagne-500/40 text-xs font-semibold">Previous</button><button type="button" onclick="openSelectedTrendingAccessory()" class="px-4 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold">View Product</button><button type="button" onclick="moveTrendingAccessory(1)" class="px-3 py-2 rounded-xl border border-champagne-500/40 text-xs font-semibold">Next</button></div></div>
 </section>
 <!-- PRODUCT DETAIL VIEW -->
 <section class="hidden mb-12 animate-fade-in" id="productDetailView">
@@ -2066,26 +2088,74 @@
             const price = document.getElementById('trendingAccessoryPrice');
             if (!hero || !picker) return;
             if (!items.length) {
-                hero.innerHTML = '<div class="text-center text-white/70 text-xs px-4">No accessories featured yet.</div>';
-                picker.innerHTML = '';
-                if (name) name.textContent = 'The details matter.';
-                if (category) category.textContent = 'The owner can feature watches, belts and wallets from the Owner Portal.';
+                hero.innerHTML = '<div class="trend-garment-preview-empty">Your featured accessory preview will appear here</div>';
+                picker.innerHTML = '<div class="trend-garment-empty">No accessories featured yet. The owner can feature watches, belts and wallets in the Owner Portal.</div>';
+                if (name) name.textContent = 'No featured accessory';
+                if (category) category.textContent = '';
                 if (price) price.textContent = '';
                 activeTrendingAccessoryId = null;
                 return;
             }
             if (!items.some(p => String(p.id) === String(activeTrendingAccessoryId))) activeTrendingAccessoryId = items[0].id;
             const selected = items.find(p => String(p.id) === String(activeTrendingAccessoryId)) || items[0];
-            hero.innerHTML = `<img src="${escapeHtml(selected.image || '')}" alt="${escapeHtml(selected.name)}" onerror="this.src='https://placehold.co/600x600/481019/ffffff?text=GLAMOUR'">`;
-            picker.innerHTML = items.map(p => `<button type="button" class="trend-accessory-thumb ${String(p.id) === String(selected.id) ? 'active' : ''}" onmouseenter="selectTrendingAccessory('${p.id}')" onfocus="selectTrendingAccessory('${p.id}')" onclick="selectTrendingAccessory('${p.id}')" title="${escapeHtml(p.name)}"><img src="${escapeHtml(p.image || '')}" alt="${escapeHtml(p.name)}" loading="lazy"></button>`).join('');
+            const fanCenter = (items.length - 1) / 2;
+            picker.innerHTML = items.map((product, index) => {
+                const offset = index - fanCenter;
+                const spread = Math.min(31, 310 / Math.max(items.length - 1, 1));
+                const angle = Math.max(-34, Math.min(34, offset * (items.length > 7 ? 5 : 9)));
+                const isActive = String(product.id) === String(activeTrendingAccessoryId);
+                return `<button type="button" class="trend-accessory-fan-card ${isActive ? 'is-active' : ''}" style="--fan-x:${(offset * spread).toFixed(1)}px;--fan-y:${(Math.abs(offset) * 2.5).toFixed(1)}px;--fan-angle:${angle.toFixed(1)}deg;z-index:${index + 1}" onmouseenter="selectTrendingAccessory('${product.id}')" onfocus="selectTrendingAccessory('${product.id}')" onclick="selectTrendingAccessory('${product.id}')" aria-label="Preview ${escapeHtml(product.name)}"><span class="trend-garment-card-number">${String(index + 1).padStart(2,'0')} / ${String(items.length).padStart(2,'0')}</span><span class="trend-garment-card-image"><img src="${escapeHtml(product.image || '')}" alt="${escapeHtml(product.name)}" loading="lazy" onerror="this.src='https://placehold.co/160x180/f4f2ed/141413?text=GLAMOUR'"></span><span class="trend-garment-card-copy"><strong>${escapeHtml(product.name)}</strong><small>${formatINR(product.price)}</small></span><span class="trend-garment-card-arrow" aria-hidden="true">↗</span></button>`;
+            }).join('');
+            hero.innerHTML = `<div class="trend-garment-preview-image"><img src="${escapeHtml(selected.image || '')}" alt="${escapeHtml(selected.name)}" onerror="this.src='https://placehold.co/700x850/f4f2ed/141413?text=GLAMOUR+ACCESSORY'"></div><div class="trend-garment-preview-caption"><span>GLAMOUR FEATURED ACCESSORY</span><strong>${escapeHtml(selected.name)}</strong><small>${formatINR(selected.price)}</small></div>`;
             if (name) name.textContent = selected.name;
             if (category) category.textContent = `${selected.category}${selected.subcategory ? ' · ' + selected.subcategory : ''}`;
             if (price) price.textContent = formatINR(selected.price);
         }
 
         function selectTrendingAccessory(productId) {
+            if (String(activeTrendingAccessoryId) === String(productId)) return;
             activeTrendingAccessoryId = productId;
             renderTrendingAccessories(getTrendingProductsByType('accessories'));
+        }
+
+        function moveTrendingAccessory(direction) {
+            const items = getTrendingProductsByType('accessories');
+            if (!items.length) return;
+            let index = items.findIndex(p => String(p.id) === String(activeTrendingAccessoryId));
+            index = (index + direction + items.length) % items.length;
+            selectTrendingAccessory(items[index].id);
+        }
+
+        let accessoriesPagePreviousCategory = 'All';
+        let accessoriesPagePreviousSubcategory = 'All';
+        function openAccessoriesCollectionPage() {
+            const main = document.querySelector('main');
+            if (!main) return;
+            if (!main.classList.contains('accessories-page-mode')) {
+                accessoriesPagePreviousCategory = activeCategory;
+                accessoriesPagePreviousSubcategory = activeSubcategory;
+            }
+            main.classList.add('accessories-page-mode');
+            document.getElementById('accessoriesCollectionPageHeader')?.classList.remove('hidden');
+            activeCategory = 'Accessories';
+            activeSubcategory = 'All';
+            updateCatalogHeading();
+            renderSubcategoryBar();
+            renderCatalog();
+            window.scrollTo({top:0,behavior:'smooth'});
+        }
+
+        function closeAccessoriesCollectionPage() {
+            const main = document.querySelector('main');
+            if (!main) return;
+            main.classList.remove('accessories-page-mode');
+            document.getElementById('accessoriesCollectionPageHeader')?.classList.add('hidden');
+            activeCategory = accessoriesPagePreviousCategory || 'All';
+            activeSubcategory = accessoriesPagePreviousSubcategory || 'All';
+            updateCatalogHeading();
+            renderSubcategoryBar();
+            renderCatalog();
+            window.scrollTo({top:0,behavior:'smooth'});
         }
 
         function openSelectedTrendingAccessory() {
