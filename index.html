@@ -233,6 +233,36 @@
             .catalog-search-row #mySizeFilterBtn { display:none !important; }
             .catalog-search-row select, .catalog-search-row button { max-width:100%; }
         }
+
+/* GLAMOUR AI split trending showcases */
+.trend-wardrobe-shell{background:linear-gradient(135deg,#f8f5ef 0%,#eee7dc 100%);border:1px solid rgba(197,160,89,.38);border-radius:28px;overflow:hidden}
+.dark .trend-wardrobe-shell{background:linear-gradient(135deg,#211f1c 0%,#11100f 100%)}
+.trend-rail{position:relative;display:flex;align-items:flex-end;gap:clamp(10px,2vw,24px);min-height:260px;padding:36px 26px 22px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#c5a059 transparent}
+.trend-rail:before{content:"";position:absolute;left:22px;right:22px;top:43px;height:5px;border-radius:8px;background:linear-gradient(90deg,#827c72,#d6c8ad,#827c72);box-shadow:0 3px 5px #0002}
+.trend-rail-card{position:relative;z-index:1;flex:0 0 clamp(112px,16vw,168px);scroll-snap-align:center;text-align:center;cursor:pointer;padding-top:14px}
+.trend-rail-card:before{content:"";position:absolute;top:0;left:50%;width:2px;height:24px;background:#8e8577;transform:translateX(-50%)}
+.trend-hanger{position:relative;margin:0 auto 8px;width:100%;height:174px;display:flex;align-items:flex-end;justify-content:center}
+.trend-hanger:before{content:"";position:absolute;top:10px;left:50%;width:25px;height:16px;border:2px solid #a99b83;border-bottom:0;border-radius:16px 16px 0 0;transform:translateX(-50%)}
+.trend-hanger img{width:100%;height:150px;object-fit:contain;filter:drop-shadow(0 9px 8px #0002);transition:transform .35s ease}
+.trend-rail-card:hover .trend-hanger img{transform:translateY(-7px) scale(1.05)}
+.trend-rail-card.is-active .trend-hanger img{transform:translateY(-8px) scale(1.08)}
+.trend-rail-card .trend-item-name{font-size:11px;font-weight:700;color:#29251f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dark .trend-rail-card .trend-item-name{color:#f5eee2}
+.trend-rail-card .trend-item-price{font-size:11px;color:#8c6a32;font-weight:700;margin-top:3px}
+.trend-wardrobe-info{border-top:1px solid rgba(197,160,89,.25);padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.trend-accessory-stage{position:relative;min-height:390px;overflow:hidden;border-radius:28px;background:radial-gradient(circle at 60% 42%,#7b251d 0%,#481019 40%,#170d1b 100%);color:white;border:1px solid rgba(197,160,89,.35)}
+.trend-accessory-stage:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 18% 20%,#ff9b3022,transparent 32%),radial-gradient(circle at 88% 85%,#ff3d2c22,transparent 28%);pointer-events:none}
+.trend-accessory-stage:after{content:"TRENDING";position:absolute;right:3%;top:50%;transform:translateY(-50%);font-size:clamp(64px,13vw,170px);font-weight:900;letter-spacing:-.08em;color:#ffffff0b;white-space:nowrap;pointer-events:none}
+.trend-accessory-copy{position:relative;z-index:2;padding:34px 28px;max-width:310px}
+.trend-accessory-product{position:absolute;z-index:1;left:35%;right:18%;top:50%;height:78%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center}
+.trend-accessory-product img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 25px 22px #0008);animation:trendFloat 5s ease-in-out infinite}
+@keyframes trendFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(1deg)}}
+.trend-accessory-picker{position:absolute;z-index:3;right:18px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:9px;max-height:80%;overflow:auto;padding:8px}
+.trend-accessory-thumb{width:54px;height:54px;border-radius:14px;background:#ffffffed;border:2px solid #ffffff55;padding:4px;overflow:hidden;transition:transform .2s,border-color .2s}
+.trend-accessory-thumb.active{border-color:#e8c77e;transform:scale(1.08)}
+.trend-accessory-thumb img{width:100%;height:100%;object-fit:contain}
+@media(max-width:640px){.trend-rail{min-height:220px;padding:32px 14px 18px}.trend-hanger{height:142px}.trend-hanger img{height:122px}.trend-accessory-stage{min-height:430px}.trend-accessory-copy{padding:24px 20px;max-width:68%}.trend-accessory-product{left:17%;right:22%;top:62%;height:56%}.trend-accessory-picker{right:8px;top:58%;gap:7px}.trend-accessory-thumb{width:44px;height:44px}}
+
 </style>
 </head>
 <body class="boutique-atmosphere text-obsidian dark:text-stone-100 font-sans antialiased selection:bg-obsidian selection:text-white flex flex-col min-h-screen transition-colors">
@@ -426,33 +456,33 @@
 </div>
 </div>
 </section>
-<!-- TRENDING ARRIVALS DOCK -->
-<section class="mb-10 bg-white/90 dark:bg-stone-900/90 backdrop-blur-sm rounded-3xl border border-champagne-500/35 p-5 sm:p-6 shadow-sm" id="trendingArrivalsDock">
-<div class="flex items-center justify-between gap-3 mb-4">
-<div class="flex items-center gap-2.5">
-<div class="w-8 h-8 rounded-xl bg-obsidian text-champagne-200 flex items-center justify-center shadow-xs">
-<i class="w-4 h-4 text-champagne-200" data-lucide="flame"></i>
-</div>
-<div>
-<div class="flex items-center gap-2">
-<h2 class="font-serif text-xl sm:text-2xl font-medium text-obsidian dark:text-stone-50">Trending Arrivals</h2>
-<span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-champagne-100 text-obsidian border border-champagne-500/30">New Drop</span>
-</div>
-<p class="text-xs text-stone-500 dark:text-stone-400">Latest showroom highlights curated for instant virtual fitting</p>
-</div>
-</div>
-<div class="flex items-center gap-1.5">
-<button aria-label="Scroll left" class="w-8 h-8 rounded-xl bg-alabaster dark:bg-stone-800 hover:bg-champagne-100 dark:hover:bg-stone-700 border border-champagne-500/30 flex items-center justify-center text-obsidian dark:text-stone-200 transition-colors" onclick="scrollTrendingDock(-1)" type="button">
-<i class="w-4 h-4" data-lucide="chevron-left"></i>
-</button>
-<button aria-label="Scroll right" class="w-8 h-8 rounded-xl bg-alabaster dark:bg-stone-800 hover:bg-champagne-100 dark:hover:bg-stone-700 border border-champagne-500/30 flex items-center justify-center text-obsidian dark:text-stone-200 transition-colors" onclick="scrollTrendingDock(1)" type="button">
-<i class="w-4 h-4" data-lucide="chevron-right"></i>
-</button>
-</div>
-</div>
-<div class="flex items-stretch gap-4 overflow-x-auto no-scrollbar pb-1 scroll-smooth" id="trendingDockList">
-<!-- Populated dynamically via JS -->
-</div>
+<!-- TRENDING GARMENTS: INTERACTIVE WARDROBE RAIL -->
+<section class="mb-10 trend-wardrobe-shell shadow-sm" id="trendingGarmentsSection">
+  <div class="px-5 sm:px-7 pt-5 sm:pt-6 flex items-center justify-between gap-3 flex-wrap">
+    <div>
+      <p class="text-[10px] font-bold uppercase tracking-[.22em] text-champagne-600 dark:text-champagne-200">The curated wardrobe</p>
+      <h2 class="font-serif text-2xl sm:text-3xl text-obsidian dark:text-stone-50 mt-1">Trending Garments</h2>
+      <p class="text-xs text-stone-600 dark:text-stone-400 mt-1">Explore the pieces currently featured by GLAMOUR</p>
+    </div>
+    <span class="text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full bg-white/80 dark:bg-stone-800 border border-champagne-500/40 text-champagne-600 dark:text-champagne-200">Wardrobe Rail</span>
+  </div>
+  <div class="trend-rail" id="trendingGarmentsRail"><div class="w-full text-center text-xs text-stone-500 py-10">Loading featured garments…</div></div>
+  <div class="trend-wardrobe-info" id="trendingGarmentInfo">
+    <div><p class="text-[10px] uppercase tracking-wider text-stone-500 dark:text-stone-400">Selected garment</p><p class="font-serif text-lg text-obsidian dark:text-white" id="trendingGarmentName">Explore the rail</p><p class="text-sm font-semibold text-champagne-600 dark:text-champagne-200" id="trendingGarmentPrice"></p></div>
+    <div class="flex gap-2"><button type="button" onclick="moveTrendingGarment(-1)" class="px-3 py-2 rounded-xl border border-champagne-500/40 text-xs font-semibold">Previous</button><button type="button" onclick="openSelectedTrendingGarment()" class="px-4 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold">View Product</button><button type="button" onclick="moveTrendingGarment(1)" class="px-3 py-2 rounded-xl border border-champagne-500/40 text-xs font-semibold">Next</button></div>
+  </div>
+</section>
+<!-- TRENDING ACCESSORIES: PREMIUM PRODUCT SPOTLIGHT -->
+<section class="mb-10" id="trendingAccessoriesSection">
+  <div class="flex items-end justify-between gap-3 mb-4 px-1">
+    <div><p class="text-[10px] font-bold uppercase tracking-[.22em] text-champagne-600 dark:text-champagne-200">The finishing touch</p><h2 class="font-serif text-2xl sm:text-3xl text-obsidian dark:text-stone-50 mt-1">Trending Accessories</h2><p class="text-xs text-stone-500 dark:text-stone-400 mt-1">A spotlight on the accessories everyone is noticing</p></div>
+    <span class="text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full bg-champagne-100 dark:bg-stone-800 text-obsidian dark:text-champagne-200 border border-champagne-500/30">Featured edit</span>
+  </div>
+  <div class="trend-accessory-stage shadow-xl" id="trendingAccessoriesStage">
+    <div class="trend-accessory-copy"><p class="text-[10px] uppercase tracking-[.25em] text-amber-200">GLAMOUR selection</p><h3 class="font-serif text-3xl sm:text-4xl leading-tight mt-3" id="trendingAccessoryName">The details matter.</h3><p class="text-xs text-white/70 mt-3" id="trendingAccessoryCategory">Discover the featured collection</p><p class="text-xl font-semibold mt-5" id="trendingAccessoryPrice"></p><button type="button" onclick="openSelectedTrendingAccessory()" class="mt-5 px-5 py-3 rounded-xl bg-amber-200 text-stone-950 text-xs font-bold hover:bg-white transition-colors">Explore Product</button></div>
+    <div class="trend-accessory-product" id="trendingAccessoryHero"><div class="text-white/60 text-xs">Loading accessories…</div></div>
+    <div class="trend-accessory-picker" id="trendingAccessoryPicker" aria-label="Choose a featured accessory"></div>
+  </div>
 </section>
 <!-- PRODUCT DETAIL VIEW -->
 <section class="hidden mb-12 animate-fade-in" id="productDetailView">
@@ -1025,7 +1055,7 @@
 
 
 
-<p class="text-xs text-stone-500 mb-4">Choose a section below. Each section opens here in the Owner Portal; use Back to return to this menu.</p><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6" id="ownerPortalDashboard"><button class="text-left rounded-2xl border border-stone-200 dark:border-stone-700 bg-alabaster dark:bg-stone-900 hover:border-champagne-500 hover:shadow-md p-5 transition-all" onclick="showOwnerPortalPage('orders')" type="button"><div class="w-10 h-10 rounded-xl bg-obsidian text-champagne-200 flex items-center justify-center mb-3"><i class="w-5 h-5" data-lucide="package-check"></i></div><h4 class="font-semibold text-sm text-obsidian dark:text-stone-100">Online Orders &amp; Delivery</h4><p class="text-xs text-stone-500 mt-1">Review orders, verify payments and manage shipping.</p></button><button class="text-left rounded-2xl border border-stone-200 dark:border-stone-700 bg-alabaster dark:bg-stone-900 hover:border-champagne-500 hover:shadow-md p-5 transition-all" onclick="showOwnerPortalPage('checkout')" type="button"><div class="w-10 h-10 rounded-xl bg-obsidian text-champagne-200 flex items-center justify-center mb-3"><i class="w-5 h-5" data-lucide="credit-card"></i></div><h4 class="font-semibold text-sm text-obsidian dark:text-stone-100">Checkout &amp; Payment Controls</h4><p class="text-xs text-stone-500 mt-1">Enable or disable UPI and Cash on Delivery.</p></button><button class="text-left rounded-2xl border border-stone-200 dark:border-stone-700 bg-alabaster dark:bg-stone-900 hover:border-champagne-500 hover:shadow-md p-5 transition-all" onclick="showOwnerPortalPage('notifications')" type="button"><div class="w-10 h-10 rounded-xl bg-obsidian text-champagne-200 flex items-center justify-center mb-3"><i class="w-5 h-5" data-lucide="bell-ring"></i></div><h4 class="font-semibold text-sm text-obsidian dark:text-stone-100">Customer Notifications</h4><p class="text-xs text-stone-500 mt-1">Publish and manage customer announcements.</p></button><button class="text-left rounded-2xl border border-stone-200 dark:border-stone-700 bg-alabaster dark:bg-stone-900 hover:border-champagne-500 hover:shadow-md p-5 transition-all" onclick="showOwnerPortalPage('chat')" type="button"><div class="w-10 h-10 rounded-xl bg-obsidian text-champagne-200 flex items-center justify-center mb-3"><i class="w-5 h-5" data-lucide="messages-square"></i></div><h4 class="font-semibold text-sm text-obsidian dark:text-stone-100">Customer Website Chat</h4><p class="text-xs text-stone-500 mt-1">Read and reply to customer conversations.</p></button><button class="text-left rounded-2xl border border-stone-200 dark:border-stone-700 bg-alabaster dark:bg-stone-900 hover:border-champagne-500 hover:shadow-md p-5 transition-all" onclick="showOwnerPortalPage('popup')" type="button"><div class="w-10 h-10 rounded-xl bg-obsidian text-champagne-200 flex items-center justify-center mb-3"><i class="w-5 h-5" data-lucide="gift"></i></div><h4 class="font-semibold text-sm text-obsidian dark:text-stone-100">Main Attraction Popup Offer</h4><p class="text-xs text-stone-500 mt-1">Edit the promotional popup shown to visitors.</p></button><button class="text-left rounded-2xl border border-stone-200 dark:border-stone-700 bg-alabaster dark:bg-stone-900 hover:border-champagne-500 hover:shadow-md p-5 transition-all" onclick="showOwnerPortalPage('pin')" type="button"><div class="w-10 h-10 rounded-xl bg-obsidian text-champagne-200 flex items-center justify-center mb-3"><i class="w-5 h-5" data-lucide="key-round"></i></div><h4 class="font-semibold text-sm text-obsidian dark:text-stone-100">Change Owner Portal PIN</h4><p class="text-xs text-stone-500 mt-1">Update the PIN used to unlock the Owner Portal.</p></button><button class="text-left rounded-2xl border border-stone-200 dark:border-stone-700 bg-alabaster dark:bg-stone-900 hover:border-champagne-500 hover:shadow-md p-5 transition-all" onclick="showOwnerPortalPage('products')" type="button"><div class="w-10 h-10 rounded-xl bg-obsidian text-champagne-200 flex items-center justify-center mb-3"><i class="w-5 h-5" data-lucide="shirt"></i></div><h4 class="font-semibold text-sm text-obsidian dark:text-stone-100">Product &amp; Stock Management</h4><p class="text-xs text-stone-500 mt-1">Publish products, manage stock and tutorial videos.</p></button><button class="text-left rounded-2xl border border-champagne-500/40 dark:border-champagne-500/40 bg-white dark:bg-stone-900 hover:border-champagne-500 hover:shadow-md p-5 transition-all" onclick="showOwnerPortalPage('editproducts')" type="button"><div class="w-10 h-10 rounded-xl bg-champagne-100 dark:bg-stone-800 text-obsidian dark:text-champagne-200 flex items-center justify-center mb-3"><i class="w-5 h-5" data-lucide="file-pen-line"></i></div><h4 class="font-semibold text-sm text-obsidian dark:text-stone-100">Edit Uploaded Products</h4><p class="text-xs text-stone-500 mt-1">Find an existing product and edit it in this separate section.</p></button></div><div class="owner-portal-page hidden" id="ownerPortalPage-orders"><div class="flex items-center gap-3 mb-5 pb-4 border-b border-stone-200 dark:border-stone-800"><button class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-xs font-semibold hover:bg-stone-200" onclick="showOwnerPortalPage('home')" type="button"><i class="w-4 h-4" data-lucide="arrow-left"></i>Back</button><h4 class="font-serif text-xl font-semibold">Online Orders &amp; Delivery</h4></div><section class="mb-6 rounded-2xl border border-champagne-500/50 bg-alabaster dark:bg-stone-950 p-4 space-y-4">
+<p class="text-xs text-stone-500 mb-4">Choose a section below. Each section opens here in the Owner Portal; use Back to return to this menu.</p><div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6" id="ownerPortalDashboard"><button class="text-left rounded-2xl border border-stone-200 dark:border-stone-700 bg-alabaster dark:bg-stone-900 hover:border-champagne-500 hover:shadow-md p-5 transition-all" onclick="showOwnerPortalPage('orders')" type="button"><div class="w-10 h-10 rounded-xl bg-obsidian text-champagne-200 flex items-center justify-center mb-3"><i class="w-5 h-5" data-lucide="package-check"></i></div><h4 class="font-semibold text-sm text-obsidian dark:text-stone-100">Online Orders &amp; Delivery</h4><p class="text-xs text-stone-500 mt-1">Review orders, verify payments and manage shipping.</p></button><button class="text-left rounded-2xl border border-stone-200 dark:border-stone-700 bg-alabaster dark:bg-stone-900 hover:border-champagne-500 hover:shadow-md p-5 transition-all" onclick="showOwnerPortalPage('checkout')" type="button"><div class="w-10 h-10 rounded-xl bg-obsidian text-champagne-200 flex items-center justify-center mb-3"><i class="w-5 h-5" data-lucide="credit-card"></i></div><h4 class="font-semibold text-sm text-obsidian dark:text-stone-100">Checkout &amp; Payment Controls</h4><p class="text-xs text-stone-500 mt-1">Enable or disable UPI and Cash on Delivery.</p></button><button class="text-left rounded-2xl border border-stone-200 dark:border-stone-700 bg-alabaster dark:bg-stone-900 hover:border-champagne-500 hover:shadow-md p-5 transition-all" onclick="showOwnerPortalPage('notifications')" type="button"><div class="w-10 h-10 rounded-xl bg-obsidian text-champagne-200 flex items-center justify-center mb-3"><i class="w-5 h-5" data-lucide="bell-ring"></i></div><h4 class="font-semibold text-sm text-obsidian dark:text-stone-100">Customer Notifications</h4><p class="text-xs text-stone-500 mt-1">Publish and manage customer announcements.</p></button><button class="text-left rounded-2xl border border-stone-200 dark:border-stone-700 bg-alabaster dark:bg-stone-900 hover:border-champagne-500 hover:shadow-md p-5 transition-all" onclick="showOwnerPortalPage('chat')" type="button"><div class="w-10 h-10 rounded-xl bg-obsidian text-champagne-200 flex items-center justify-center mb-3"><i class="w-5 h-5" data-lucide="messages-square"></i></div><h4 class="font-semibold text-sm text-obsidian dark:text-stone-100">Customer Website Chat</h4><p class="text-xs text-stone-500 mt-1">Read and reply to customer conversations.</p></button><button class="text-left rounded-2xl border border-stone-200 dark:border-stone-700 bg-alabaster dark:bg-stone-900 hover:border-champagne-500 hover:shadow-md p-5 transition-all" onclick="showOwnerPortalPage('popup')" type="button"><div class="w-10 h-10 rounded-xl bg-obsidian text-champagne-200 flex items-center justify-center mb-3"><i class="w-5 h-5" data-lucide="gift"></i></div><h4 class="font-semibold text-sm text-obsidian dark:text-stone-100">Main Attraction Popup Offer</h4><p class="text-xs text-stone-500 mt-1">Edit the promotional popup shown to visitors.</p></button><button class="text-left rounded-2xl border border-stone-200 dark:border-stone-700 bg-alabaster dark:bg-stone-900 hover:border-champagne-500 hover:shadow-md p-5 transition-all" onclick="showOwnerPortalPage('pin')" type="button"><div class="w-10 h-10 rounded-xl bg-obsidian text-champagne-200 flex items-center justify-center mb-3"><i class="w-5 h-5" data-lucide="key-round"></i></div><h4 class="font-semibold text-sm text-obsidian dark:text-stone-100">Change Owner Portal PIN</h4><p class="text-xs text-stone-500 mt-1">Update the PIN used to unlock the Owner Portal.</p></button><button class="text-left rounded-2xl border border-stone-200 dark:border-stone-700 bg-alabaster dark:bg-stone-900 hover:border-champagne-500 hover:shadow-md p-5 transition-all" onclick="showOwnerPortalPage('products')" type="button"><div class="w-10 h-10 rounded-xl bg-obsidian text-champagne-200 flex items-center justify-center mb-3"><i class="w-5 h-5" data-lucide="shirt"></i></div><h4 class="font-semibold text-sm text-obsidian dark:text-stone-100">Product &amp; Stock Management</h4><p class="text-xs text-stone-500 mt-1">Publish products, manage stock and tutorial videos.</p></button></div><div class="owner-portal-page hidden" id="ownerPortalPage-orders"><div class="flex items-center gap-3 mb-5 pb-4 border-b border-stone-200 dark:border-stone-800"><button class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-xs font-semibold hover:bg-stone-200" onclick="showOwnerPortalPage('home')" type="button"><i class="w-4 h-4" data-lucide="arrow-left"></i>Back</button><h4 class="font-serif text-xl font-semibold">Online Orders &amp; Delivery</h4></div><section class="mb-6 rounded-2xl border border-champagne-500/50 bg-alabaster dark:bg-stone-950 p-4 space-y-4">
 <div class="flex flex-wrap items-center justify-between gap-2"><div><h4 class="font-semibold text-sm">Online Orders &amp; Delivery</h4><p class="text-[11px] text-stone-500">Review orders, verify manual UPI payments and update delivery progress</p></div><button class="px-3 py-2 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs" onclick="loadOwnerOrders()" type="button">Refresh Orders</button></div>
 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2"><div class="rounded-xl bg-white dark:bg-stone-900 p-3 border border-stone-200 dark:border-stone-700"><div class="text-[10px] text-stone-500">New</div><strong id="orderCountNew">0</strong></div><div class="rounded-xl bg-white dark:bg-stone-900 p-3 border border-stone-200 dark:border-stone-700"><div class="text-[10px] text-stone-500">Processing</div><strong id="orderCountProcessing">0</strong></div><div class="rounded-xl bg-white dark:bg-stone-900 p-3 border border-stone-200 dark:border-stone-700"><div class="text-[10px] text-stone-500">Shipped</div><strong id="orderCountShipped">0</strong></div><div class="rounded-xl bg-white dark:bg-stone-900 p-3 border border-stone-200 dark:border-stone-700"><div class="text-[10px] text-stone-500">Delivered</div><strong id="orderCountDelivered">0</strong></div></div>
 <div class="rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 p-3 space-y-3">
@@ -1110,7 +1140,7 @@
 <div class="rounded-2xl bg-alabaster dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3"><p class="text-[10px] uppercase tracking-wide text-stone-500">Size options</p><p class="text-xl font-semibold" id="ownerDashSizes">0</p></div>
 <div class="rounded-2xl bg-alabaster dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3"><p class="text-[10px] uppercase tracking-wide text-stone-500">Departments</p><p class="text-xl font-semibold" id="ownerDashDepartments">0</p></div>
 <div class="rounded-2xl bg-alabaster dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3"><p class="text-[10px] uppercase tracking-wide text-stone-500">Quantity tracking</p><p class="text-xs font-semibold mt-1">Not configured</p></div>
-</div><p class="text-[11px] text-stone-500 dark:text-stone-400 mb-4">Inventory overview updates from your current product catalogue. Exact low-stock alerts need per-size quantity tracking in the database.</p><div id="publishStockFormHome"></div><form class="space-y-4" id="publishStockForm" onsubmit="handlePublishStock(event)">
+</div><p class="text-[11px] text-stone-500 dark:text-stone-400 mb-4">Inventory overview updates from your current product catalogue. Exact low-stock alerts need per-size quantity tracking in the database.</p><form class="space-y-4" id="publishStockForm" onsubmit="handlePublishStock(event)">
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 <div class="sm:col-span-1">
 <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Product Title *</label>
@@ -1206,7 +1236,7 @@
 </div>
 <label class="flex items-center gap-2.5 text-xs font-medium text-stone-700 dark:text-stone-300 cursor-pointer select-none">
 <input checked="" class="w-4 h-4 rounded accent-obsidian" id="prodTrending" type="checkbox"/>
-<span>Feature in <strong>Trending Arrivals Dock</strong></span>
+<span>Feature in <strong>Trending Garments / Accessories</strong></span>
 </label>
 <div class="flex items-center justify-between pt-2 gap-3">
 <button class="text-xs text-stone-500 dark:text-stone-400 hover:text-obsidian dark:hover:text-white underline" onclick="resetDemoCatalog()" type="button">
@@ -1261,26 +1291,10 @@
                         Save Tutorial Videos
                     </button>
 </div>
-</div><div class="mt-7 pt-6 border-t border-stone-200 dark:border-stone-800 bg-alabaster dark:bg-stone-950 rounded-2xl p-4 space-y-3">
+</div><div class="mt-7 pt-6 border-t border-stone-200 dark:border-stone-800">
 <h4 class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-3">Published Boutique Stock (<span id="ownerStockCount">0</span> items)</h4>
-<div class="space-y-2 min-h-[300px] max-h-[60vh] overflow-y-auto pr-2" id="ownerStockList"></div>
+<div class="space-y-2 max-h-44 overflow-y-auto pr-1" id="ownerStockList"></div>
 </div></div></div>
-
-<div class="owner-portal-page hidden" id="ownerPortalPage-editproducts">
-  <div class="flex items-center gap-3 mb-4 pb-3 border-b border-stone-200 dark:border-stone-800">
-    <button class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-xs font-semibold hover:bg-stone-200" onclick="showOwnerPortalPage('home')" type="button"><i class="w-4 h-4" data-lucide="arrow-left"></i>Back</button>
-    <div><h4 class="font-serif text-xl font-semibold">Edit Uploaded Products</h4><p class="text-[11px] text-stone-500">Edit or delete products from one place.</p></div>
-  </div>
-  <section class="rounded-2xl border border-champagne-500/40 bg-alabaster dark:bg-stone-950 p-3 space-y-2">
-    <div class="flex items-center justify-between gap-2">
-      <div><h5 class="font-semibold text-sm">Uploaded Products <span class="text-[11px] font-normal text-stone-500">(<span id="ownerEditProductCount">0</span>)</span></h5></div>
-      <button type="button" onclick="refreshOwnerEditProducts()" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-[11px]">Refresh</button>
-    </div>
-    <input id="ownerEditProductSearch" type="search" oninput="renderOwnerEditProducts()" placeholder="Search product name, category or SKU..." class="w-full px-3 py-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-sm"/>
-    <div id="ownerEditProductsList" class="grid grid-cols-1 md:grid-cols-2 gap-2"><p class="text-xs text-stone-500">Your uploaded products will appear here.</p></div>
-    <div id="editProductFormHost" class="hidden border-t border-stone-200 dark:border-stone-700 pt-3"><div class="text-xs font-semibold mb-2">Edit Product Details</div></div>
-  </section>
-</div>
 </div>
 <!-- GLAMOUR CART & CHECKOUT: additive storefront feature -->
 <div class="fixed inset-0 z-[80] hidden bg-obsidian/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto" id="cartModal">
@@ -1864,6 +1878,7 @@
                     products = data.map(row => ({
                         ...row,
                         price: Number(row.price),
+                        trending: row.trending === undefined || row.trending === null ? undefined : (row.trending === true || row.trending === 'true' || row.trending === 1),
                         sizes: Array.isArray(row.sizes) ? row.sizes : ['S', 'M', 'L', 'XL']
                     }));
                     saveProductsCache();
@@ -1916,76 +1931,113 @@
         }
 
         // =====================================================================
-        // TRENDING ARRIVALS DOCK LOGIC
+        // SPLIT TRENDING SHOWCASES — owner-curated products
         // =====================================================================
+        let activeTrendingGarmentId = null;
+        let activeTrendingAccessoryId = null;
+
         function getTrendingProductIds() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEYS.TRENDING_IDS);
-                return raw ? JSON.parse(raw) : [];
-            } catch (_) {
-                return [];
-            }
+            let legacy = [];
+            try { legacy = JSON.parse(localStorage.getItem(STORAGE_KEYS.TRENDING_IDS) || '[]'); } catch (_) {}
+            return products.filter(p => p.trending === true || (p.trending === undefined && legacy.includes(p.id))).map(p => p.id);
         }
 
         function setProductTrendingFlag(productId, isTrending) {
             const current = new Set(getTrendingProductIds());
-            if (isTrending) {
-                current.add(productId);
-            } else {
-                current.delete(productId);
-            }
+            if (isTrending) current.add(productId); else current.delete(productId);
             localStorage.setItem(STORAGE_KEYS.TRENDING_IDS, JSON.stringify([...current]));
+            products = products.map(p => String(p.id) === String(productId) ? { ...p, trending: !!isTrending } : p);
+        }
+
+        function getTrendingProductsByType(type) {
+            const ids = new Set(getTrendingProductIds());
+            return products.filter(p => ids.has(p.id) && (type === 'accessories' ? p.category === 'Accessories' : p.category !== 'Accessories'));
         }
 
         function renderTrendingDock() {
-            const dockList = document.getElementById('trendingDockList');
-            if (!dockList) return;
+            const garments = getTrendingProductsByType('garments');
+            const accessories = getTrendingProductsByType('accessories');
+            renderTrendingGarments(garments);
+            renderTrendingAccessories(accessories);
+        }
 
-            const pinnedIds = getTrendingProductIds();
-            let trendingItems = products.filter(p => pinnedIds.includes(p.id));
-            if (trendingItems.length === 0) {
-                trendingItems = products.slice(0, 8);
+        function renderTrendingGarments(items) {
+            const rail = document.getElementById('trendingGarmentsRail');
+            const name = document.getElementById('trendingGarmentName');
+            const price = document.getElementById('trendingGarmentPrice');
+            if (!rail) return;
+            if (!items.length) {
+                rail.innerHTML = '<div class="w-full text-center text-xs text-stone-500 dark:text-stone-400 py-10">No garments featured yet. The owner can mark garments as Trending in Product &amp; Stock Management.</div>';
+                if (name) name.textContent = 'No featured garment';
+                if (price) price.textContent = '';
+                activeTrendingGarmentId = null;
+                return;
             }
+            if (!items.some(p => String(p.id) === String(activeTrendingGarmentId))) activeTrendingGarmentId = items[0].id;
+            rail.innerHTML = items.map(product => `
+                <button type="button" class="trend-rail-card ${String(product.id) === String(activeTrendingGarmentId) ? 'is-active' : ''}" onclick="selectTrendingGarment('${product.id}')" aria-label="Select ${escapeHtml(product.name)}">
+                  <span class="trend-hanger"><img src="${escapeHtml(product.image || '')}" alt="${escapeHtml(product.name)}" loading="lazy" onerror="this.src='https://placehold.co/320x400/f4f2ed/141413?text=Garment'"></span>
+                  <span class="trend-item-name block">${escapeHtml(product.name)}</span><span class="trend-item-price block">${formatINR(product.price)}</span>
+                </button>`).join('');
+            const selected = items.find(p => String(p.id) === String(activeTrendingGarmentId)) || items[0];
+            if (name) name.textContent = selected.name;
+            if (price) price.textContent = formatINR(selected.price);
+        }
 
-            dockList.innerHTML = trendingItems.map(product => {
-                const isFav = isProductFavorited(product.id);
-                return `
-                    <div class="w-56 sm:w-60 shrink-0 bg-alabaster dark:bg-stone-950 rounded-2xl border border-champagne-500/25 overflow-hidden flex flex-col justify-between group hover:border-champagne-500/70 transition-all">
-                        <div>
-                            <div onclick="openProductDetail('${product.id}')" class="relative aspect-[4/4] w-full overflow-hidden cursor-pointer bg-white dark:bg-stone-900">
-                                <img src="${product.image}"
-                                     alt="${escapeHtml(product.name)}"
-                                     loading="lazy"
-                                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                                     onerror="this.src='https://placehold.co/400x400/f4f2ed/141413?text=New+Arrival'">
-                                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-obsidian/85 text-champagne-200">
-                                    Trending
-                                </span>
-                                <button type="button"
-                                        onclick="event.stopPropagation(); toggleFavoriteProduct('${product.id}')"
-                                        title="${isFav ? 'Remove from Favorites' : 'Save to Favorites'}"
-                                        class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/90 dark:bg-stone-900/90 border border-stone-200 dark:border-stone-700 flex items-center justify-center shadow-xs hover:scale-110 transition-transform">
-                                    <i data-lucide="heart" class="w-3.5 h-3.5 ${isFav ? 'fill-rose-500 text-rose-500' : 'text-stone-600 dark:text-stone-300'}"></i>
-                                </button>
-                            </div>
-                            <div onclick="openProductDetail('${product.id}')" class="p-3 cursor-pointer">
-                                <p class="text-[10px] font-semibold uppercase tracking-wider text-champagne-600 dark:text-champagne-200 truncate">
-                                    ${escapeHtml(product.category)}${product.subcategory ? ' • ' + escapeHtml(product.subcategory) : ''}
-                                </p>
-                                <h3 class="text-xs font-semibold text-obsidian dark:text-stone-100 truncate mt-0.5">
-                                    ${escapeHtml(product.name)}
-                                </h3>
-                                <p class="text-sm font-bold text-obsidian dark:text-stone-100 mt-1">${formatINR(product.price)}</p>
-                            </div>
-                        </div>
-                        <div class="px-3 pb-3">
-                            ${product.category === 'Accessories' ? '' : `<button onclick="launchZeroApiTryOn('${product.id}')" class="w-full py-2 px-2.5 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-[11px] font-semibold transition-all flex items-center justify-center gap-1.5"><i data-lucide="sparkles" class="w-3 h-3 text-champagne-200"></i>Try On Free</button>`}
-                        </div>
-                    </div>
-                `;
-            }).join('');
+        function selectTrendingGarment(productId) {
+            activeTrendingGarmentId = productId;
+            renderTrendingGarments(getTrendingProductsByType('garments'));
+        }
 
-            lucide.createIcons();
+        function moveTrendingGarment(direction) {
+            const items = getTrendingProductsByType('garments');
+            if (!items.length) return;
+            let index = items.findIndex(p => String(p.id) === String(activeTrendingGarmentId));
+            index = (index + direction + items.length) % items.length;
+            selectTrendingGarment(items[index].id);
+        }
+
+        function openSelectedTrendingGarment() {
+            if (activeTrendingGarmentId) openProductDetail(activeTrendingGarmentId);
+        }
+
+        function renderTrendingAccessories(items) {
+            const hero = document.getElementById('trendingAccessoryHero');
+            const picker = document.getElementById('trendingAccessoryPicker');
+            const name = document.getElementById('trendingAccessoryName');
+            const category = document.getElementById('trendingAccessoryCategory');
+            const price = document.getElementById('trendingAccessoryPrice');
+            if (!hero || !picker) return;
+            if (!items.length) {
+                hero.innerHTML = '<div class="text-center text-white/70 text-xs px-4">No accessories featured yet.</div>';
+                picker.innerHTML = '';
+                if (name) name.textContent = 'The details matter.';
+                if (category) category.textContent = 'The owner can feature watches, belts and wallets from the Owner Portal.';
+                if (price) price.textContent = '';
+                activeTrendingAccessoryId = null;
+                return;
+            }
+            if (!items.some(p => String(p.id) === String(activeTrendingAccessoryId))) activeTrendingAccessoryId = items[0].id;
+            const selected = items.find(p => String(p.id) === String(activeTrendingAccessoryId)) || items[0];
+            hero.innerHTML = `<img src="${escapeHtml(selected.image || '')}" alt="${escapeHtml(selected.name)}" onerror="this.src='https://placehold.co/600x600/481019/ffffff?text=GLAMOUR'">`;
+            picker.innerHTML = items.map(p => `<button type="button" class="trend-accessory-thumb ${String(p.id) === String(selected.id) ? 'active' : ''}" onclick="selectTrendingAccessory('${p.id}')" title="${escapeHtml(p.name)}"><img src="${escapeHtml(p.image || '')}" alt="${escapeHtml(p.name)}" loading="lazy"></button>`).join('');
+            if (name) name.textContent = selected.name;
+            if (category) category.textContent = `${selected.category}${selected.subcategory ? ' · ' + selected.subcategory : ''}`;
+            if (price) price.textContent = formatINR(selected.price);
+        }
+
+        function selectTrendingAccessory(productId) {
+            activeTrendingAccessoryId = productId;
+            renderTrendingAccessories(getTrendingProductsByType('accessories'));
+        }
+
+        function openSelectedTrendingAccessory() {
+            if (activeTrendingAccessoryId) openProductDetail(activeTrendingAccessoryId);
+        }
+
+        function scrollTrendingDock(direction) {
+            const rail = document.getElementById('trendingGarmentsRail');
+            if (rail) rail.scrollBy({ left: direction * 280, behavior: 'smooth' });
         }
 
         function observeProductImages() {
@@ -3924,17 +3976,6 @@
             showToast('Edit the product details, then select Save Changes.');
         }
 
-        function restorePublishProductFormLocation() {
-            const form = document.getElementById('publishStockForm');
-            const home = document.getElementById('publishStockFormHome');
-            if (form && home && form.parentElement !== home) home.appendChild(form);
-            const host = document.getElementById('editProductFormHost');
-            if (host && !host.querySelector('#publishStockForm')) {
-                host.innerHTML = '<div class="text-xs text-stone-500">Select Edit beside a product to open its form.</div>';
-                host.classList.add('hidden');
-            }
-        }
-
         function cancelProductEdit() {
             editingProductId = null;
             uploadedGarmentDataUrl = '';
@@ -3950,7 +3991,6 @@
             document.getElementById('publishProductBtn').innerHTML =
                 '<i data-lucide="plus-circle" class="w-4 h-4 text-champagne-200"></i> Publish Garment';
             updateOwnerSubcategoryOptions();
-            restorePublishProductFormLocation();
             lucide.createIcons();
         }
 
@@ -4001,7 +4041,7 @@
                         const productData = {
                             id: 'prod-' + Date.now() + '-' + i,
                             sku: 'ATL-' + Math.floor(100 + Math.random() * 900),
-                            name: title, category, subcategory,
+                            name: title, category, subcategory, trending: !!isTrending,
                             price, sizes: sizes.length ? sizes : ['One Size'], image: imageUrl,
                             description: `${description}\n[GLAMOUR_COLOR:${color}]${fabric ? `\n[GLAMOUR_FABRIC:${fabric}]` : ''}${fit ? `\n[GLAMOUR_FIT:${fit}]` : ''}${care ? `\n[GLAMOUR_CARE:${care}]` : ''}${mrp > price ? `\n[GLAMOUR_MRP:${mrp}]` : ''}`
                         };
@@ -4087,7 +4127,7 @@
                         const productData = {
                             id: 'prod-' + Date.now() + '-' + i,
                             sku: 'ATL-' + Math.floor(100 + Math.random() * 900),
-                            name, category, subcategory, price,
+                            name, category, subcategory, price, trending,
                             sizes: sizes.length ? sizes : ['One Size'], image,
                             description: `${description}${color ? `\n[GLAMOUR_COLOR:${color}]` : ''}${fabric ? `\n[GLAMOUR_FABRIC:${fabric}]` : ''}${fit ? `\n[GLAMOUR_FIT:${fit}]` : ''}${care ? `\n[GLAMOUR_CARE:${care}]` : ''}${mrp > price ? `\n[GLAMOUR_MRP:${mrp}]` : ''}`
                         };
@@ -4147,6 +4187,7 @@
                 const productData = {
                     name,
                     category,
+                    trending: !!isTrending,
                     subcategory,
                     price,
                     sizes,
@@ -4244,83 +4285,10 @@
             }
         }
 
-        async function refreshOwnerEditProducts() {
-            const list = document.getElementById('ownerEditProductsList');
-            if (list) list.innerHTML = '<p class="text-xs text-stone-500 p-3">Loading uploaded products...</p>';
-            try {
-                // Re-fetch from Supabase so this section does not depend on an old/empty page cache.
-                await loadProductsFromCloud();
-            } catch (err) {
-                console.error('Could not refresh Edit Uploaded Products:', err);
-            }
-            renderOwnerEditProducts();
-        }
-
-        function renderOwnerEditProducts() {
-            const list = document.getElementById('ownerEditProductsList');
-            const count = document.getElementById('ownerEditProductCount');
-            if (!list) return;
-            const query = (document.getElementById('ownerEditProductSearch')?.value || '').trim().toLowerCase();
-            const filtered = products.filter(p => {
-                const searchable = [p.name, p.category, p.subcategory, p.sku, p.id].join(' ').toLowerCase();
-                return !query || searchable.includes(query);
-            });
-            if (count) count.textContent = String(products.length);
-            if (!filtered.length) {
-                const message = products.length
-                    ? 'No products match your search. Clear the search box to see all uploaded products.'
-                    : 'No products were returned from the product database. Check the website connection and Supabase products table.';
-                list.innerHTML = `<div class="rounded-xl border border-dashed border-stone-300 dark:border-stone-700 p-6 text-center text-xs text-stone-500">${message}</div>`;
-                return;
-            }
-            list.innerHTML = filtered.map(p => `
-                <article class="flex items-center gap-2 p-2 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 min-w-0">
-                    <img src="${escapeHtml(p.image || '')}" alt="" class="w-11 h-12 object-cover rounded-md bg-stone-100 border border-stone-200 shrink-0">
-                    <div class="min-w-0 flex-1">
-                        <p class="text-xs font-semibold text-obsidian dark:text-stone-100 truncate">${escapeHtml(p.name || 'Untitled product')}</p>
-                        <p class="text-[10px] text-stone-500 truncate">${escapeHtml(p.category || '')}${p.subcategory ? ' › ' + escapeHtml(p.subcategory) : ''} · ${formatINR(p.price)}</p>
-                        <p class="text-[10px] text-stone-500 truncate">${escapeHtml(p.sku || '')}</p>
-                        <div class="flex items-center gap-1.5 mt-1.5">
-                          <button type="button" onclick="openProductFromEditSection('${encodeURIComponent(String(p.id))}')" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-obsidian text-white text-[10px] font-semibold"><i data-lucide="pencil" class="w-3 h-3"></i>Edit</button>
-                          <button type="button" onclick="deleteProductFromEditSection('${encodeURIComponent(String(p.id))}')" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300 text-[10px] font-semibold"><i data-lucide="trash-2" class="w-3 h-3"></i>Delete</button>
-                        </div>
-                    </div>
-                </article>
-            `).join('');
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function openProductFromEditSection(encodedProductId) {
-            if (!isOwnerUnlocked) { showToast('Unlock the Owner Portal first.'); return; }
-            const productId = decodeURIComponent(encodedProductId);
-            if (!products.some(p => String(p.id) === String(productId))) {
-                showToast('Could not find this product to edit.');
-                return;
-            }
-            const form = document.getElementById('publishStockForm');
-            const host = document.getElementById('editProductFormHost');
-            if (!form || !host) { showToast('The separate product editor could not be opened.'); return; }
-            host.classList.remove('hidden');
-            host.innerHTML = '<div class="text-xs font-semibold mb-2">Edit Product Details</div>';
-            host.appendChild(form);
-            showOwnerPortalPage('editproducts');
-            startProductEdit(productId);
-            form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }
-
-        async function deleteProductFromEditSection(encodedProductId) {
-            const productId = decodeURIComponent(encodedProductId);
-            const product = products.find(p => String(p.id) === String(productId));
-            if (!product) { showToast('Product not found.'); return; }
-            if (!window.confirm(`Delete "${product.name || 'this product'}" permanently? This cannot be undone.`)) return;
-            if (editingProductId && String(editingProductId) === String(productId)) cancelProductEdit();
-            await deleteProduct(productId);
-        }
-
         function renderOwnerStockList() {
             const list = document.getElementById('ownerStockList');
             const countEl = document.getElementById('ownerStockCount');
-            if (countEl) countEl.textContent = products.length;
+            countEl.textContent = products.length;
             const sizeOptions = products.reduce((sum, p) => sum + (Array.isArray(p.sizes) ? p.sizes.length : 0), 0);
             const departments = new Set(products.map(p => p.category).filter(Boolean)).size;
             const dashProducts = document.getElementById('ownerDashProducts');
@@ -4330,7 +4298,7 @@
             if (dashSizes) dashSizes.textContent = sizeOptions;
             if (dashDepartments) dashDepartments.textContent = departments;
 
-            if (list) list.innerHTML = products.map(p => `
+            list.innerHTML = products.map(p => `
                 <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-alabaster dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
                     <div class="flex items-center gap-3 min-w-0">
                         <img src="${p.image}" alt="" class="w-10 h-12 object-cover rounded-lg bg-white border border-stone-200 shrink-0">
@@ -4349,8 +4317,7 @@
                     </div>
                 </div>
             `).join('');
-            if (window.lucide) lucide.createIcons();
-            renderOwnerEditProducts();
+            lucide.createIcons();
         }
 
         function saveToCustomerWardrobe() {
@@ -4700,11 +4667,9 @@
 
         // Owner Portal single-page section navigation
         function showOwnerPortalPage(page) {
-            if (page !== 'editproducts' && editingProductId) cancelProductEdit();
-            else if (page !== 'editproducts') restorePublishProductFormLocation();
             const dashboard = document.getElementById('ownerPortalDashboard');
             const intro = dashboard ? dashboard.previousElementSibling : null;
-            const pages = document.querySelectorAll('.owner-portal-page');
+            const pages = document.querySelectorAll('#ownerModal .owner-portal-page');
             if (page === 'home') {
                 if (dashboard) dashboard.classList.remove('hidden');
                 if (intro) intro.classList.remove('hidden');
@@ -4713,7 +4678,6 @@
                 if (dashboard) dashboard.classList.add('hidden');
                 if (intro) intro.classList.add('hidden');
                 pages.forEach(panel => panel.classList.toggle('hidden', panel.id !== 'ownerPortalPage-' + page));
-                if (page === 'editproducts') refreshOwnerEditProducts();
             }
             const modal = document.getElementById('ownerModal');
             if (modal) modal.scrollTo({ top: 0, behavior: 'auto' });
