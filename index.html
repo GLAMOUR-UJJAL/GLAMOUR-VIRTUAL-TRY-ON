@@ -239,12 +239,18 @@
 .dark .trend-wardrobe-shell{background:linear-gradient(135deg,#211f1c 0%,#11100f 100%)}
 .trend-rail{position:relative;display:flex;align-items:flex-end;gap:clamp(10px,2vw,24px);min-height:260px;padding:36px 26px 22px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#c5a059 transparent}
 .trend-rail:before{content:"";position:absolute;left:22px;right:22px;top:43px;height:5px;border-radius:8px;background:linear-gradient(90deg,#827c72,#d6c8ad,#827c72);box-shadow:0 3px 5px #0002}
-.trend-rail-card{position:relative;z-index:1;flex:0 0 clamp(112px,16vw,168px);scroll-snap-align:center;text-align:center;cursor:pointer;padding-top:14px}
+.trend-rail-card{position:relative;z-index:1;flex:0 0 clamp(112px,16vw,168px);scroll-snap-align:center;text-align:center;cursor:pointer;padding-top:14px;transition:opacity .35s ease,transform .35s ease}
 .trend-rail-card:before{content:"";position:absolute;top:0;left:50%;width:2px;height:24px;background:#8e8577;transform:translateX(-50%)}
 .trend-hanger{position:relative;margin:0 auto 8px;width:100%;height:174px;display:flex;align-items:flex-end;justify-content:center}
 .trend-hanger:before{content:"";position:absolute;top:10px;left:50%;width:25px;height:16px;border:2px solid #a99b83;border-bottom:0;border-radius:16px 16px 0 0;transform:translateX(-50%)}
 .trend-hanger img{width:100%;height:150px;object-fit:contain;filter:drop-shadow(0 9px 8px #0002);transition:transform .35s ease}
 .trend-rail-card:hover .trend-hanger img{transform:translateY(-7px) scale(1.05)}
+.trend-rail-card:focus-visible,.trend-accessory-thumb:focus-visible{outline:3px solid #e8c77e;outline-offset:4px}
+.trend-wardrobe-info>*{animation:trendInfoIn .45s ease both}
+.trend-accessory-product img{animation:trendProductIn .65s cubic-bezier(.2,.75,.25,1) both,trendFloat 5s ease-in-out .65s infinite}
+.trend-accessory-copy>*{animation:trendInfoIn .55s ease both}
+@keyframes trendProductIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes trendInfoIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 .trend-rail-card.is-active .trend-hanger img{transform:translateY(-8px) scale(1.08)}
 .trend-rail-card .trend-item-name{font-size:11px;font-weight:700;color:#29251f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dark .trend-rail-card .trend-item-name{color:#f5eee2}
@@ -262,6 +268,55 @@
 .trend-accessory-thumb.active{border-color:#e8c77e;transform:scale(1.08)}
 .trend-accessory-thumb img{width:100%;height:100%;object-fit:contain}
 @media(max-width:640px){.trend-rail{min-height:220px;padding:32px 14px 18px}.trend-hanger{height:142px}.trend-hanger img{height:122px}.trend-accessory-stage{min-height:430px}.trend-accessory-copy{padding:24px 20px;max-width:68%}.trend-accessory-product{left:17%;right:22%;top:62%;height:56%}.trend-accessory-picker{right:8px;top:58%;gap:7px}.trend-accessory-thumb{width:44px;height:44px}}
+
+
+/* Trending garments: left-side animated preview + right-side hover cards */
+.trend-garment-showcase{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.9fr);gap:clamp(16px,3vw,34px);padding:22px 24px 24px;align-items:stretch}
+.trend-garment-preview{position:relative;min-height:440px;overflow:hidden;border-radius:24px;background:radial-gradient(circle at 50% 35%,#fff 0%,#f4eee4 58%,#e7ddcf 100%);border:1px solid #c5a05955;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.dark .trend-garment-preview{background:radial-gradient(circle at 50% 35%,#3a342c 0%,#211f1c 65%,#151311 100%)}
+.trend-garment-preview:before{content:'GLAMOUR';position:absolute;z-index:-1;left:50%;top:45%;transform:translate(-50%,-50%);font-size:clamp(58px,10vw,130px);font-weight:900;letter-spacing:-.08em;color:#8c6a3210;white-space:nowrap}
+.trend-garment-preview-image{position:absolute;inset:18px 18px 86px;display:flex;align-items:center;justify-content:center}
+.trend-garment-preview-image img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 22px 18px #0002);animation:garmentPreviewSlide .72s cubic-bezier(.2,.75,.25,1) both}
+@keyframes garmentPreviewSlide{from{opacity:0;transform:translateX(-34px) scale(.96);filter:blur(5px) drop-shadow(0 22px 18px #0002)}to{opacity:1;transform:translateX(0) scale(1);filter:blur(0) drop-shadow(0 22px 18px #0002)}}
+.trend-garment-preview-caption{position:absolute;left:22px;right:22px;bottom:20px;display:flex;flex-direction:column;gap:4px;color:#29251f}
+.dark .trend-garment-preview-caption{color:#f5eee2}
+.trend-garment-preview-caption span{font-size:9px;letter-spacing:.2em;font-weight:800;color:#9a773e}
+.trend-garment-preview-caption strong{font-family:Georgia,serif;font-size:clamp(20px,2.5vw,30px);line-height:1.1}
+.trend-garment-preview-caption small{font-size:13px;font-weight:800;color:#9a773e}
+.trend-garment-card-list{position:relative;min-height:440px;height:440px;overflow:visible;isolation:isolate;perspective:1100px}
+.trend-garment-popup-card{--fan-x:0px;--fan-y:0px;--fan-angle:0deg;position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:stretch;gap:10px;width:clamp(150px,62%,205px);height:310px;padding:12px;border:1px solid #c5a05966;border-radius:18px;background:linear-gradient(155deg,#fffdf9 0%,#f4eee5 100%);text-align:left;color:#29251f;cursor:pointer;box-shadow:0 12px 28px #34271925;transform:translate(calc(-50% + var(--fan-x)),calc(-50% + var(--fan-y))) rotate(var(--fan-angle));transform-origin:50% 88%;transition:transform .62s cubic-bezier(.2,.8,.2,1),background .32s,border-color .32s,box-shadow .32s;will-change:transform}
+.dark .trend-garment-popup-card{background:linear-gradient(155deg,#38332b 0%,#211f1c 100%);color:#f5eee2;border-color:#c5a05966}
+.trend-garment-popup-card:hover{z-index:1000!important;transform:translate(calc(-50% + var(--fan-x)),calc(-50% + var(--fan-y))) rotate(var(--fan-angle)) scale(.96);border-color:#c5a059;background:#fff;box-shadow:0 8px 20px #34271930}
+.trend-garment-popup-card.is-active{border-color:#c5a059;box-shadow:0 14px 30px #34271930}
+.dark .trend-garment-popup-card:hover,.dark .trend-garment-popup-card.is-active{background:#393329}
+.trend-garment-card-number{font-size:10px;font-weight:800;color:#a18454;letter-spacing:.12em}
+.trend-garment-card-image{flex:1;min-height:0;width:100%;border-radius:12px;background:#eee8de;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.trend-garment-card-image img{width:100%;height:100%;object-fit:contain;transition:transform .45s ease}
+.trend-garment-popup-card:hover .trend-garment-card-image img,.trend-garment-popup-card.is-active .trend-garment-card-image img{transform:scale(1.08)}
+.trend-garment-card-copy{min-width:0;display:flex;flex-direction:column;gap:5px}
+.trend-garment-card-copy strong{font-size:12px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trend-garment-card-copy small{font-size:11px;font-weight:800;color:#9a773e}
+.trend-garment-card-arrow{position:absolute;right:12px;top:10px;font-size:17px;color:#a18454;transition:transform .3s}
+.trend-garment-popup-card:hover .trend-garment-card-arrow,.trend-garment-popup-card.is-active .trend-garment-card-arrow{transform:translate(3px,-3px)}
+.trend-garment-empty{padding:24px;text-align:center;color:#777;font-size:12px}
+.trend-garment-preview-empty{padding:40px;text-align:center;color:#8b7a62;font-size:13px}
+@media(max-width:760px){.trend-garment-showcase{grid-template-columns:1fr;padding:14px;gap:14px}.trend-garment-preview{min-height:360px}.trend-garment-card-list{min-height:350px;height:350px}.trend-garment-popup-card{width:clamp(142px,48%,180px);height:260px;padding:10px}}
+@media(prefers-reduced-motion:reduce){.trend-garment-preview-image img,.trend-garment-popup-card,.trend-garment-card-image img{animation:none!important;transition:none!important}}
+
+
+/* Accessories collection is a separate in-page view; the site header stays visible. */
+main.accessories-page-mode > :not(#accessoriesCollectionPageHeader):not(#trendingAccessoriesSection):not(#catalogSection){display:none!important}
+main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!important}
+.trend-accessory-showcase .trend-garment-preview{min-height:440px}
+.trend-accessory-showcase .trend-garment-card-list{min-height:440px;height:440px}
+.trend-accessory-fan-card{--fan-x:0px;--fan-y:0px;--fan-angle:0deg;position:absolute;left:50%;top:50%;display:flex;flex-direction:column;gap:10px;width:clamp(150px,62%,205px);height:310px;padding:12px;border:1px solid #c5a05966;border-radius:18px;background:linear-gradient(155deg,#fffdf9 0%,#f4eee5 100%);color:#29251f;text-align:left;box-shadow:0 12px 28px #34271925;transform:translate(calc(-50% + var(--fan-x)),calc(-50% + var(--fan-y))) rotate(var(--fan-angle));transform-origin:50% 88%;transition:transform .62s cubic-bezier(.2,.8,.2,1),background .32s,border-color .32s,box-shadow .32s;cursor:pointer;will-change:transform}
+.dark .trend-accessory-fan-card{background:linear-gradient(155deg,#38332b 0%,#211f1c 100%);color:#f5eee2}
+.trend-accessory-fan-card:hover{z-index:1000!important;transform:translate(calc(-50% + var(--fan-x)),calc(-50% + var(--fan-y))) rotate(var(--fan-angle)) scale(.96);border-color:#c5a059;box-shadow:0 8px 20px #34271930}
+.trend-accessory-fan-card.is-active{border-color:#c5a059;box-shadow:0 14px 30px #34271930}
+.trend-accessory-fan-card .trend-garment-card-image{flex:1;min-height:0;width:100%;border-radius:12px;background:#eee8de;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.trend-accessory-fan-card .trend-garment-card-image img{width:100%;height:100%;object-fit:contain;transition:transform .45s ease}
+.trend-accessory-fan-card:hover .trend-garment-card-image img,.trend-accessory-fan-card.is-active .trend-garment-card-image img{transform:scale(1.08)}
+@media(max-width:760px){.trend-accessory-showcase .trend-garment-preview{min-height:360px}.trend-accessory-showcase .trend-garment-card-list{min-height:350px;height:350px}.trend-accessory-fan-card{width:clamp(142px,48%,180px);height:260px;padding:10px}}
 
 </style>
 </head>
@@ -348,7 +403,7 @@
 </div>
 <div class="hidden mt-2 p-3 rounded-xl bg-white/95 dark:bg-stone-900 border border-champagne-500/30 shadow-sm" id="catalogFilterPanel">
 <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
-<select aria-label="Filter by colour" class="min-w-0 px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs" id="catalogColorFilter" onchange="renderCatalog()"><option value="">All Colours</option><option>Black</option><option>White</option><option>Red</option><option>Blue</option><option>Green</option><option>Yellow</option><option>Pink</option><option>Purple</option><option>Brown</option><option>Grey</option><option>Orange</option><option>Multicolour</option></select>
+<select aria-label="Filter by colour" class="min-w-0 px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs" id="catalogColorFilter" onchange="renderCatalog()"><option value="">All Colours</option><option>Black</option><option>White</option><option>Navy</option><option>Blue</option><option>Sky Blue</option><option>Red</option><option>Maroon</option><option>Green</option><option>Olive</option><option>Yellow</option><option>Mustard</option><option>Pink</option><option>Rose Pink</option><option>Purple</option><option>Lavender</option><option>Brown</option><option>Beige</option><option>Cream</option><option>Tan</option><option>Grey</option><option>Charcoal</option><option>Orange</option><option>Peach</option><option>Teal</option><option>Turquoise</option><option>Burgundy</option><option>Multicolour</option><option>Metallic Gold</option><option>Rose Gold</option><option>Metallic Silver</option><option>Platinum</option><option>Champagne Gold</option><option>Bronze</option><option>Copper</option><option>Gunmetal</option><option>Chrome</option><option>Pewter</option><option>Brass</option><option>Antique Gold</option><option>Antique Silver</option><option>Metallic Black</option><option>Metallic Blue</option><option>Metallic Green</option><option>Metallic Red</option><option>Metallic Purple</option><option>Matte Black</option><option>Matte White</option><option>Matte Grey</option><option>Matte Red</option><option>Matte Blue</option><option>Matte Navy</option><option>Matte Green</option><option>Matte Olive</option><option>Matte Pink</option><option>Matte Purple</option><option>Matte Brown</option><option>Matte Beige</option><option>Matte Gold</option><option>Matte Silver</option><option>Glossy Black</option><option>Glossy White</option><option>Satin Gold</option><option>Satin Silver</option><option>Pearl White</option><option>Pearl Pink</option><option>Iridescent</option><option>Holographic</option><option>Brushed Gold</option><option>Brushed Silver</option><option>Metallic Matte</option></select>
 <select aria-label="Filter by size" class="min-w-0 px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs" id="catalogSizeFilter" onchange="renderCatalog()"><option value="">All Sizes</option><option>XS</option><option>S</option><option>M</option><option>L</option><option>XL</option><option>XXL</option><option>Free Size</option></select>
 <select aria-label="Filter by fabric" class="min-w-0 px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs" id="catalogFabricFilter" onchange="renderCatalog()"><option value="">All Fabrics</option></select>
 <select aria-label="Filter by garment type" class="min-w-0 px-2 py-2 rounded-lg bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs" id="catalogGarmentTypeFilter" onchange="renderCatalog()"><option value="">All Garment Types</option></select>
@@ -466,23 +521,33 @@
     </div>
     <span class="text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full bg-white/80 dark:bg-stone-800 border border-champagne-500/40 text-champagne-600 dark:text-champagne-200">Wardrobe Rail</span>
   </div>
-  <div class="trend-rail" id="trendingGarmentsRail"><div class="w-full text-center text-xs text-stone-500 py-10">Loading featured garments…</div></div>
+  <div class="trend-garment-showcase">
+    <div class="trend-garment-preview" id="trendingGarmentPreview"><div class="trend-garment-preview-empty">Loading featured garments…</div></div>
+    <div class="trend-garment-card-list" id="trendingGarmentsRail" aria-label="Featured garments"><div class="text-center text-xs text-stone-500 py-10">Loading featured garments…</div></div>
+  </div>
   <div class="trend-wardrobe-info" id="trendingGarmentInfo">
     <div><p class="text-[10px] uppercase tracking-wider text-stone-500 dark:text-stone-400">Selected garment</p><p class="font-serif text-lg text-obsidian dark:text-white" id="trendingGarmentName">Explore the rail</p><p class="text-sm font-semibold text-champagne-600 dark:text-champagne-200" id="trendingGarmentPrice"></p></div>
     <div class="flex gap-2"><button type="button" onclick="moveTrendingGarment(-1)" class="px-3 py-2 rounded-xl border border-champagne-500/40 text-xs font-semibold">Previous</button><button type="button" onclick="openSelectedTrendingGarment()" class="px-4 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold">View Product</button><button type="button" onclick="moveTrendingGarment(1)" class="px-3 py-2 rounded-xl border border-champagne-500/40 text-xs font-semibold">Next</button></div>
   </div>
 </section>
-<!-- TRENDING ACCESSORIES: PREMIUM PRODUCT SPOTLIGHT -->
+<!-- SAME-WINDOW ACCESSORIES COLLECTION PAGE HEADER -->
+<section id="accessoriesCollectionPageHeader" class="hidden mb-6 rounded-3xl border border-champagne-500/30 bg-white/90 dark:bg-stone-900/90 p-5 sm:p-7 shadow-sm">
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div><p class="text-[10px] uppercase tracking-[.24em] text-champagne-600 dark:text-champagne-200 font-bold">GLAMOUR AI COLLECTION</p><h2 class="font-serif text-3xl sm:text-4xl mt-1">All Accessories</h2><p class="text-xs text-stone-500 dark:text-stone-400 mt-2">Explore trending picks, watches, belts and wallets in one place.</p></div>
+    <button type="button" onclick="closeAccessoriesCollectionPage()" class="px-5 py-3 rounded-xl bg-obsidian text-white text-xs font-semibold shadow-sm hover:bg-stone-800">← Back to Boutique</button>
+  </div>
+</section>
+<!-- TRENDING ACCESSORIES: INTERACTIVE FAN CARDS -->
 <section class="mb-10" id="trendingAccessoriesSection">
-  <div class="flex items-end justify-between gap-3 mb-4 px-1">
-    <div><p class="text-[10px] font-bold uppercase tracking-[.22em] text-champagne-600 dark:text-champagne-200">The finishing touch</p><h2 class="font-serif text-2xl sm:text-3xl text-obsidian dark:text-stone-50 mt-1">Trending Accessories</h2><p class="text-xs text-stone-500 dark:text-stone-400 mt-1">A spotlight on the accessories everyone is noticing</p></div>
-    <span class="text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full bg-champagne-100 dark:bg-stone-800 text-obsidian dark:text-champagne-200 border border-champagne-500/30">Featured edit</span>
+  <div class="flex items-end justify-between gap-3 mb-4 px-1 flex-wrap">
+    <div><p class="text-[10px] font-bold uppercase tracking-[.22em] text-champagne-600 dark:text-champagne-200">The finishing touch</p><h2 class="font-serif text-2xl sm:text-3xl text-obsidian dark:text-stone-50 mt-1">Trending Accessories</h2><p class="text-xs text-stone-500 dark:text-stone-400 mt-1">Explore featured watches, belts and wallets</p></div>
+    <button type="button" onclick="openAccessoriesCollectionPage()" class="px-4 py-2.5 rounded-xl bg-obsidian text-white text-xs font-semibold hover:bg-stone-800 transition-colors">Shop All Accessories →</button>
   </div>
-  <div class="trend-accessory-stage shadow-xl" id="trendingAccessoriesStage">
-    <div class="trend-accessory-copy"><p class="text-[10px] uppercase tracking-[.25em] text-amber-200">GLAMOUR selection</p><h3 class="font-serif text-3xl sm:text-4xl leading-tight mt-3" id="trendingAccessoryName">The details matter.</h3><p class="text-xs text-white/70 mt-3" id="trendingAccessoryCategory">Discover the featured collection</p><p class="text-xl font-semibold mt-5" id="trendingAccessoryPrice"></p><button type="button" onclick="openSelectedTrendingAccessory()" class="mt-5 px-5 py-3 rounded-xl bg-amber-200 text-stone-950 text-xs font-bold hover:bg-white transition-colors">Explore Product</button></div>
-    <div class="trend-accessory-product" id="trendingAccessoryHero"><div class="text-white/60 text-xs">Loading accessories…</div></div>
-    <div class="trend-accessory-picker" id="trendingAccessoryPicker" aria-label="Choose a featured accessory"></div>
+  <div class="trend-garment-showcase trend-accessory-showcase">
+    <div class="trend-garment-preview" id="trendingAccessoryHero"><div class="trend-garment-preview-empty">Loading featured accessories…</div></div>
+    <div class="trend-garment-card-list" id="trendingAccessoryPicker" aria-label="Featured accessory cards"><div class="text-center text-xs text-stone-500 py-10">Loading featured accessories…</div></div>
   </div>
+  <div class="trend-wardrobe-info"><div><p class="text-[10px] uppercase tracking-wider text-stone-500 dark:text-stone-400">Selected accessory</p><p class="font-serif text-lg text-obsidian dark:text-white" id="trendingAccessoryName">Explore the collection</p><p class="text-xs text-stone-500 dark:text-stone-400" id="trendingAccessoryCategory"></p><p class="text-sm font-semibold text-champagne-600 dark:text-champagne-200" id="trendingAccessoryPrice"></p></div><div class="flex gap-2"><button type="button" onclick="moveTrendingAccessory(-1)" class="px-3 py-2 rounded-xl border border-champagne-500/40 text-xs font-semibold">Previous</button><button type="button" onclick="openSelectedTrendingAccessory()" class="px-4 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold">View Product</button><button type="button" onclick="moveTrendingAccessory(1)" class="px-3 py-2 rounded-xl border border-champagne-500/40 text-xs font-semibold">Next</button></div></div>
 </section>
 <!-- PRODUCT DETAIL VIEW -->
 <section class="hidden mb-12 animate-fade-in" id="productDetailView">
@@ -829,7 +894,7 @@
 </a>
 <button class="py-3 px-4 rounded-xl bg-champagne-100 hover:bg-champagne-200 text-obsidian text-xs font-semibold transition-all flex items-center justify-center gap-2" id="shareCompositeBtn" onclick="shareCompositeImage()">
 <i class="w-4 h-4 text-champagne-600" data-lucide="share-2"></i>
-                        Share to AI Apps
+                        Share Image
                     </button>
 <button class="py-3 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-medium border border-white/20 transition-all flex items-center justify-center gap-2" onclick="downloadCompositeImage()">
 <i class="w-4 h-4" data-lucide="download"></i>
@@ -904,7 +969,12 @@
   <h4 class="text-sm font-semibold mb-2">Profile &amp; Try-On Photo</h4>
   <div class="flex items-center gap-4">
     <div class="w-20 h-24 rounded-xl overflow-hidden border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 shrink-0"><img id="profileCustomerPhotoPreview" alt="Customer profile photo" class="w-full h-full object-cover" src="https://placehold.co/200x260/f4f2ed/78716c?text=Your+Photo"></div>
-    <div class="min-w-0 flex-1"><input id="profileCustomerPhotoFile" type="file" accept="image/*" onchange="handleCustomerPhotoSelect(event)" class="block w-full text-xs text-stone-600 dark:text-stone-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-obsidian file:text-white cursor-pointer"><p class="text-[11px] text-stone-500 mt-2">Upload or change your photo here. It will be saved with your profile and used for virtual try-on.</p></div>
+    <div class="min-w-0 flex-1"><input id="profileCustomerPhotoFile" type="file" accept="image/*" onchange="handleCustomerPhotoSelect(event)" class="block w-full text-xs text-stone-600 dark:text-stone-300 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-obsidian file:text-white cursor-pointer"><p class="text-[11px] text-stone-500 mt-2">Upload or change your photo here. It will be saved with your profile and used for virtual try-on.</p>
+    <label class="mt-3 inline-flex items-center gap-2 text-xs font-medium text-stone-700 dark:text-stone-300 cursor-pointer">
+      <input id="customerAutoRemoveBackground" type="checkbox" class="w-4 h-4 rounded accent-obsidian" onchange="handleCustomerPhotoSelect({target:document.getElementById('profileCustomerPhotoFile')})">
+      Automatically remove photo background
+    </label>
+    <p id="customerBackgroundRemovalStatus" class="mt-1 text-[11px] text-stone-500" aria-live="polite">Optional. Original photo is kept as a backup.</p></div>
   </div>
 </div>
 <label class="block text-xs font-semibold mb-1.5" for="customerProfileNameInput">Full Name *</label>
@@ -1180,22 +1250,19 @@
 <div>
 <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Garment Colour *</label>
 <select class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian" id="prodColor" required="">
-<option disabled="" selected="" value="">Select garment colour</option>
-<option value="Black">Black</option>
-<option value="White">White</option>
-<option value="Navy">Navy</option>
-<option value="Blue">Blue</option>
-<option value="Red">Red</option>
-<option value="Green">Green</option>
-<option value="Yellow">Yellow</option>
-<option value="Pink">Pink</option>
-<option value="Purple">Purple</option>
-<option value="Brown">Brown</option>
-<option value="Beige">Beige</option>
-<option value="Grey">Grey</option>
-<option value="Orange">Orange</option>
-<option value="Maroon">Maroon</option>
-<option value="Multicolour">Multicolour</option>
+<option disabled="" selected="" value="">Select product colour / finish</option>
+<optgroup label="Classic Colours">
+<option value="Black">Black</option><option value="White">White</option><option value="Navy">Navy</option><option value="Blue">Blue</option><option value="Sky Blue">Sky Blue</option><option value="Red">Red</option><option value="Maroon">Maroon</option><option value="Green">Green</option><option value="Olive">Olive</option><option value="Yellow">Yellow</option><option value="Mustard">Mustard</option><option value="Pink">Pink</option><option value="Rose Pink">Rose Pink</option><option value="Purple">Purple</option><option value="Lavender">Lavender</option><option value="Brown">Brown</option><option value="Beige">Beige</option><option value="Cream">Cream</option><option value="Tan">Tan</option><option value="Grey">Grey</option><option value="Charcoal">Charcoal</option><option value="Orange">Orange</option><option value="Peach">Peach</option><option value="Teal">Teal</option><option value="Turquoise">Turquoise</option><option value="Burgundy">Burgundy</option><option value="Multicolour">Multicolour</option>
+</optgroup>
+<optgroup label="Metallic Colours">
+<option value="Metallic Gold">Metallic Gold</option><option value="Rose Gold">Rose Gold</option><option value="Metallic Silver">Metallic Silver</option><option value="Platinum">Platinum</option><option value="Champagne Gold">Champagne Gold</option><option value="Bronze">Bronze</option><option value="Copper">Copper</option><option value="Gunmetal">Gunmetal</option><option value="Chrome">Chrome</option><option value="Pewter">Pewter</option><option value="Brass">Brass</option><option value="Antique Gold">Antique Gold</option><option value="Antique Silver">Antique Silver</option><option value="Metallic Black">Metallic Black</option><option value="Metallic Blue">Metallic Blue</option><option value="Metallic Green">Metallic Green</option><option value="Metallic Red">Metallic Red</option><option value="Metallic Purple">Metallic Purple</option>
+</optgroup>
+<optgroup label="Matte Colours">
+<option value="Matte Black">Matte Black</option><option value="Matte White">Matte White</option><option value="Matte Grey">Matte Grey</option><option value="Matte Red">Matte Red</option><option value="Matte Blue">Matte Blue</option><option value="Matte Navy">Matte Navy</option><option value="Matte Green">Matte Green</option><option value="Matte Olive">Matte Olive</option><option value="Matte Pink">Matte Pink</option><option value="Matte Purple">Matte Purple</option><option value="Matte Brown">Matte Brown</option><option value="Matte Beige">Matte Beige</option><option value="Matte Gold">Matte Gold</option><option value="Matte Silver">Matte Silver</option>
+</optgroup>
+<optgroup label="Special Finishes">
+<option value="Glossy Black">Glossy Black</option><option value="Glossy White">Glossy White</option><option value="Satin Gold">Satin Gold</option><option value="Satin Silver">Satin Silver</option><option value="Pearl White">Pearl White</option><option value="Pearl Pink">Pearl Pink</option><option value="Iridescent">Iridescent</option><option value="Holographic">Holographic</option><option value="Brushed Gold">Brushed Gold</option><option value="Brushed Silver">Brushed Silver</option><option value="Metallic Matte">Metallic Matte</option>
+</optgroup>
 </select>
 <p class="mt-1.5 text-[11px] text-stone-500 dark:text-stone-400" id="prodColorDetectStatus">Colour will be detected automatically from the garment image. Please verify the suggestion.</p>
 <label class="mt-2 inline-flex items-center gap-2 text-xs text-stone-700 dark:text-stone-300 cursor-pointer">
@@ -1224,6 +1291,11 @@
 </div>
 <div class="flex items-center gap-3">
 <input accept="image/*" class="text-xs text-stone-600 dark:text-stone-300 file:mr-3 file:py-1.5 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-obsidian file:text-white hover:file:bg-stone-800 cursor-pointer" id="prodImageFile" onchange="handleFileUploadPreview(event)" type="file"/>
+<label class="mt-3 inline-flex items-center gap-2 text-xs font-medium text-stone-700 dark:text-stone-300 cursor-pointer">
+  <input id="ownerAutoRemoveBackground" type="checkbox" class="w-4 h-4 rounded accent-obsidian" onchange="handleFileUploadPreview({target:document.getElementById('prodImageFile')})"/>
+  Automatically remove photo background
+</label>
+<p id="ownerBackgroundRemovalStatus" class="mt-1 text-[11px] text-stone-500" aria-live="polite">Optional. Original product photo is kept as a backup.</p>
 </div>
 <input class="w-full px-3.5 py-2 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-xs text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian" id="prodImageUrl" onchange="detectGarmentColorFromUrl(this.value)" placeholder="Or paste image URL (https://...)" type="url"/>
 <div class="hidden pt-1" id="uploadPreviewContainer">
@@ -1599,6 +1671,34 @@
         let mySizeFilterEnabled = true;
         let currentCustomer = null;
         let pendingCustomerPhotoDataUrl = '';
+        let originalCustomerPhotoDataUrl = '';
+        let originalUploadedGarmentDataUrl = '';
+        let backgroundRemovalModulePromise = null;
+
+        async function removeImageBackground(file) {
+            if (!backgroundRemovalModulePromise) {
+                backgroundRemovalModulePromise = import('https://esm.sh/@imgly/background-removal@1.7.0')
+                    .then(module => module.default || module.removeBackground)
+                    .then(fn => {
+                        if (typeof fn !== 'function') throw new Error('Background removal engine unavailable');
+                        return fn;
+                    });
+            }
+            const removeBackground = await backgroundRemovalModulePromise;
+            return await removeBackground(file, {
+                model: 'isnet_quint8',
+                output: { format: 'image/png', type: 'foreground' }
+            });
+        }
+
+        function fileToDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = () => reject(reader.error || new Error('Could not read image'));
+                reader.readAsDataURL(file);
+            });
+        }
         let pendingTryOnProductId = null;
         let pendingFavoriteProductId = null;
         let uploadedGarmentDataUrl = '';
@@ -1968,28 +2068,40 @@
 
         function renderTrendingGarments(items) {
             const rail = document.getElementById('trendingGarmentsRail');
+            const preview = document.getElementById('trendingGarmentPreview');
             const name = document.getElementById('trendingGarmentName');
             const price = document.getElementById('trendingGarmentPrice');
-            if (!rail) return;
+            if (!rail || !preview) return;
             if (!items.length) {
-                rail.innerHTML = '<div class="w-full text-center text-xs text-stone-500 dark:text-stone-400 py-10">No garments featured yet. The owner can mark garments as Trending in Product &amp; Stock Management.</div>';
+                rail.innerHTML = '<div class="trend-garment-empty">No garments featured yet. The owner can mark garments as Trending in Product &amp; Stock Management.</div>';
+                preview.innerHTML = '<div class="trend-garment-preview-empty">Your featured garment preview will appear here</div>';
                 if (name) name.textContent = 'No featured garment';
                 if (price) price.textContent = '';
                 activeTrendingGarmentId = null;
                 return;
             }
             if (!items.some(p => String(p.id) === String(activeTrendingGarmentId))) activeTrendingGarmentId = items[0].id;
-            rail.innerHTML = items.map(product => `
-                <button type="button" class="trend-rail-card ${String(product.id) === String(activeTrendingGarmentId) ? 'is-active' : ''}" onclick="selectTrendingGarment('${product.id}')" aria-label="Select ${escapeHtml(product.name)}">
-                  <span class="trend-hanger"><img src="${escapeHtml(product.image || '')}" alt="${escapeHtml(product.name)}" loading="lazy" onerror="this.src='https://placehold.co/320x400/f4f2ed/141413?text=Garment'"></span>
-                  <span class="trend-item-name block">${escapeHtml(product.name)}</span><span class="trend-item-price block">${formatINR(product.price)}</span>
-                </button>`).join('');
             const selected = items.find(p => String(p.id) === String(activeTrendingGarmentId)) || items[0];
+            const fanCenter = (items.length - 1) / 2;
+            rail.innerHTML = items.map((product, index) => {
+                const offset = index - fanCenter;
+                const spread = Math.min(31, 310 / Math.max(items.length - 1, 1));
+                const angle = Math.max(-34, Math.min(34, offset * (items.length > 7 ? 5 : 9)));
+                const isActive = String(product.id) === String(activeTrendingGarmentId);
+                return `<button type="button" class="trend-garment-popup-card ${isActive ? 'is-active' : ''}" style="--fan-x:${(offset * spread).toFixed(1)}px;--fan-y:${(Math.abs(offset) * 2.5).toFixed(1)}px;--fan-angle:${angle.toFixed(1)}deg;z-index:${index + 1}" onmouseenter="selectTrendingGarment('${product.id}')" onfocus="selectTrendingGarment('${product.id}')" onclick="selectTrendingGarment('${product.id}')" aria-label="Preview ${escapeHtml(product.name)}">
+                  <span class="trend-garment-card-number">${String(index + 1).padStart(2,'0')} / ${String(items.length).padStart(2,'0')}</span>
+                  <span class="trend-garment-card-image"><img src="${escapeHtml(product.image || '')}" alt="${escapeHtml(product.name)}" loading="lazy" onerror="this.src='https://placehold.co/160x180/f4f2ed/141413?text=GLAMOUR'"></span>
+                  <span class="trend-garment-card-copy"><strong>${escapeHtml(product.name)}</strong><small>${formatINR(product.price)}</small></span>
+                  <span class="trend-garment-card-arrow" aria-hidden="true">↗</span>
+                </button>`;
+            }).join('');
+            preview.innerHTML = `<div class="trend-garment-preview-image"><img key="${escapeHtml(String(selected.id))}" src="${escapeHtml(selected.image || '')}" alt="${escapeHtml(selected.name)}" onerror="this.src='https://placehold.co/700x850/f4f2ed/141413?text=GLAMOUR+GARMENT'"></div><div class="trend-garment-preview-caption"><span>GLAMOUR FEATURED PIECE</span><strong>${escapeHtml(selected.name)}</strong><small>${formatINR(selected.price)}</small></div>`;
             if (name) name.textContent = selected.name;
             if (price) price.textContent = formatINR(selected.price);
         }
 
         function selectTrendingGarment(productId) {
+            if (String(activeTrendingGarmentId) === String(productId)) return;
             activeTrendingGarmentId = productId;
             renderTrendingGarments(getTrendingProductsByType('garments'));
         }
@@ -2014,26 +2126,74 @@
             const price = document.getElementById('trendingAccessoryPrice');
             if (!hero || !picker) return;
             if (!items.length) {
-                hero.innerHTML = '<div class="text-center text-white/70 text-xs px-4">No accessories featured yet.</div>';
-                picker.innerHTML = '';
-                if (name) name.textContent = 'The details matter.';
-                if (category) category.textContent = 'The owner can feature watches, belts and wallets from the Owner Portal.';
+                hero.innerHTML = '<div class="trend-garment-preview-empty">Your featured accessory preview will appear here</div>';
+                picker.innerHTML = '<div class="trend-garment-empty">No accessories featured yet. The owner can feature watches, belts and wallets in the Owner Portal.</div>';
+                if (name) name.textContent = 'No featured accessory';
+                if (category) category.textContent = '';
                 if (price) price.textContent = '';
                 activeTrendingAccessoryId = null;
                 return;
             }
             if (!items.some(p => String(p.id) === String(activeTrendingAccessoryId))) activeTrendingAccessoryId = items[0].id;
             const selected = items.find(p => String(p.id) === String(activeTrendingAccessoryId)) || items[0];
-            hero.innerHTML = `<img src="${escapeHtml(selected.image || '')}" alt="${escapeHtml(selected.name)}" onerror="this.src='https://placehold.co/600x600/481019/ffffff?text=GLAMOUR'">`;
-            picker.innerHTML = items.map(p => `<button type="button" class="trend-accessory-thumb ${String(p.id) === String(selected.id) ? 'active' : ''}" onclick="selectTrendingAccessory('${p.id}')" title="${escapeHtml(p.name)}"><img src="${escapeHtml(p.image || '')}" alt="${escapeHtml(p.name)}" loading="lazy"></button>`).join('');
+            const fanCenter = (items.length - 1) / 2;
+            picker.innerHTML = items.map((product, index) => {
+                const offset = index - fanCenter;
+                const spread = Math.min(31, 310 / Math.max(items.length - 1, 1));
+                const angle = Math.max(-34, Math.min(34, offset * (items.length > 7 ? 5 : 9)));
+                const isActive = String(product.id) === String(activeTrendingAccessoryId);
+                return `<button type="button" class="trend-accessory-fan-card ${isActive ? 'is-active' : ''}" style="--fan-x:${(offset * spread).toFixed(1)}px;--fan-y:${(Math.abs(offset) * 2.5).toFixed(1)}px;--fan-angle:${angle.toFixed(1)}deg;z-index:${index + 1}" onmouseenter="selectTrendingAccessory('${product.id}')" onfocus="selectTrendingAccessory('${product.id}')" onclick="selectTrendingAccessory('${product.id}')" aria-label="Preview ${escapeHtml(product.name)}"><span class="trend-garment-card-number">${String(index + 1).padStart(2,'0')} / ${String(items.length).padStart(2,'0')}</span><span class="trend-garment-card-image"><img src="${escapeHtml(product.image || '')}" alt="${escapeHtml(product.name)}" loading="lazy" onerror="this.src='https://placehold.co/160x180/f4f2ed/141413?text=GLAMOUR'"></span><span class="trend-garment-card-copy"><strong>${escapeHtml(product.name)}</strong><small>${formatINR(product.price)}</small></span><span class="trend-garment-card-arrow" aria-hidden="true">↗</span></button>`;
+            }).join('');
+            hero.innerHTML = `<div class="trend-garment-preview-image"><img src="${escapeHtml(selected.image || '')}" alt="${escapeHtml(selected.name)}" onerror="this.src='https://placehold.co/700x850/f4f2ed/141413?text=GLAMOUR+ACCESSORY'"></div><div class="trend-garment-preview-caption"><span>GLAMOUR FEATURED ACCESSORY</span><strong>${escapeHtml(selected.name)}</strong><small>${formatINR(selected.price)}</small></div>`;
             if (name) name.textContent = selected.name;
             if (category) category.textContent = `${selected.category}${selected.subcategory ? ' · ' + selected.subcategory : ''}`;
             if (price) price.textContent = formatINR(selected.price);
         }
 
         function selectTrendingAccessory(productId) {
+            if (String(activeTrendingAccessoryId) === String(productId)) return;
             activeTrendingAccessoryId = productId;
             renderTrendingAccessories(getTrendingProductsByType('accessories'));
+        }
+
+        function moveTrendingAccessory(direction) {
+            const items = getTrendingProductsByType('accessories');
+            if (!items.length) return;
+            let index = items.findIndex(p => String(p.id) === String(activeTrendingAccessoryId));
+            index = (index + direction + items.length) % items.length;
+            selectTrendingAccessory(items[index].id);
+        }
+
+        let accessoriesPagePreviousCategory = 'All';
+        let accessoriesPagePreviousSubcategory = 'All';
+        function openAccessoriesCollectionPage() {
+            const main = document.querySelector('main');
+            if (!main) return;
+            if (!main.classList.contains('accessories-page-mode')) {
+                accessoriesPagePreviousCategory = activeCategory;
+                accessoriesPagePreviousSubcategory = activeSubcategory;
+            }
+            main.classList.add('accessories-page-mode');
+            document.getElementById('accessoriesCollectionPageHeader')?.classList.remove('hidden');
+            activeCategory = 'Accessories';
+            activeSubcategory = 'All';
+            updateCatalogHeading();
+            renderSubcategoryBar();
+            renderCatalog();
+            window.scrollTo({top:0,behavior:'smooth'});
+        }
+
+        function closeAccessoriesCollectionPage() {
+            const main = document.querySelector('main');
+            if (!main) return;
+            main.classList.remove('accessories-page-mode');
+            document.getElementById('accessoriesCollectionPageHeader')?.classList.add('hidden');
+            activeCategory = accessoriesPagePreviousCategory || 'All';
+            activeSubcategory = accessoriesPagePreviousSubcategory || 'All';
+            updateCatalogHeading();
+            renderSubcategoryBar();
+            renderCatalog();
+            window.scrollTo({top:0,behavior:'smooth'});
         }
 
         function openSelectedTrendingAccessory() {
@@ -2063,7 +2223,7 @@
                     const nextIndex = (currentIndex + 1 + accessories.length) % accessories.length;
                     selectTrendingAccessory(accessories[nextIndex].id);
                 }
-            }, 4500);
+            }, 2000);
         }
 
         function scrollTrendingDock(direction) {
@@ -2685,12 +2845,30 @@
             if (selectedProduct) renderSizeButtons(selectedProduct.sizes);
         }
 
-        function handleCustomerPhotoSelect(event) {
-            const file = event.target.files[0];
+        async function handleCustomerPhotoSelect(event) {
+            const file = event.target.files && event.target.files[0];
             if (!file) return;
 
-            const reader = new FileReader();
-            reader.onload = function(e) {
+            const status = document.getElementById('customerBackgroundRemovalStatus');
+            const removeBackground = Boolean(document.getElementById('customerAutoRemoveBackground')?.checked);
+            try {
+                if (status) status.textContent = removeBackground
+                    ? 'Removing background… first use may take a little longer.'
+                    : 'Using original photo.';
+                originalCustomerPhotoDataUrl = await fileToDataUrl(file);
+                let photoBlob = file;
+                if (removeBackground) {
+                    try {
+                        photoBlob = await removeImageBackground(file);
+                        if (status) status.textContent = 'Background removed. Review the preview before saving.';
+                    } catch (error) {
+                        console.warn('Customer photo background removal failed; using original:', error);
+                        photoBlob = file;
+                        if (status) status.textContent = 'Background removal failed. Your original photo will be used.';
+                    }
+                }
+
+                const photoUrl = await fileToDataUrl(photoBlob);
                 const img = new Image();
                 img.onload = function() {
                     const maxDim = 900;
@@ -2710,15 +2888,22 @@
                     offscreen.height = h;
                     const ctx = offscreen.getContext('2d');
                     ctx.drawImage(img, 0, 0, w, h);
-                    pendingCustomerPhotoDataUrl = offscreen.toDataURL('image/jpeg', 0.88);
+                    pendingCustomerPhotoDataUrl = removeBackground
+                        ? offscreen.toDataURL('image/png')
+                        : offscreen.toDataURL('image/jpeg', 0.88);
                     const profilePreview = document.getElementById('profileCustomerPhotoPreview');
                     if (profilePreview) profilePreview.src = pendingCustomerPhotoDataUrl;
                     const legacyPreview = document.getElementById('customerPhotoPreview');
                     if (legacyPreview) legacyPreview.src = pendingCustomerPhotoDataUrl;
                 };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
+                img.onerror = function() {
+                    if (status) status.textContent = 'Could not preview the image. Please try another photo.';
+                };
+                img.src = photoUrl;
+            } catch (error) {
+                console.error('Customer photo processing failed:', error);
+                if (status) status.textContent = 'Could not process photo. Please try again.';
+            }
         }
 
         // Validate the email's structure before allowing a customer account to be saved.
@@ -3633,7 +3818,7 @@
                 return true;
             } catch (err) {
                 badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
-                badge.innerHTML = '<i data-lucide="share-2" class="w-3.5 h-3.5 text-amber-600"></i> Clipboard unavailable — use "Share to AI Apps" or "Download PNG"';
+                badge.innerHTML = '<i data-lucide="share-2" class="w-3.5 h-3.5 text-amber-600"></i> Phone clipboard blocked — tap "Share Image" or "Download PNG"';
                 lucide.createIcons();
                 return false;
             }
@@ -3647,17 +3832,17 @@
                 return;
             }
 
-            const file = new File([blob], 'glamour-ai-tryon-photo.png', { type: 'image/png' });
+            const file = new File([blob], 'atelier-gemini-tryon-composite.png', { type: 'image/png' });
             const promptText = document.getElementById('tryOnPromptBox').value.trim();
 
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
                 try {
                     await navigator.share({
                         files: [file],
-                        title: 'GLAMOUR AI Try-On Photo',
+                        title: 'ATELIER Virtual Try-On',
                         text: promptText
                     });
-                    showToast('Photo ready to share — choose any compatible AI app.');
+                    showToast('Shared composite image — select Gemini to attach it!');
                     return;
                 } catch (err) {
                     if (err && err.name === 'AbortError') return;
@@ -3954,19 +4139,37 @@
             img.src = url;
         }
 
-        function handleFileUploadPreview(event) {
-            const file = event.target.files[0];
+        async function handleFileUploadPreview(event) {
+            const file = event.target.files && event.target.files[0];
             if (!file) return;
 
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                uploadedGarmentDataUrl = e.target.result;
+            const status = document.getElementById('ownerBackgroundRemovalStatus');
+            const removeBackground = Boolean(document.getElementById('ownerAutoRemoveBackground')?.checked);
+            try {
+                if (status) status.textContent = removeBackground
+                    ? 'Removing background… first use may take a little longer.'
+                    : 'Using original product photo.';
+                originalUploadedGarmentDataUrl = await fileToDataUrl(file);
+                let imageBlob = file;
+                if (removeBackground) {
+                    try {
+                        imageBlob = await removeImageBackground(file);
+                        if (status) status.textContent = 'Background removed. Review the preview before saving.';
+                    } catch (error) {
+                        console.warn('Product photo background removal failed; using original:', error);
+                        imageBlob = file;
+                        if (status) status.textContent = 'Background removal failed. Your original photo will be used.';
+                    }
+                }
+                uploadedGarmentDataUrl = await fileToDataUrl(imageBlob);
                 const preview = document.getElementById('uploadPreviewImg');
                 preview.onload = () => detectGarmentColorFromImage(preview);
                 preview.src = uploadedGarmentDataUrl;
                 document.getElementById('uploadPreviewContainer').classList.remove('hidden');
-            };
-            reader.readAsDataURL(file);
+            } catch (error) {
+                console.error('Product photo processing failed:', error);
+                if (status) status.textContent = 'Could not process photo. Please try again.';
+            }
         }
 
         function startProductEdit(productId) {
@@ -3990,7 +4193,12 @@
             document.getElementById('prodPrice').value = Number(product.price) || '';
             document.getElementById('prodMrp').value = getProductMrp(product) || '';
             document.getElementById('prodSizes').value = Array.isArray(product.sizes) ? product.sizes.join(', ') : '';
-            document.getElementById('prodColor').value = getProductColour(product) || 'Multicolour';
+            const savedProductColour = getProductColour(product) || 'Multicolour';
+            const productColourSelect = document.getElementById('prodColor');
+            if (savedProductColour && !Array.from(productColourSelect.options).some(option => option.value === savedProductColour)) {
+                productColourSelect.add(new Option(savedProductColour, savedProductColour));
+            }
+            productColourSelect.value = savedProductColour;
             document.getElementById('prodFabric').value = getProductMeta(product, 'FABRIC');
             document.getElementById('prodFit').value = getProductMeta(product, 'FIT');
             document.getElementById('prodCare').value = getProductMeta(product, 'CARE');
