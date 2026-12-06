@@ -269,6 +269,39 @@
 .trend-accessory-thumb img{width:100%;height:100%;object-fit:contain}
 @media(max-width:640px){.trend-rail{min-height:220px;padding:32px 14px 18px}.trend-hanger{height:142px}.trend-hanger img{height:122px}.trend-accessory-stage{min-height:430px}.trend-accessory-copy{padding:24px 20px;max-width:68%}.trend-accessory-product{left:17%;right:22%;top:62%;height:56%}.trend-accessory-picker{right:8px;top:58%;gap:7px}.trend-accessory-thumb{width:44px;height:44px}}
 
+
+/* Trending garments: left-side animated preview + right-side hover cards */
+.trend-garment-showcase{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.9fr);gap:clamp(16px,3vw,34px);padding:22px 24px 24px;align-items:stretch}
+.trend-garment-preview{position:relative;min-height:440px;overflow:hidden;border-radius:24px;background:radial-gradient(circle at 50% 35%,#fff 0%,#f4eee4 58%,#e7ddcf 100%);border:1px solid #c5a05955;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.dark .trend-garment-preview{background:radial-gradient(circle at 50% 35%,#3a342c 0%,#211f1c 65%,#151311 100%)}
+.trend-garment-preview:before{content:'GLAMOUR';position:absolute;z-index:-1;left:50%;top:45%;transform:translate(-50%,-50%);font-size:clamp(58px,10vw,130px);font-weight:900;letter-spacing:-.08em;color:#8c6a3210;white-space:nowrap}
+.trend-garment-preview-image{position:absolute;inset:18px 18px 86px;display:flex;align-items:center;justify-content:center}
+.trend-garment-preview-image img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 22px 18px #0002);animation:garmentPreviewSlide .72s cubic-bezier(.2,.75,.25,1) both}
+@keyframes garmentPreviewSlide{from{opacity:0;transform:translateX(-34px) scale(.96);filter:blur(5px) drop-shadow(0 22px 18px #0002)}to{opacity:1;transform:translateX(0) scale(1);filter:blur(0) drop-shadow(0 22px 18px #0002)}}
+.trend-garment-preview-caption{position:absolute;left:22px;right:22px;bottom:20px;display:flex;flex-direction:column;gap:4px;color:#29251f}
+.dark .trend-garment-preview-caption{color:#f5eee2}
+.trend-garment-preview-caption span{font-size:9px;letter-spacing:.2em;font-weight:800;color:#9a773e}
+.trend-garment-preview-caption strong{font-family:Georgia,serif;font-size:clamp(20px,2.5vw,30px);line-height:1.1}
+.trend-garment-preview-caption small{font-size:13px;font-weight:800;color:#9a773e}
+.trend-garment-card-list{position:relative;min-height:440px;height:440px;overflow:visible;isolation:isolate;perspective:1100px}
+.trend-garment-popup-card{--fan-x:0px;--fan-y:0px;--fan-angle:0deg;position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:stretch;gap:10px;width:clamp(150px,62%,205px);height:310px;padding:12px;border:1px solid #c5a05966;border-radius:18px;background:linear-gradient(155deg,#fffdf9 0%,#f4eee5 100%);text-align:left;color:#29251f;cursor:pointer;box-shadow:0 12px 28px #34271925;transform:translate(calc(-50% + var(--fan-x)),calc(-50% + var(--fan-y))) rotate(var(--fan-angle));transform-origin:50% 88%;transition:transform .62s cubic-bezier(.2,.8,.2,1),background .32s,border-color .32s,box-shadow .32s;will-change:transform}
+.dark .trend-garment-popup-card{background:linear-gradient(155deg,#38332b 0%,#211f1c 100%);color:#f5eee2;border-color:#c5a05966}
+.trend-garment-popup-card:hover,.trend-garment-popup-card.is-active{z-index:100!important;transform:translate(calc(-50% + var(--fan-x)),calc(-50% + var(--fan-y) - 24px)) rotate(0deg) scale(1.07);border-color:#c5a059;background:#fff;box-shadow:0 24px 48px #34271945}
+.dark .trend-garment-popup-card:hover,.dark .trend-garment-popup-card.is-active{background:#393329}
+.trend-garment-card-number{font-size:10px;font-weight:800;color:#a18454;letter-spacing:.12em}
+.trend-garment-card-image{flex:1;min-height:0;width:100%;border-radius:12px;background:#eee8de;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.trend-garment-card-image img{width:100%;height:100%;object-fit:contain;transition:transform .45s ease}
+.trend-garment-popup-card:hover .trend-garment-card-image img,.trend-garment-popup-card.is-active .trend-garment-card-image img{transform:scale(1.08)}
+.trend-garment-card-copy{min-width:0;display:flex;flex-direction:column;gap:5px}
+.trend-garment-card-copy strong{font-size:12px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trend-garment-card-copy small{font-size:11px;font-weight:800;color:#9a773e}
+.trend-garment-card-arrow{position:absolute;right:12px;top:10px;font-size:17px;color:#a18454;transition:transform .3s}
+.trend-garment-popup-card:hover .trend-garment-card-arrow,.trend-garment-popup-card.is-active .trend-garment-card-arrow{transform:translate(3px,-3px)}
+.trend-garment-empty{padding:24px;text-align:center;color:#777;font-size:12px}
+.trend-garment-preview-empty{padding:40px;text-align:center;color:#8b7a62;font-size:13px}
+@media(max-width:760px){.trend-garment-showcase{grid-template-columns:1fr;padding:14px;gap:14px}.trend-garment-preview{min-height:360px}.trend-garment-card-list{min-height:350px;height:350px}.trend-garment-popup-card{width:clamp(142px,48%,180px);height:260px;padding:10px}}
+@media(prefers-reduced-motion:reduce){.trend-garment-preview-image img,.trend-garment-popup-card,.trend-garment-card-image img{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body class="boutique-atmosphere text-obsidian dark:text-stone-100 font-sans antialiased selection:bg-obsidian selection:text-white flex flex-col min-h-screen transition-colors">
@@ -472,7 +505,10 @@
     </div>
     <span class="text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full bg-white/80 dark:bg-stone-800 border border-champagne-500/40 text-champagne-600 dark:text-champagne-200">Wardrobe Rail</span>
   </div>
-  <div class="trend-rail" id="trendingGarmentsRail"><div class="w-full text-center text-xs text-stone-500 py-10">Loading featured garments…</div></div>
+  <div class="trend-garment-showcase">
+    <div class="trend-garment-preview" id="trendingGarmentPreview"><div class="trend-garment-preview-empty">Loading featured garments…</div></div>
+    <div class="trend-garment-card-list" id="trendingGarmentsRail" aria-label="Featured garments"><div class="text-center text-xs text-stone-500 py-10">Loading featured garments…</div></div>
+  </div>
   <div class="trend-wardrobe-info" id="trendingGarmentInfo">
     <div><p class="text-[10px] uppercase tracking-wider text-stone-500 dark:text-stone-400">Selected garment</p><p class="font-serif text-lg text-obsidian dark:text-white" id="trendingGarmentName">Explore the rail</p><p class="text-sm font-semibold text-champagne-600 dark:text-champagne-200" id="trendingGarmentPrice"></p></div>
     <div class="flex gap-2"><button type="button" onclick="moveTrendingGarment(-1)" class="px-3 py-2 rounded-xl border border-champagne-500/40 text-xs font-semibold">Previous</button><button type="button" onclick="openSelectedTrendingGarment()" class="px-4 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold">View Product</button><button type="button" onclick="moveTrendingGarment(1)" class="px-3 py-2 rounded-xl border border-champagne-500/40 text-xs font-semibold">Next</button></div>
@@ -1971,28 +2007,40 @@
 
         function renderTrendingGarments(items) {
             const rail = document.getElementById('trendingGarmentsRail');
+            const preview = document.getElementById('trendingGarmentPreview');
             const name = document.getElementById('trendingGarmentName');
             const price = document.getElementById('trendingGarmentPrice');
-            if (!rail) return;
+            if (!rail || !preview) return;
             if (!items.length) {
-                rail.innerHTML = '<div class="w-full text-center text-xs text-stone-500 dark:text-stone-400 py-10">No garments featured yet. The owner can mark garments as Trending in Product &amp; Stock Management.</div>';
+                rail.innerHTML = '<div class="trend-garment-empty">No garments featured yet. The owner can mark garments as Trending in Product &amp; Stock Management.</div>';
+                preview.innerHTML = '<div class="trend-garment-preview-empty">Your featured garment preview will appear here</div>';
                 if (name) name.textContent = 'No featured garment';
                 if (price) price.textContent = '';
                 activeTrendingGarmentId = null;
                 return;
             }
             if (!items.some(p => String(p.id) === String(activeTrendingGarmentId))) activeTrendingGarmentId = items[0].id;
-            rail.innerHTML = items.map(product => `
-                <button type="button" class="trend-rail-card ${String(product.id) === String(activeTrendingGarmentId) ? 'is-active' : ''}" onmouseenter="selectTrendingGarment('${product.id}')" onfocus="selectTrendingGarment('${product.id}')" onclick="selectTrendingGarment('${product.id}')" aria-label="Select ${escapeHtml(product.name)}">
-                  <span class="trend-hanger"><img src="${escapeHtml(product.image || '')}" alt="${escapeHtml(product.name)}" loading="lazy" onerror="this.src='https://placehold.co/320x400/f4f2ed/141413?text=Garment'"></span>
-                  <span class="trend-item-name block">${escapeHtml(product.name)}</span><span class="trend-item-price block">${formatINR(product.price)}</span>
-                </button>`).join('');
             const selected = items.find(p => String(p.id) === String(activeTrendingGarmentId)) || items[0];
+            const fanCenter = (items.length - 1) / 2;
+            rail.innerHTML = items.map((product, index) => {
+                const offset = index - fanCenter;
+                const spread = Math.min(31, 310 / Math.max(items.length - 1, 1));
+                const angle = Math.max(-34, Math.min(34, offset * (items.length > 7 ? 5 : 9)));
+                const isActive = String(product.id) === String(activeTrendingGarmentId);
+                return `<button type="button" class="trend-garment-popup-card ${isActive ? 'is-active' : ''}" style="--fan-x:${(offset * spread).toFixed(1)}px;--fan-y:${(Math.abs(offset) * 2.5).toFixed(1)}px;--fan-angle:${angle.toFixed(1)}deg;z-index:${isActive ? 50 : index + 1}" onmouseenter="selectTrendingGarment('${product.id}')" onfocus="selectTrendingGarment('${product.id}')" onclick="selectTrendingGarment('${product.id}')" aria-label="Preview ${escapeHtml(product.name)}">
+                  <span class="trend-garment-card-number">${String(index + 1).padStart(2,'0')} / ${String(items.length).padStart(2,'0')}</span>
+                  <span class="trend-garment-card-image"><img src="${escapeHtml(product.image || '')}" alt="${escapeHtml(product.name)}" loading="lazy" onerror="this.src='https://placehold.co/160x180/f4f2ed/141413?text=GLAMOUR'"></span>
+                  <span class="trend-garment-card-copy"><strong>${escapeHtml(product.name)}</strong><small>${formatINR(product.price)}</small></span>
+                  <span class="trend-garment-card-arrow" aria-hidden="true">↗</span>
+                </button>`;
+            }).join('');
+            preview.innerHTML = `<div class="trend-garment-preview-image"><img key="${escapeHtml(String(selected.id))}" src="${escapeHtml(selected.image || '')}" alt="${escapeHtml(selected.name)}" onerror="this.src='https://placehold.co/700x850/f4f2ed/141413?text=GLAMOUR+GARMENT'"></div><div class="trend-garment-preview-caption"><span>GLAMOUR FEATURED PIECE</span><strong>${escapeHtml(selected.name)}</strong><small>${formatINR(selected.price)}</small></div>`;
             if (name) name.textContent = selected.name;
             if (price) price.textContent = formatINR(selected.price);
         }
 
         function selectTrendingGarment(productId) {
+            if (String(activeTrendingGarmentId) === String(productId)) return;
             activeTrendingGarmentId = productId;
             renderTrendingGarments(getTrendingProductsByType('garments'));
         }
@@ -2066,7 +2114,7 @@
                     const nextIndex = (currentIndex + 1 + accessories.length) % accessories.length;
                     selectTrendingAccessory(accessories[nextIndex].id);
                 }
-            }, 4500);
+            }, 2000);
         }
 
         function scrollTrendingDock(direction) {
