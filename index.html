@@ -318,6 +318,176 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
 .trend-accessory-fan-card:hover .trend-garment-card-image img,.trend-accessory-fan-card.is-active .trend-garment-card-image img{transform:scale(1.08)}
 @media(max-width:760px){.trend-accessory-showcase .trend-garment-preview{min-height:360px}.trend-accessory-showcase .trend-garment-card-list{min-height:350px;height:350px}.trend-accessory-fan-card{width:clamp(142px,48%,180px);height:260px;padding:10px}}
 
+
+        /* GLAMOUR AI responsive usability layer — additive, mobile-first overrides */
+        *, *::before, *::after { box-sizing: border-box; }
+        html { width: 100%; max-width: 100%; overflow-x: clip; -webkit-text-size-adjust: 100%; }
+        body { width: 100%; max-width: 100%; overflow-x: clip; }
+        img, video, canvas, iframe { max-width: 100%; }
+        input, select, textarea, button { font: inherit; }
+        button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+        button, [role="button"], a { touch-action: manipulation; }
+        :focus-visible { outline: 2px solid rgba(197,160,89,.9); outline-offset: 2px; }
+
+        #mobileDepartmentNav {
+            display: none;
+        }
+        #mobileDepartmentNav .cat-btn {
+            flex: 0 0 auto;
+            min-height: 40px;
+            padding: 9px 14px !important;
+            white-space: nowrap;
+            scroll-snap-align: start;
+            border: 1px solid rgba(197,160,89,.28);
+            line-height: 1.15;
+        }
+        #mobileDepartmentNav .cat-btn.active {
+            background: #141312 !important;
+            color: #f6efe0 !important;
+            border-color: #c5a059 !important;
+        }
+        #mobileDepartmentNav .cat-btn:not(.active) {
+            background: #eee8de !important;
+            color: #37312a !important;
+        }
+        html.dark #mobileDepartmentNav .cat-btn:not(.active) {
+            background: #292622 !important;
+            color: #eee8de !important;
+        }
+        #subcategoryBar {
+            max-width: 100%;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        #subcategoryBar::-webkit-scrollbar { display: none; }
+        #subcategoryBar button { min-height: 36px; white-space: nowrap; }
+
+        @media (max-width: 767px) {
+            body.boutique-atmosphere, html.dark body.boutique-atmosphere {
+                background-attachment: scroll;
+            }
+            header { max-width: 100vw; }
+            #mainHeaderRow {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                align-items: center;
+                gap: 8px !important;
+                padding: 8px 12px !important;
+            }
+            #mainHeaderRow > a { flex: 0 0 auto; }
+            #mainHeaderRow > div:last-child {
+                display: flex !important;
+                width: 100% !important;
+                max-width: 100%;
+                flex: 1 1 100%;
+                flex-wrap: nowrap !important;
+                justify-content: flex-start !important;
+                gap: 7px !important;
+                overflow-x: auto;
+                overflow-y: hidden;
+                padding: 2px 1px 5px;
+                scrollbar-width: none;
+                -webkit-overflow-scrolling: touch;
+            }
+            #mainHeaderRow > div:last-child::-webkit-scrollbar { display: none; }
+            #mainHeaderRow > div:last-child button {
+                flex: 0 0 auto;
+                min-height: 40px;
+                white-space: nowrap;
+            }
+            header nav { display: none !important; }
+            #mobileDepartmentNav {
+                display: flex !important;
+                width: 100%;
+                max-width: 100%;
+                min-width: 0;
+                flex-wrap: nowrap !important;
+                align-items: center;
+                overflow-x: auto !important;
+                overflow-y: hidden;
+                gap: 8px !important;
+                padding: 9px 12px !important;
+                scroll-snap-type: x proximity;
+                overscroll-behavior-x: contain;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                cursor: grab;
+            }
+            #mobileDepartmentNav::-webkit-scrollbar { display: none; }
+            .catalog-search-row { min-width: 0; }
+            main {
+                width: 100% !important;
+                max-width: 100% !important;
+                padding-left: 12px !important;
+                padding-right: 12px !important;
+                padding-top: 18px !important;
+            }
+            #productGrid {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 12px !important;
+                width: 100%;
+                min-width: 0;
+            }
+            #productGrid > * { min-width: 0; max-width: 100%; }
+            #productGrid img { max-width: 100%; }
+            #catalogSection, #productDetailView, #accessoriesCollectionPageHeader {
+                min-width: 0;
+                max-width: 100%;
+            }
+            [id$="Modal"]:not(#ownerModal) {
+                padding: 10px !important;
+                align-items: flex-start !important;
+                overflow-y: auto !important;
+                -webkit-overflow-scrolling: touch;
+            }
+            [id$="Modal"]:not(#ownerModal) > div {
+                width: 100% !important;
+                max-width: 560px;
+                max-height: calc(100dvh - 20px);
+                overflow-y: auto;
+                margin: auto;
+            }
+            #ownerModal > div {
+                padding: 14px !important;
+                min-height: 100%;
+                overflow-x: hidden;
+            }
+            #ownerModal .grid { min-width: 0; }
+            #ownerModal input, #ownerModal select, #ownerModal textarea,
+            [id$="Modal"] input, [id$="Modal"] select, [id$="Modal"] textarea {
+                max-width: 100%;
+                min-width: 0;
+                font-size: 16px;
+            }
+            input, select, textarea { max-width: 100%; }
+            button { min-height: 38px; }
+            .overflow-x-auto {
+                -webkit-overflow-scrolling: touch;
+                overscroll-behavior-x: contain;
+            }
+            table { max-width: 100%; }
+            .trend-rail, .trend-garment-card-list, .trend-accessory-showcase {
+                max-width: 100%;
+            }
+            .trend-wardrobe-shell { border-radius: 18px; }
+        }
+
+        @media (max-width: 420px) {
+            #mainHeaderRow { padding-left: 10px !important; padding-right: 10px !important; }
+            #mainHeaderRow > div:last-child button { padding-left: 9px !important; padding-right: 9px !important; font-size: 11px !important; }
+            #mobileDepartmentNav .cat-btn { padding: 8px 11px !important; font-size: 11px !important; }
+            #productGrid { gap: 9px !important; }
+            main { padding-left: 10px !important; padding-right: 10px !important; }
+        }
+        @media (max-width: 350px) {
+            #productGrid { grid-template-columns: minmax(0, 1fr) !important; }
+        }
+        @media (min-width: 768px) {
+            #mobileDepartmentNav { display: none !important; }
+        }
+
 </style>
 </head>
 <body class="boutique-atmosphere text-obsidian dark:text-stone-100 font-sans antialiased selection:bg-obsidian selection:text-white flex flex-col min-h-screen transition-colors">
@@ -413,7 +583,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
 </div>
 <div class="hidden" id="subcategoryBar"></div>
 <!-- Mobile Department Scroller -->
-<div class="md:hidden flex items-center gap-1.5 overflow-x-auto px-4 py-2 border-t border-stone-200/60 dark:border-stone-800 bg-[#fbf8f2] dark:bg-[#161412] no-scrollbar">
+<div id="mobileDepartmentNav" class="md:hidden flex items-center gap-1.5 overflow-x-auto px-4 py-2 border-t border-stone-200/60 dark:border-stone-800 bg-[#fbf8f2] dark:bg-[#161412] no-scrollbar">
 <button class="cat-btn active shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-obsidian text-white" data-cat="All" onclick="filterCategory('All')">All Stock</button>
 <button class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-stone-200/70 dark:bg-stone-800 text-stone-700 dark:text-stone-300" data-cat="Gentswear" onclick="filterCategory('Gentswear')">Gentswear</button>
 <button class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-stone-200/70 dark:bg-stone-800 text-stone-700 dark:text-stone-300" data-cat="Ladieswear" onclick="filterCategory('Ladieswear')">Ladieswear</button>
@@ -2669,12 +2839,13 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
 
             document.querySelectorAll('.cat-btn').forEach(btn => {
                 const isMatch = btn.dataset.cat === category;
+                btn.classList.toggle('active', isMatch);
+                btn.setAttribute('aria-pressed', String(isMatch));
+                btn.classList.remove('bg-white', 'bg-obsidian', 'bg-stone-200/70', 'text-white', 'text-obsidian', 'text-stone-700', 'shadow-sm');
                 if (isMatch) {
-                    btn.classList.add('bg-white', 'text-obsidian', 'shadow-sm');
-                    btn.classList.remove('text-stone-700');
+                    btn.classList.add('bg-obsidian', 'text-white', 'shadow-sm');
                 } else {
-                    btn.classList.remove('bg-white', 'text-obsidian', 'shadow-sm');
-                    btn.classList.add('text-stone-700');
+                    btn.classList.add('bg-stone-200/70', 'text-stone-700');
                 }
             });
 
