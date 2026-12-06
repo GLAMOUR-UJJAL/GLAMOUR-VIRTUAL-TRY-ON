@@ -1871,7 +1871,9 @@
                     products = data.map(row => ({
                         ...row,
                         price: Number(row.price),
-                        trending: row.trending === undefined || row.trending === null ? undefined : (row.trending === true || row.trending === 'true' || row.trending === 1),
+                        trending: row.trending === undefined || row.trending === null
+                            ? (/\[GLAMOUR_TRENDING:true\]/i.test(String(row.description || '')) ? true : (/\[GLAMOUR_TRENDING:false\]/i.test(String(row.description || '')) ? false : undefined))
+                            : (row.trending === true || row.trending === 'true' || row.trending === 1),
                         sizes: Array.isArray(row.sizes) ? row.sizes : ['S', 'M', 'L', 'XL']
                     }));
                     saveProductsCache();
@@ -1932,19 +1934,28 @@
         function getTrendingProductIds() {
             let legacy = [];
             try { legacy = JSON.parse(localStorage.getItem(STORAGE_KEYS.TRENDING_IDS) || '[]'); } catch (_) {}
-            return products.filter(p => p.trending === true || (p.trending === undefined && legacy.includes(p.id))).map(p => p.id);
+            const legacyIds = new Set((Array.isArray(legacy) ? legacy : []).map(id => String(id)));
+            return products
+                .filter(p => p.trending === true || p.trending === 'true' || p.trending === 1 ||
+                    ((p.trending === undefined || p.trending === null) && legacyIds.has(String(p.id))))
+                .map(p => String(p.id));
         }
 
         function setProductTrendingFlag(productId, isTrending) {
-            const current = new Set(getTrendingProductIds());
-            if (isTrending) current.add(productId); else current.delete(productId);
-            localStorage.setItem(STORAGE_KEYS.TRENDING_IDS, JSON.stringify([...current]));
-            products = products.map(p => String(p.id) === String(productId) ? { ...p, trending: !!isTrending } : p);
+            const id = String(productId);
+            const current = new Set(getTrendingProductIds().map(String));
+            if (isTrending) current.add(id); else current.delete(id);
+            try { localStorage.setItem(STORAGE_KEYS.TRENDING_IDS, JSON.stringify([...current])); } catch (_) {}
+            products = products.map(p => String(p.id) === id ? { ...p, trending: !!isTrending } : p);
+        }
+
+        function isAccessoryProduct(product) {
+            return String(product?.category || '').trim().toLowerCase() === 'accessories';
         }
 
         function getTrendingProductsByType(type) {
-            const ids = new Set(getTrendingProductIds());
-            return products.filter(p => ids.has(p.id) && (type === 'accessories' ? p.category === 'Accessories' : p.category !== 'Accessories'));
+            const ids = new Set(getTrendingProductIds().map(String));
+            return products.filter(p => ids.has(String(p.id)) && (type === 'accessories' ? isAccessoryProduct(p) : !isAccessoryProduct(p)));
         }
 
         function renderTrendingDock() {
@@ -3742,7 +3753,7 @@
 
         function getProductDescription(product) {
             return (product.description || '')
-                .replace(/\n?\[GLAMOUR_(?:COLOR|MRP|FABRIC|FIT|CARE):[^\]]+\]/gi, '')
+                .replace(/\n?\[GLAMOUR_(?:COLOR|MRP|FABRIC|FIT|CARE|TRENDING):[^\]]+\]/gi, '')
                 .trim();
         }
 
@@ -3944,11 +3955,15 @@
             document.getElementById('prodName').value = product.name || '';
             document.getElementById('prodCategory').value = product.category || 'Gentswear';
             updateOwnerSubcategoryOptions();
-            document.getElementById('prodSubcategory').value = product.subcategory || '';
+            const subcategorySelect = document.getElementById('prodSubcategory');
+            if (product.subcategory && !Array.from(subcategorySelect.options).some(option => option.value === product.subcategory)) {
+                subcategorySelect.add(new Option(product.subcategory, product.subcategory));
+            }
+            subcategorySelect.value = product.subcategory || '';
             document.getElementById('prodPrice').value = Number(product.price) || '';
             document.getElementById('prodMrp').value = getProductMrp(product) || '';
             document.getElementById('prodSizes').value = Array.isArray(product.sizes) ? product.sizes.join(', ') : '';
-            document.getElementById('prodColor').value = getProductColour(product) || '';
+            document.getElementById('prodColor').value = getProductColour(product) || 'Multicolour';
             document.getElementById('prodFabric').value = getProductMeta(product, 'FABRIC');
             document.getElementById('prodFit').value = getProductMeta(product, 'FIT');
             document.getElementById('prodCare').value = getProductMeta(product, 'CARE');
@@ -3957,7 +3972,7 @@
             document.getElementById('prodImageFile').value = '';
             document.getElementById('uploadPreviewImg').src = product.image || '';
             document.getElementById('uploadPreviewContainer').classList.toggle('hidden', !product.image);
-            document.getElementById('prodTrending').checked = getTrendingProductIds().includes(product.id);
+            document.getElementById('prodTrending').checked = getTrendingProductIds().some(id => String(id) === String(product.id));
 
             document.getElementById('publishProductBtn').innerHTML =
                 '<i data-lucide="save" class="w-4 h-4 text-champagne-200"></i> Save Changes';
@@ -4052,7 +4067,7 @@
                             sku: 'ATL-' + Math.floor(100 + Math.random() * 900),
                             name, category, subcategory, price, trending,
                             sizes: sizes.length ? sizes : ['One Size'], image,
-                            description: `${description}${color ? `\n[GLAMOUR_COLOR:${color}]` : ''}${fabric ? `\n[GLAMOUR_FABRIC:${fabric}]` : ''}${fit ? `\n[GLAMOUR_FIT:${fit}]` : ''}${care ? `\n[GLAMOUR_CARE:${care}]` : ''}${mrp > price ? `\n[GLAMOUR_MRP:${mrp}]` : ''}`
+                            description: `${description}${color ? `\n[GLAMOUR_COLOR:${color}]` : ''}${fabric ? `\n[GLAMOUR_FABRIC:${fabric}]` : ''}${fit ? `\n[GLAMOUR_FIT:${fit}]` : ''}${care ? `\n[GLAMOUR_CARE:${care}]` : ''}${mrp > price ? `\n[GLAMOUR_MRP:${mrp}]` : ''}\n[GLAMOUR_TRENDING:${trending ? 'true' : 'false'}]`
                         };
                         const { error } = await supabaseClient.from('products').insert([productData]);
                         if (error) throw error;
@@ -4114,23 +4129,27 @@
                     subcategory,
                     price,
                     sizes,
-                    description: `${description}\n[GLAMOUR_COLOR:${color}]${fabric ? `\n[GLAMOUR_FABRIC:${fabric}]` : ''}${fit ? `\n[GLAMOUR_FIT:${fit}]` : ''}${care ? `\n[GLAMOUR_CARE:${care}]` : ''}${mrp > price ? `\n[GLAMOUR_MRP:${mrp}]` : ''}`
+                    description: `${description}\n[GLAMOUR_COLOR:${color}]${fabric ? `\n[GLAMOUR_FABRIC:${fabric}]` : ''}${fit ? `\n[GLAMOUR_FIT:${fit}]` : ''}${care ? `\n[GLAMOUR_CARE:${care}]` : ''}${mrp > price ? `\n[GLAMOUR_MRP:${mrp}]` : ''}\n[GLAMOUR_TRENDING:${isTrending ? 'true' : 'false'}]`
                 };
                 if (finalImage) productData.image = finalImage;
 
                 if (editingProduct) {
-                    const { data, error } = await supabaseClient
+                    let updatePayload = { ...productData };
+                    let { error } = await supabaseClient
                         .from('products')
-                        .update(productData)
-                        .eq('id', editingProductId)
-                        .select()
-                        .single();
+                        .update(updatePayload)
+                        .eq('id', editingProductId);
 
+                    // Older Supabase tables may not yet have the optional trending column.
+                    // Save the editable product fields anyway, and keep the flag locally until the column is added.
+                    if (error && /trending|column|schema cache/i.test(error.message || '')) {
+                        delete updatePayload.trending;
+                        const retry = await supabaseClient.from('products').update(updatePayload).eq('id', editingProductId);
+                        error = retry.error;
+                    }
                     if (error) throw error;
-                    const updatedProduct = data || { ...editingProduct, ...productData };
-                    products = products.map(p =>
-                        String(p.id) === String(editingProductId) ? updatedProduct : p
-                    );
+                    const updatedProduct = { ...editingProduct, ...updatePayload, trending: !!isTrending };
+                    products = products.map(p => String(p.id) === String(editingProductId) ? updatedProduct : p);
                     setProductTrendingFlag(editingProductId, isTrending);
                     showToast(`Updated "${updatedProduct.name}" successfully!`);
                 } else {
@@ -4141,13 +4160,16 @@
                         image: finalImage || 'https://placehold.co/800x1000/f4f2ed/141413?text=Studio+Garment'
                     };
 
-                    const { error } = await supabaseClient
-                        .from('products')
-                        .insert([newProduct]);
-
+                    let insertPayload = { ...newProduct };
+                    let { error } = await supabaseClient.from('products').insert([insertPayload]);
+                    if (error && /trending|column|schema cache/i.test(error.message || '')) {
+                        delete insertPayload.trending;
+                        const retry = await supabaseClient.from('products').insert([insertPayload]);
+                        error = retry.error;
+                    }
                     if (error) throw error;
 
-                    products.unshift(newProduct);
+                    products.unshift({ ...newProduct, trending: !!isTrending });
                     setProductTrendingFlag(newProduct.id, isTrending);
                     showToast(`Published "${newProduct.name}" worldwide!`);
                 }
@@ -4211,7 +4233,8 @@
         function renderOwnerStockList() {
             const list = document.getElementById('ownerStockList');
             const countEl = document.getElementById('ownerStockCount');
-            countEl.textContent = products.length;
+            if (!list) return;
+            if (countEl) countEl.textContent = products.length;
             const sizeOptions = products.reduce((sum, p) => sum + (Array.isArray(p.sizes) ? p.sizes.length : 0), 0);
             const departments = new Set(products.map(p => p.category).filter(Boolean)).size;
             const dashProducts = document.getElementById('ownerDashProducts');
@@ -4224,17 +4247,17 @@
             list.innerHTML = products.map(p => `
                 <div class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-alabaster dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
                     <div class="flex items-center gap-3 min-w-0">
-                        <img src="${p.image}" alt="" class="w-10 h-12 object-cover rounded-lg bg-white border border-stone-200 shrink-0">
+                        <img src="${escapeHtml(p.image || '')}" alt="" class="w-10 h-12 object-cover rounded-lg bg-white border border-stone-200 shrink-0" onerror="this.src='https://placehold.co/80x100?text=Item'">
                         <div class="min-w-0">
                             <p class="text-xs font-semibold text-obsidian dark:text-stone-100 truncate">${escapeHtml(p.name)}</p>
-                            <p class="text-[11px] text-stone-500 dark:text-stone-400">${escapeHtml(p.category)}${p.subcategory ? ' › ' + escapeHtml(p.subcategory) : ''} • ${formatINR(p.price)} • ${escapeHtml(p.sku)}</p>
+                            <p class="text-[11px] text-stone-500 dark:text-stone-400">${escapeHtml(p.category)}${p.subcategory ? ' › ' + escapeHtml(p.subcategory) : ''} • ${formatINR(p.price)} • ${escapeHtml(p.sku || '')}</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="startProductEdit('${p.id}')" class="p-1.5 text-stone-500 hover:text-obsidian dark:hover:text-white rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors" title="Edit garment">
+                        <button type="button" onclick="startProductEdit(decodeURIComponent('${encodeURIComponent(String(p.id))}'))" class="p-1.5 text-stone-500 hover:text-obsidian dark:hover:text-white rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors" title="Edit garment">
                             <i data-lucide="pencil" class="w-4 h-4"></i>
                         </button>
-                        <button type="button" onclick="deleteProduct('${p.id}')" class="p-1.5 text-stone-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors" title="Delete garment">
+                        <button type="button" onclick="deleteProduct(decodeURIComponent('${encodeURIComponent(String(p.id))}'))" class="p-1.5 text-stone-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors" title="Delete garment">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                     </div>
