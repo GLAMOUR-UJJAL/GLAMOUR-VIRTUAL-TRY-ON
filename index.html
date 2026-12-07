@@ -2938,6 +2938,14 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             return String(value || '').trim().toLocaleLowerCase().replace(/\s+/g, ' ');
         }
 
+        // Keep size labels identical in Explore More Options and product details.
+        function getProductAvailableSizes(product) {
+            if (Array.isArray(product?.sizes) && product.sizes.length) return product.sizes;
+            return String(product?.category || '').trim().toLowerCase() === 'accessories'
+                ? ['One Size']
+                : ['S', 'M', 'L', 'XL'];
+        }
+
         function renderExploreMoreOptions(product) {
             const section = document.getElementById('exploreMoreOptionsSection');
             const host = document.getElementById('exploreMoreProducts');
@@ -2953,7 +2961,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             host.innerHTML = matches.map(p => {
                 const colour = getProductColour(p) || 'Colour not specified';
                 const texture = getProductMeta(p, 'TEXTURE') || getProductMeta(p, 'FABRIC') || 'Texture not specified';
-                const sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes.join(', ') : 'One Size';
+                const sizes = getProductAvailableSizes(p).join(', ');
                 return `<button type="button" onclick="openProductDetail('${String(p.id).replace(/'/g, "\\'")}')" class="text-left rounded-xl overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 hover:border-champagne-500 transition-colors">
                     <img src="${escapeHtml(p.image || '')}" alt="${escapeHtml(p.name || 'Product')}" class="w-full aspect-[4/5] object-contain bg-white dark:bg-stone-950" loading="lazy" onerror="this.style.visibility='hidden'">
                     <span class="block p-2.5">
@@ -2977,7 +2985,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                 productOpenTimer = null;
             }
                 selectedProduct = product;
-                const productSizes = Array.isArray(product.sizes) && product.sizes.length ? product.sizes : (product.category === 'Accessories' ? ['One Size'] : ['S', 'M', 'L', 'XL']);
+                const productSizes = getProductAvailableSizes(product);
                 const suggestedSize = getRecommendedSizeForProduct(product);
                 selectedSize = suggestedSize && productSizes.some(s => normalizeSize(s) === normalizeSize(suggestedSize))
                     ? productSizes.find(s => normalizeSize(s) === normalizeSize(suggestedSize))
@@ -3066,7 +3074,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
 
         function selectSize(size) {
             selectedSize = size;
-            if (selectedProduct) renderSizeButtons(Array.isArray(selectedProduct.sizes) && selectedProduct.sizes.length ? selectedProduct.sizes : (selectedProduct.category === 'Accessories' ? ['One Size'] : ['S','M','L','XL']));
+            if (selectedProduct) renderSizeButtons(getProductAvailableSizes(selectedProduct));
         }
 
         async function handleCustomerPhotoSelect(event) {
