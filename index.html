@@ -2861,7 +2861,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             const sortBy = document.getElementById('catalogSortBy')?.value || 'newest';
 
             let filtered = products.filter(p => {
-                const matchesCategory = activeCategory === 'All' || p.category === activeCategory;
+                const matchesCategory = activeCategory === 'All' ? p.category !== 'Accessories' : p.category === activeCategory;
                 const description = (p.description || '').toLowerCase();
                 const matchesQuery = !searchQuery ||
                     (p.name || '').toLowerCase().includes(searchQuery) ||
