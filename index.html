@@ -742,6 +742,10 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
 <p class="mt-1 text-xs font-semibold text-obsidian dark:text-stone-100" id="detailFabric">Not specified</p>
 </div>
 <div class="detail-spec-card rounded-2xl border border-stone-200 dark:border-stone-700 bg-stone-50/80 dark:bg-stone-950/60 p-3">
+<span class="text-[10px] uppercase tracking-wider text-stone-400">Texture / Pattern</span>
+<p class="mt-1 text-xs font-semibold text-obsidian dark:text-stone-100" id="detailTexture">Not specified</p>
+</div>
+<div class="detail-spec-card rounded-2xl border border-stone-200 dark:border-stone-700 bg-stone-50/80 dark:bg-stone-950/60 p-3">
 <span class="text-[10px] uppercase tracking-wider text-stone-400">Fit</span>
 <p class="mt-1 text-xs font-semibold text-obsidian dark:text-stone-100" id="detailFit">Not specified</p>
 </div>
@@ -759,6 +763,13 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
 <div class="flex flex-wrap gap-2" id="detailSizesContainer"></div>
 <p class="hidden mt-2 text-[11px] font-medium text-emerald-700 dark:text-emerald-300" id="detailSizeRecommendation"></p>
 </div>
+<section class="mb-7 rounded-2xl border border-champagne-500/35 bg-white/85 dark:bg-stone-950/70 p-4 sm:p-5" id="exploreMoreOptionsSection">
+  <div class="flex items-center justify-between gap-3 mb-3">
+    <div><p class="text-[10px] font-bold uppercase tracking-[.2em] text-champagne-600 dark:text-champagne-200">More from this product name</p><h3 class="font-serif text-xl text-obsidian dark:text-stone-100">Explore More Options</h3></div>
+    <span class="text-[10px] text-stone-500" id="exploreMoreCount"></span>
+  </div>
+  <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="exploreMoreProducts"></div>
+</section>
 <div class="mb-7 rounded-2xl border border-champagne-500/35 bg-white/80 dark:bg-stone-950/70 p-4">
 <div class="flex items-center justify-between gap-2 mb-3">
 <h3 class="text-xs font-bold uppercase tracking-wider text-obsidian dark:text-champagne-200">GLAMOUR Size Chart</h3>
@@ -1410,7 +1421,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                         Choose colour manually (turn off automatic detection)
                     </label>
 </div>
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+<div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
 <div>
 <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Fabric / Material</label>
 <select class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian" id="prodFabric">
@@ -1436,6 +1447,10 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
 <option value="METAL BODY &amp; SILICON BELT">METAL BODY &amp; SILICON BELT</option>
 <option value="PLASTIC">PLASTIC</option>
 </select>
+</div>
+<div>
+<label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Texture / Pattern</label>
+<input class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian" id="prodTexture" type="text" placeholder="e.g. Smooth, Ribbed, Printed, Embroidered"/>
 </div>
 <div>
 <label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Fit</label>
@@ -2919,6 +2934,39 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             filterCategory('All');
         }
 
+        function normalizedProductName(value) {
+            return String(value || '').trim().toLocaleLowerCase().replace(/\s+/g, ' ');
+        }
+
+        function renderExploreMoreOptions(product) {
+            const section = document.getElementById('exploreMoreOptionsSection');
+            const host = document.getElementById('exploreMoreProducts');
+            const count = document.getElementById('exploreMoreCount');
+            if (!section || !host || !product) return;
+            const targetName = normalizedProductName(product.name);
+            const matches = products.filter(p =>
+                String(p.id) !== String(product.id) &&
+                normalizedProductName(p.name) === targetName
+            );
+            section.classList.toggle('hidden', matches.length === 0);
+            count.textContent = matches.length ? `${matches.length} option${matches.length === 1 ? '' : 's'}` : '';
+            host.innerHTML = matches.map(p => {
+                const colour = getProductColour(p) || 'Colour not specified';
+                const texture = getProductMeta(p, 'TEXTURE') || getProductMeta(p, 'FABRIC') || 'Texture not specified';
+                const sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes.join(', ') : 'One Size';
+                return `<button type="button" onclick="openProductDetail('${String(p.id).replace(/'/g, "\\'")}')" class="text-left rounded-xl overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 hover:border-champagne-500 transition-colors">
+                    <img src="${escapeHtml(p.image || '')}" alt="${escapeHtml(p.name || 'Product')}" class="w-full aspect-[4/5] object-contain bg-white dark:bg-stone-950" loading="lazy" onerror="this.style.visibility='hidden'">
+                    <span class="block p-2.5">
+                      <strong class="block text-xs text-obsidian dark:text-stone-100 truncate">${escapeHtml(p.name || 'Product')}</strong>
+                      <small class="block mt-1 text-[10px] text-stone-500">Colour: ${escapeHtml(colour)}</small>
+                      <small class="block text-[10px] text-stone-500">Texture: ${escapeHtml(texture)}</small>
+                      <small class="block text-[10px] text-stone-500">Sizes: ${escapeHtml(sizes)}</small>
+                      <strong class="block mt-1 text-xs text-champagne-700 dark:text-champagne-200">${formatINR(p.price)}</strong>
+                    </span>
+                </button>`;
+            }).join('');
+        }
+
         function openProductDetail(productId) {
             const product = products.find(p => String(p.id) === String(productId));
             if (!product) return;
@@ -2951,8 +2999,10 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                 document.getElementById('detailDescriptionDisclosure').open = false;
                 document.getElementById('detailColour').textContent = getProductColour(product) || 'Not specified';
                 document.getElementById('detailFabric').textContent = getProductMeta(product, 'FABRIC') || 'Not specified';
+                document.getElementById('detailTexture').textContent = getProductMeta(product, 'TEXTURE') || 'Not specified';
                 document.getElementById('detailFit').textContent = getProductMeta(product, 'FIT') || 'Not specified';
                 document.getElementById('detailCare').textContent = getProductMeta(product, 'CARE') || 'Not specified';
+                renderExploreMoreOptions(product);
 
                 renderSizeButtons(productSizes);
                 const tryOnPanel = document.getElementById('detailTryOnPanel');
@@ -3003,7 +3053,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                 const isSelected = size === selectedSize;
                 return `
                     <button type="button" onclick="selectSize('${escapeHtml(size)}')"
-                            class="px-4 py-2 rounded-xl text-xs font-semibold border transition-all ${
+                            class="min-w-[46px] px-4 py-2.5 rounded-xl text-xs font-bold border-2 transition-all ${
                                 isSelected
                                 ? 'bg-obsidian text-white border-obsidian shadow-sm'
                                 : 'bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:border-stone-400'
@@ -3016,7 +3066,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
 
         function selectSize(size) {
             selectedSize = size;
-            if (selectedProduct) renderSizeButtons(selectedProduct.sizes);
+            if (selectedProduct) renderSizeButtons(Array.isArray(selectedProduct.sizes) && selectedProduct.sizes.length ? selectedProduct.sizes : (selectedProduct.category === 'Accessories' ? ['One Size'] : ['S','M','L','XL']));
         }
 
         async function handleCustomerPhotoSelect(event) {
@@ -4178,7 +4228,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
 
         function getProductDescription(product) {
             return (product.description || '')
-                .replace(/\n?\[GLAMOUR_(?:COLOR|MRP|FABRIC|FIT|CARE|TRENDING):[^\]]+\]/gi, '')
+                .replace(/\n?\[GLAMOUR_(?:COLOR|MRP|FABRIC|TEXTURE|FIT|CARE|TRENDING):[^\]]+\]/gi, '')
                 .trim();
         }
 
@@ -4414,6 +4464,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             }
             productColourSelect.value = savedProductColour;
             document.getElementById('prodFabric').value = getProductMeta(product, 'FABRIC');
+            document.getElementById('prodTexture').value = getProductMeta(product, 'TEXTURE');
             document.getElementById('prodFit').value = getProductMeta(product, 'FIT');
             document.getElementById('prodCare').value = getProductMeta(product, 'CARE');
             document.getElementById('prodDescription').value = getProductDescription(product);
@@ -4440,7 +4491,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             form.reset();
             syncOwnerSizeDropdownFromValue();
             document.getElementById('manualColorOverride').checked = false;
-            ['prodFabric', 'prodFit', 'prodCare'].forEach(id => { const field = document.getElementById(id); if (field) field.value = ''; });
+            ['prodFabric', 'prodTexture', 'prodFit', 'prodCare'].forEach(id => { const field = document.getElementById(id); if (field) field.value = ''; });
             document.getElementById('prodImageFile').required = true;
             document.getElementById('prodImageUrl').placeholder = 'Or paste image URL (https://...)';
             document.getElementById('uploadPreviewContainer').classList.add('hidden');
@@ -4454,8 +4505,8 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
 
         function downloadProductExcelTemplate() {
             if (!window.XLSX) { showToast('Excel library is still loading. Please try again.'); return; }
-            const headers = ['name','category','subcategory','price','mrp','sizes','color','fabric','fit','care','description','image_url','trending'];
-            const example = ['Classic Cotton Shirt','Gentswear','Shirts',799,1299,'S, M, L, XL','Blue','Cotton','Regular','Machine wash','Comfortable everyday shirt','https://example.com/product-image.jpg','false'];
+            const headers = ['name','category','subcategory','price','mrp','sizes','color','fabric','texture','fit','care','description','image_url','trending'];
+            const example = ['Classic Cotton Shirt','Gentswear','Shirts',799,1299,'S, M, L, XL','Blue','Cotton','Smooth','Regular','Machine wash','Comfortable everyday shirt','https://example.com/product-image.jpg','false'];
             const ws = XLSX.utils.aoa_to_sheet([headers, example]);
             ws['!cols'] = headers.map(h => ({ wch: Math.max(14, h.length + 3) }));
             const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Products');
@@ -4509,6 +4560,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                         const sizes = String(row.sizes || '').split(',').map(x => x.trim()).filter(Boolean);
                         const mrp = Number(row.mrp || 0);
                         const fabric = String(row.fabric || '').trim();
+                        const texture = String(row.texture || '').trim();
                         const fit = String(row.fit || '').trim();
                         const care = String(row.care || '').trim();
                         const trending = ['true','yes','1','y'].includes(String(row.trending).trim().toLowerCase());
@@ -4517,7 +4569,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                             sku: 'ATL-' + Math.floor(100 + Math.random() * 900),
                             name, category, subcategory, price, trending,
                             sizes: sizes.length ? sizes : ['One Size'], image,
-                            description: `${description}${color ? `\n[GLAMOUR_COLOR:${color}]` : ''}${fabric ? `\n[GLAMOUR_FABRIC:${fabric}]` : ''}${fit ? `\n[GLAMOUR_FIT:${fit}]` : ''}${care ? `\n[GLAMOUR_CARE:${care}]` : ''}${mrp > price ? `\n[GLAMOUR_MRP:${mrp}]` : ''}\n[GLAMOUR_TRENDING:${trending ? 'true' : 'false'}]`
+                            description: `${description}${color ? `\n[GLAMOUR_COLOR:${color}]` : ''}${fabric ? `\n[GLAMOUR_FABRIC:${fabric}]` : ''}${texture ? `\n[GLAMOUR_TEXTURE:${texture}]` : ''}${fit ? `\n[GLAMOUR_FIT:${fit}]` : ''}${care ? `\n[GLAMOUR_CARE:${care}]` : ''}${mrp > price ? `\n[GLAMOUR_MRP:${mrp}]` : ''}\n[GLAMOUR_TRENDING:${trending ? 'true' : 'false'}]`
                         };
                         const { error } = await supabaseClient.from('products').insert([productData]);
                         if (error) throw error;
@@ -4550,6 +4602,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             const description = document.getElementById('prodDescription').value.trim();
             const color = document.getElementById('prodColor').value;
             const fabric = document.getElementById('prodFabric').value.trim();
+            const texture = document.getElementById('prodTexture').value.trim();
             const fit = document.getElementById('prodFit').value.trim();
             const care = document.getElementById('prodCare').value.trim();
             const mrp = Number(document.getElementById('prodMrp')?.value || 0);
@@ -4579,7 +4632,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                     subcategory,
                     price,
                     sizes,
-                    description: `${description}\n[GLAMOUR_COLOR:${color}]${fabric ? `\n[GLAMOUR_FABRIC:${fabric}]` : ''}${fit ? `\n[GLAMOUR_FIT:${fit}]` : ''}${care ? `\n[GLAMOUR_CARE:${care}]` : ''}${mrp > price ? `\n[GLAMOUR_MRP:${mrp}]` : ''}\n[GLAMOUR_TRENDING:${isTrending ? 'true' : 'false'}]`
+                    description: `${description}\n[GLAMOUR_COLOR:${color}]${fabric ? `\n[GLAMOUR_FABRIC:${fabric}]` : ''}${texture ? `\n[GLAMOUR_TEXTURE:${texture}]` : ''}${fit ? `\n[GLAMOUR_FIT:${fit}]` : ''}${care ? `\n[GLAMOUR_CARE:${care}]` : ''}${mrp > price ? `\n[GLAMOUR_MRP:${mrp}]` : ''}\n[GLAMOUR_TRENDING:${isTrending ? 'true' : 'false'}]`
                 };
                 if (finalImage) productData.image = finalImage;
 
@@ -4739,7 +4792,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             const key = `${product.id}::${size}`;
             const existing = glamourCart.find(item => item.key === key);
             if (existing) existing.quantity += quantity;
-            else glamourCart.push({ key, productId: product.id, name: product.name, sku: product.sku, price: Number(product.price), image: product.image, size, quantity });
+            else glamourCart.push({ key, productId: product.id, name: product.name, sku: product.sku, price: Number(product.price), image: product.image, size, colour: getProductColour(product), texture: getProductMeta(product, 'TEXTURE'), fabric: getProductMeta(product, 'FABRIC'), fit: getProductMeta(product, 'FIT'), quantity });
             persistGlamourCart();
             showToast(`${product.name} added to your cart.`);
         }
@@ -4788,7 +4841,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                         <img src="${escapeHtml(item.image || '')}" alt="" class="w-16 h-20 rounded-xl object-cover bg-stone-100" onerror="this.style.visibility='hidden'">
                         <div class="min-w-0 flex-1">
                             <p class="text-sm font-semibold text-obsidian dark:text-stone-100">${escapeHtml(item.name)}</p>
-                            <p class="text-[11px] text-stone-500">SKU: ${escapeHtml(item.sku)} · Size: ${escapeHtml(item.size)}</p>
+                            <p class="text-[11px] text-stone-500">SKU: ${escapeHtml(item.sku)} · Size: ${escapeHtml(item.size)}</p><p class="text-[11px] text-stone-500">Colour: ${escapeHtml(item.colour || '-')} · Texture: ${escapeHtml(item.texture || item.fabric || '-')}</p>
                             <p class="text-xs font-semibold mt-1">${formatINR(item.price)} each</p>
                             <div class="flex items-center gap-2 mt-2">
                                 <button type="button" onclick="changeCartQuantity('${encodeURIComponent(item.key)}',-1)" class="w-7 h-7 rounded-lg bg-stone-100 dark:bg-stone-800">−</button>
@@ -4886,7 +4939,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
         async function toggleOwnerCoupon(id){if(!isOwnerAccount())return;const c=ownerCouponCache.find(x=>x.id===id);if(!c)return;try{await glamourDb.collection('coupons').doc(id).update({active:c.active===false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});loadOwnerCoupons();}catch(e){showToast('Could not update coupon.');}}
         async function deleteOwnerCoupon(id){if(!isOwnerAccount()||!confirm('Delete this coupon permanently?'))return;try{await glamourDb.collection('coupons').doc(id).delete();showToast('Coupon deleted.');loadOwnerCoupons();}catch(e){showToast('Could not delete coupon.');}}
         async function reserveCouponForOrder(tx, coupon, user, orderRef) { if(!coupon)return 0; const ref=glamourDb.collection('coupons').doc(coupon.id); const usageRef=glamourDb.collection('couponRedemptions').doc(coupon.id+'_'+user.uid); const [fresh,used]=await Promise.all([tx.get(ref),tx.get(usageRef)]); if(!fresh.exists)throw new Error('Coupon no longer exists.'); const d=fresh.data(); if(!couponDateValid(d))throw new Error('Coupon expired or inactive.'); if(cartSubtotal()<Number(d.minimumOrder||0))throw new Error('Minimum order value not met.'); if(Number(d.maxUses||0)>0 && Number(d.usedCount||0)>=Number(d.maxUses))throw new Error('Coupon usage limit reached.'); if(Number(d.perCustomerLimit||0)>0&&used.exists)throw new Error('You have already used this coupon.'); tx.update(ref,{usedCount:firebase.firestore.FieldValue.increment(1)});tx.set(usageRef,{couponId:coupon.id,customerUid:user.uid,orderId:orderRef.id,createdAt:firebase.firestore.FieldValue.serverTimestamp()});return couponDiscount(d,cartSubtotal()); }
-        function downloadCustomerBill(orderId) { const order=(window.__glamourCustomerOrders||[]).find(o=>o.id===orderId); const user=firebaseAuth.currentUser; if(!order||!user||order.customerUid!==user.uid){showToast('Bill is available only to the order owner.');return;} const rows=(order.items||[]).map(i=>`<tr><td>${escapeHtml(i.name||'Product')}<br><small>Size: ${escapeHtml(i.size||'-')}</small></td><td>${Math.max(1,Number(i.quantity)||1)}</td><td>${formatINR(i.price)}</td><td>${formatINR(Number(i.price||0)*Math.max(1,Number(i.quantity)||1))}</td></tr>`).join(''); const subtotal=Number(order.subtotalAmount||order.totalAmount||0), discount=Number(order.discountAmount||0), total=Number(order.totalAmount||0); const w=window.open('','_blank'); if(!w){showToast('Allow pop-ups to download your bill.');return;} w.document.write(`<!doctype html><html><head><title>GLAMOUR AI Bill ${escapeHtml(order.id)}</title><style>body{font:14px Arial,sans-serif;color:#222;padding:32px;max-width:760px;margin:auto}h1{letter-spacing:3px}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{border-bottom:1px solid #ddd;padding:10px;text-align:left}.right{text-align:right}.muted{color:#666;font-size:12px}.total{font-size:20px;font-weight:bold}@media print{button{display:none}}</style></head><body><h1>GLAMOUR AI</h1><p class="muted">NON-GST RETAIL INVOICE</p><hr><p><b>Invoice / Order ID:</b> ${escapeHtml(order.id)}<br><b>Date:</b> ${escapeHtml(orderDateText(order.createdAt))}<br><b>Customer:</b> ${escapeHtml(order.customerName||'')}<br><b>Phone:</b> ${escapeHtml(order.phone||'')}<br><b>Address:</b> ${escapeHtml([order.address,order.city,order.pinCode].filter(Boolean).join(', '))}</p><table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table><p class="right">Subtotal: ${formatINR(subtotal)}<br>Coupon (${escapeHtml(order.couponCode||'None')}): −${formatINR(discount)}<br>Delivery: ${formatINR(order.deliveryCharge||0)}</p><p class="right total">Total: ${formatINR(total)}</p><p>Payment: ${escapeHtml(order.paymentMethod||'-')} · ${escapeHtml(order.paymentStatus||'-')}</p><p class="muted">Thank you for shopping with GLAMOUR AI.</p><button onclick="window.print()">Print / Save as PDF</button><script>setTimeout(()=>window.print(),400)<\/script></body></html>`);w.document.close(); }
+        function downloadCustomerBill(orderId) { const order=(window.__glamourCustomerOrders||[]).find(o=>o.id===orderId); const user=firebaseAuth.currentUser; if(!order||!user||order.customerUid!==user.uid){showToast('Bill is available only to the order owner.');return;} const rows=(order.items||[]).map(i=>`<tr><td>${escapeHtml(i.name||'Product')}<br><small>Size: ${escapeHtml(i.size||'-')} · Colour: ${escapeHtml(i.colour||'-')} · Texture: ${escapeHtml(i.texture||i.fabric||'-')}</small></td><td>${Math.max(1,Number(i.quantity)||1)}</td><td>${formatINR(i.price)}</td><td>${formatINR(Number(i.price||0)*Math.max(1,Number(i.quantity)||1))}</td></tr>`).join(''); const subtotal=Number(order.subtotalAmount||order.totalAmount||0), discount=Number(order.discountAmount||0), total=Number(order.totalAmount||0); const w=window.open('','_blank'); if(!w){showToast('Allow pop-ups to download your bill.');return;} w.document.write(`<!doctype html><html><head><title>GLAMOUR AI Bill ${escapeHtml(order.id)}</title><style>body{font:14px Arial,sans-serif;color:#222;padding:32px;max-width:760px;margin:auto}h1{letter-spacing:3px}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{border-bottom:1px solid #ddd;padding:10px;text-align:left}.right{text-align:right}.muted{color:#666;font-size:12px}.total{font-size:20px;font-weight:bold}@media print{button{display:none}}</style></head><body><h1>GLAMOUR AI</h1><p class="muted">NON-GST RETAIL INVOICE</p><hr><p><b>Invoice / Order ID:</b> ${escapeHtml(order.id)}<br><b>Date:</b> ${escapeHtml(orderDateText(order.createdAt))}<br><b>Customer:</b> ${escapeHtml(order.customerName||'')}<br><b>Phone:</b> ${escapeHtml(order.phone||'')}<br><b>Address:</b> ${escapeHtml([order.address,order.city,order.pinCode].filter(Boolean).join(', '))}</p><table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table><p class="right">Subtotal: ${formatINR(subtotal)}<br>Coupon (${escapeHtml(order.couponCode||'None')}): −${formatINR(discount)}<br>Delivery: ${formatINR(order.deliveryCharge||0)}</p><p class="right total">Total: ${formatINR(total)}</p><p>Payment: ${escapeHtml(order.paymentMethod||'-')} · ${escapeHtml(order.paymentStatus||'-')}</p><p class="muted">Thank you for shopping with GLAMOUR AI.</p><button onclick="window.print()">Print / Save as PDF</button><script>setTimeout(()=>window.print(),400)<\/script></body></html>`);w.document.close(); }
 
         async function submitGlamourOrder(event) {
             event.preventDefault();
@@ -4933,6 +4986,11 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                 sku: String(item.sku || '').slice(0, 80),
                 price: Number(item.price),
                 size: String(item.size || '').slice(0, 40),
+                colour: String(item.colour || '').slice(0, 80),
+                texture: String(item.texture || '').slice(0, 100),
+                fabric: String(item.fabric || '').slice(0, 100),
+                fit: String(item.fit || '').slice(0, 60),
+                image: String(item.image || '').slice(0, 2000),
                 quantity: Math.max(1, Math.floor(Number(item.quantity) || 1))
             }));
             if (items.some(item => !Number.isFinite(item.price) || item.price < 0)) {
@@ -5114,7 +5172,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                 const status = o.orderStatus || 'New';
                 const canCancel = status === 'New' || status === 'Pending' || status === 'Order received';
                 const items = Array.isArray(o.items) ? o.items : [];
-                const itemRows = items.map(i => `<div class="flex justify-between gap-3 text-xs py-1"><span>${escapeHtml(i.name || 'Product')} · Size ${escapeHtml(i.size || '-')} × ${Math.max(1,Number(i.quantity)||1)}</span><span class="font-semibold whitespace-nowrap">${formatINR((Number(i.price)||0)*(Math.max(1,Number(i.quantity)||1)))}</span></div>`).join('');
+                const itemRows = items.map(i => `<div class="flex justify-between gap-3 text-xs py-1"><span>${escapeHtml(i.name || 'Product')} · Size ${escapeHtml(i.size || '-')} · Colour ${escapeHtml(i.colour || '-')} · Texture ${escapeHtml(i.texture || i.fabric || '-')} × ${Math.max(1,Number(i.quantity)||1)}</span><span class="font-semibold whitespace-nowrap">${formatINR((Number(i.price)||0)*(Math.max(1,Number(i.quantity)||1)))}</span></div>`).join('');
                 const trackingUrl = o.trackingUrl || o.trackingURL || '';
                 const isPickup = o.deliveryMethod === 'Store Pickup';
                 const deliveryId = 'delivery_' + o.id;
@@ -5160,7 +5218,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             const other = document.getElementById('otherReturnReason').value.trim();
             if (!reason || (reason === 'Other' && !other)) { showToast('Please provide the return reason.'); return; }
             const detail = reason === 'Other' ? other : reason;
-            const productLines = (Array.isArray(order.items) ? order.items : []).map(i => `${i.name || 'Product'} (Size ${i.size || '-'}, Qty ${Math.max(1, Number(i.quantity)||1)})`).join(', ');
+            const productLines = (Array.isArray(order.items) ? order.items : []).map(i => `${i.name || 'Product'} (Size ${i.size || '-'}, Colour ${i.colour || '-'}, Texture ${i.texture || i.fabric || '-'}, Qty ${Math.max(1, Number(i.quantity)||1)})`).join(', ');
             const phone = String((glamourCheckoutSettings && glamourCheckoutSettings.whatsapp) || '919475138049').replace(/[^0-9]/g, '');
             const message = `Hello GLAMOUR, I want to request a return.
 Order ID: ${order.id}
@@ -5275,7 +5333,7 @@ I confirm the item is unused and unwashed, original tags/stickers are attached, 
             host.innerHTML = filtered.map(o => {
                 const orderStatus = o.orderStatus || 'New';
                 const isCancelled = orderStatus === 'Cancelled';
-                return `<article class="rounded-xl border ${isCancelled ? 'border-red-200 dark:border-red-900' : 'border-stone-200 dark:border-stone-700'} bg-white dark:bg-stone-900 p-3 space-y-2"><div class="flex flex-wrap justify-between gap-2"><div><strong class="text-xs">Order ${escapeHtml(o.id.slice(0,8).toUpperCase())}</strong><p class="text-[11px] text-stone-500">${escapeHtml(o.customerName || 'Customer')} · ${escapeHtml(o.phone || '')}</p><p class="text-[10px] text-stone-500">${escapeHtml(orderDateText(o.createdAt))}</p></div><div class="text-right"><strong class="text-sm">${formatINR(Number(o.totalAmount || 0))}</strong><p class="text-[10px] font-semibold ${isCancelled ? 'text-red-600' : 'text-stone-500'}">${escapeHtml(orderStatus)}</p></div></div><p class="text-[11px] text-stone-600 dark:text-stone-300">${(o.items || []).map(i => `${escapeHtml(i.name)} (${escapeHtml(i.size || '-')}) × ${Number(i.quantity || 1)}`).join(' · ')}</p><p class="text-[11px] text-stone-500">${o.deliveryMethod==='Store Pickup'?'Store Pickup · '+escapeHtml(o.address||'Store address not set'):escapeHtml(o.address||'')+', '+escapeHtml(o.city||'')+' – '+escapeHtml(o.pinCode||'')}</p><div class="grid sm:grid-cols-3 gap-2"><label class="text-[10px] font-semibold">Order status<select id="os_${o.id}" class="mt-1 w-full p-2 rounded-lg border bg-white dark:bg-stone-950 text-xs">${(o.deliveryMethod==='Store Pickup'?['New','Confirmed','Processing','Ready for Pickup','Picked Up','Cancelled','Returned']:['New','Confirmed','Processing','Ready to Ship','Shipped','Out for Delivery','Delivered','Cancelled','Returned']).map(st=>`<option ${orderStatus===st?'selected':''}>${st}</option>`).join('')}</select></label><label class="text-[10px] font-semibold">Payment status<select id="ps_${o.id}" class="mt-1 w-full p-2 rounded-lg border bg-white dark:bg-stone-950 text-xs"><option ${o.paymentStatus==='Awaiting UPI verification'?'selected':''}>Awaiting UPI verification</option><option ${o.paymentStatus==='Paid'?'selected':''}>Paid</option><option ${o.paymentStatus==='Pay on delivery'?'selected':''}>Pay on delivery</option><option ${o.paymentStatus==='Failed'?'selected':''}>Failed</option><option ${o.paymentStatus==='Refunded'?'selected':''}>Refunded</option></select></label>${o.deliveryMethod==='Store Pickup'?`<label class="text-[10px] font-semibold">Pickup note<input id="tr_${o.id}" value="${escapeHtml(o.pickupNote||'') }" placeholder="Collection instructions (optional)" class="mt-1 w-full p-2 rounded-lg border bg-white dark:bg-stone-950 text-xs"></label>`:`<label class="text-[10px] font-semibold">Courier company<input id="tr_${o.id}" value="${escapeHtml(o.shippingPartner||'')}" placeholder="e.g. Delhivery" class="mt-1 w-full p-2 rounded-lg border bg-white dark:bg-stone-950 text-xs"></label>`}</div>${o.deliveryMethod==='Store Pickup'?`<p class="text-[10px] text-stone-500">Store Pickup order — no Shiprocket shipment is needed.</p>`:`<div class="grid sm:grid-cols-3 gap-2"><label class="text-[10px] font-semibold">AWB / Tracking number<input id="awb_${o.id}" value="${escapeHtml(o.trackingNumber||'')}" placeholder="Enter Shiprocket AWB" class="mt-1 w-full p-2 rounded-lg border bg-white dark:bg-stone-950 text-xs"></label><label class="text-[10px] font-semibold">Tracking URL<input id="url_${o.id}" value="${escapeHtml(o.trackingUrl||'')}" placeholder="Paste Shiprocket tracking link" class="mt-1 w-full p-2 rounded-lg border bg-white dark:bg-stone-950 text-xs"></label><label class="text-[10px] font-semibold">Estimated delivery<input id="eta_${o.id}" type="date" value="${escapeHtml(o.estimatedDelivery||'')}" class="mt-1 w-full p-2 rounded-lg border bg-white dark:bg-stone-950 text-xs"></label></div>`}<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-[10px] text-stone-500">${escapeHtml(o.paymentMethod || '')} · ${escapeHtml(o.deliveryStatus || '')}</span><div class="flex gap-2"><button type="button" onclick="updateOwnerOrder('${o.id}')" class="px-3 py-2 rounded-lg bg-obsidian text-white text-xs">Save Order Update</button>${(isCancelled || isOwnerOrderDeletionEligible(o)) ? `<button type="button" onclick="permanentlyDeleteOwnerOrder('${o.id}')" class="px-3 py-2 rounded-lg border border-red-300 text-red-700 dark:text-red-300 text-xs font-semibold">Delete Purchase Details</button>` : ''}</div></div>${isCancelled ? `<p class="text-[10px] text-red-600">Cancelled ${o.cancelledAt ? 'on ' + escapeHtml(orderDateText(o.cancelledAt)) : 'by customer'} · This order remains stored until you delete it.</p>` : ''}</article>`;
+                return `<article class="rounded-xl border ${isCancelled ? 'border-red-200 dark:border-red-900' : 'border-stone-200 dark:border-stone-700'} bg-white dark:bg-stone-900 p-3 space-y-2"><div class="flex flex-wrap justify-between gap-2"><div><strong class="text-xs">Order ${escapeHtml(o.id.slice(0,8).toUpperCase())}</strong><p class="text-[11px] text-stone-500">${escapeHtml(o.customerName || 'Customer')} · ${escapeHtml(o.phone || '')}</p><p class="text-[10px] text-stone-500">${escapeHtml(orderDateText(o.createdAt))}</p></div><div class="text-right"><strong class="text-sm">${formatINR(Number(o.totalAmount || 0))}</strong><p class="text-[10px] font-semibold ${isCancelled ? 'text-red-600' : 'text-stone-500'}">${escapeHtml(orderStatus)}</p></div></div><p class="text-[11px] text-stone-600 dark:text-stone-300">${(o.items || []).map(i => `${escapeHtml(i.name)} (${escapeHtml(i.size || '-')}, ${escapeHtml(i.colour || '-')}, ${escapeHtml(i.texture || i.fabric || '-')}) × ${Number(i.quantity || 1)}`).join(' · ')}</p><p class="text-[11px] text-stone-500">${o.deliveryMethod==='Store Pickup'?'Store Pickup · '+escapeHtml(o.address||'Store address not set'):escapeHtml(o.address||'')+', '+escapeHtml(o.city||'')+' – '+escapeHtml(o.pinCode||'')}</p><div class="grid sm:grid-cols-3 gap-2"><label class="text-[10px] font-semibold">Order status<select id="os_${o.id}" class="mt-1 w-full p-2 rounded-lg border bg-white dark:bg-stone-950 text-xs">${(o.deliveryMethod==='Store Pickup'?['New','Confirmed','Processing','Ready for Pickup','Picked Up','Cancelled','Returned']:['New','Confirmed','Processing','Ready to Ship','Shipped','Out for Delivery','Delivered','Cancelled','Returned']).map(st=>`<option ${orderStatus===st?'selected':''}>${st}</option>`).join('')}</select></label><label class="text-[10px] font-semibold">Payment status<select id="ps_${o.id}" class="mt-1 w-full p-2 rounded-lg border bg-white dark:bg-stone-950 text-xs"><option ${o.paymentStatus==='Awaiting UPI verification'?'selected':''}>Awaiting UPI verification</option><option ${o.paymentStatus==='Paid'?'selected':''}>Paid</option><option ${o.paymentStatus==='Pay on delivery'?'selected':''}>Pay on delivery</option><option ${o.paymentStatus==='Failed'?'selected':''}>Failed</option><option ${o.paymentStatus==='Refunded'?'selected':''}>Refunded</option></select></label>${o.deliveryMethod==='Store Pickup'?`<label class="text-[10px] font-semibold">Pickup note<input id="tr_${o.id}" value="${escapeHtml(o.pickupNote||'') }" placeholder="Collection instructions (optional)" class="mt-1 w-full p-2 rounded-lg border bg-white dark:bg-stone-950 text-xs"></label>`:`<label class="text-[10px] font-semibold">Courier company<input id="tr_${o.id}" value="${escapeHtml(o.shippingPartner||'')}" placeholder="e.g. Delhivery" class="mt-1 w-full p-2 rounded-lg border bg-white dark:bg-stone-950 text-xs"></label>`}</div>${o.deliveryMethod==='Store Pickup'?`<p class="text-[10px] text-stone-500">Store Pickup order — no Shiprocket shipment is needed.</p>`:`<div class="grid sm:grid-cols-3 gap-2"><label class="text-[10px] font-semibold">AWB / Tracking number<input id="awb_${o.id}" value="${escapeHtml(o.trackingNumber||'')}" placeholder="Enter Shiprocket AWB" class="mt-1 w-full p-2 rounded-lg border bg-white dark:bg-stone-950 text-xs"></label><label class="text-[10px] font-semibold">Tracking URL<input id="url_${o.id}" value="${escapeHtml(o.trackingUrl||'')}" placeholder="Paste Shiprocket tracking link" class="mt-1 w-full p-2 rounded-lg border bg-white dark:bg-stone-950 text-xs"></label><label class="text-[10px] font-semibold">Estimated delivery<input id="eta_${o.id}" type="date" value="${escapeHtml(o.estimatedDelivery||'')}" class="mt-1 w-full p-2 rounded-lg border bg-white dark:bg-stone-950 text-xs"></label></div>`}<div class="flex flex-wrap items-center justify-between gap-2"><span class="text-[10px] text-stone-500">${escapeHtml(o.paymentMethod || '')} · ${escapeHtml(o.deliveryStatus || '')}</span><div class="flex gap-2"><button type="button" onclick="updateOwnerOrder('${o.id}')" class="px-3 py-2 rounded-lg bg-obsidian text-white text-xs">Save Order Update</button>${(isCancelled || isOwnerOrderDeletionEligible(o)) ? `<button type="button" onclick="permanentlyDeleteOwnerOrder('${o.id}')" class="px-3 py-2 rounded-lg border border-red-300 text-red-700 dark:text-red-300 text-xs font-semibold">Delete Purchase Details</button>` : ''}</div></div>${isCancelled ? `<p class="text-[10px] text-red-600">Cancelled ${o.cancelledAt ? 'on ' + escapeHtml(orderDateText(o.cancelledAt)) : 'by customer'} · This order remains stored until you delete it.</p>` : ''}</article>`;
             }).join('');
         }
         function isOwnerOrderDeletionEligible(order) { if ((order.orderStatus||'')==='Cancelled') return true; if ((order.orderStatus||'')!=='Delivered') return false; const delivered=toReturnDate(order.deliveredAt||order.updatedAt||order.createdAt); return !!delivered && Date.now()-delivered.getTime() >= 7*24*60*60*1000; }
