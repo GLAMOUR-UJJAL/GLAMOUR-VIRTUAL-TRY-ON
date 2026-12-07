@@ -3061,7 +3061,11 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                 document.getElementById('detailSku').textContent = `SKU: ${product.sku}`;
                 document.getElementById('detailTitle').textContent = product.name;
                 const mrp = getProductMrp(product);
-                document.getElementById('detailPrice').innerHTML = `${formatINR(product.price)}${mrp ? ` <span class="ml-2 text-base text-stone-400 line-through font-normal">${formatINR(mrp)}</span> <span class="text-xs text-emerald-700 font-semibold">SALE</span>` : ''}`;
+                const salePrice = Number(product.price || 0);
+                const discountPercent = mrp && mrp > salePrice
+                    ? Math.round(((mrp - salePrice) / mrp) * 100)
+                    : 0;
+                document.getElementById('detailPrice').innerHTML = `${formatINR(product.price)}${mrp ? ` <span class="ml-2 text-base text-stone-400 line-through font-normal">${formatINR(mrp)}</span> <span class="text-xs text-emerald-700 font-semibold">SALE</span> <span class="ml-2 inline-flex items-center rounded-full bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 text-xs font-extrabold">${discountPercent}% OFF</span>` : ''}`;
                 document.getElementById('detailDescription').textContent = getProductDescription(product);
                 document.getElementById('detailDescriptionDisclosure').open = false;
                 document.getElementById('detailColour').textContent = getProductColour(product) || 'Not specified';
