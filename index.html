@@ -177,22 +177,82 @@
             height: fit-content;
             min-height: 0;
             width: 100%;
-            aspect-ratio: 4 / 5;
-            max-height: 680px;
-            overflow: hidden;
+            aspect-ratio: auto;
+            max-height: none;
+            overflow: visible;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: flex-start;
         }
         #detailProductImage {
             display: block;
             width: 100%;
-            height: 100%;
+            height: auto;
             max-width: 100%;
-            max-height: 100%;
+            max-height: 680px;
             object-fit: contain;
             transition: transform .45s ease, opacity .25s ease;
         }
+        #detailSizesContainer {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            min-height: 42px;
+            align-items: center;
+        }
+        #detailSizesContainer .glamour-size-switch {
+            display: inline-flex !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            min-width: 48px;
+            min-height: 42px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 999px;
+            padding: 9px 16px;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            position: relative;
+            z-index: 1;
+        }
+        #detailSizesContainer .glamour-size-switch[aria-pressed="true"] {
+            background: #141312 !important;
+            color: #fff !important;
+            border-color: #c5a059 !important;
+            box-shadow: 0 0 0 2px rgba(197,160,89,.2);
+        }
+        .glamour-product-photo-actions > div {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(120,113,108,.18);
+        }
+        .glamour-product-photo-actions button {
+            min-width: 0;
+            min-height: 46px;
+            padding: 9px 7px !important;
+            font-size: 11px !important;
+            line-height: 1.3;
+            white-space: normal;
+        }
+        .glamour-size-chart-under-actions > div {
+            margin-bottom: 0 !important;
+        }
+        @media (max-width: 640px) {
+            .glamour-product-photo-actions > div {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .glamour-product-photo-actions button:last-child {
+                grid-column: 1 / -1;
+            }
+            #detailProductImage { max-height: 620px; }
+        }
         #detailProductImage:hover { transform: scale(1.025); }
         @media (max-width: 1023px) {
-            #productDetailView .product-visual-panel { aspect-ratio: 4 / 4.5; max-height: 620px; }
+            #productDetailView .product-visual-panel { max-height: none; }
         }
         .detail-spec-card { transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
         .detail-spec-card:hover { transform: translateY(-3px); border-color: rgba(190,160,105,.65); box-shadow: 0 12px 28px rgba(30,24,16,.07); }
@@ -697,6 +757,41 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
 <div class="grid grid-cols-1 lg:grid-cols-12">
 <div class="lg:col-span-5 product-visual-panel studio-frame self-start w-full flex items-center justify-center p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-stone-200 dark:border-stone-800">
 <img alt="Selected garment" class="rounded-2xl shadow-sm" id="detailProductImage" loading="eager" src="https://placehold.co/800x1000/f4f2ed/141413?text=GLAMOUR+Studio"/>
+
+<div class="glamour-product-photo-actions w-full mt-4">
+<div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-stone-100 dark:border-stone-800">
+<button class="flex-1 py-3 px-4 rounded-xl bg-white dark:bg-stone-800 hover:bg-stone-50 dark:hover:bg-stone-700 text-obsidian dark:text-stone-100 border border-stone-200 dark:border-stone-700 text-xs font-semibold transition-all flex items-center justify-center gap-2" id="detailFavoriteBtn" onclick="saveToCustomerWardrobe()">
+<i class="w-4 h-4 text-champagne-600 dark:text-champagne-200" data-lucide="heart"></i>
+<span id="detailFavoriteBtnText">Save to Favorites</span>
+</button>
+<button class="flex-1 py-3 px-4 rounded-xl bg-champagne-100 hover:bg-champagne-200 text-obsidian border border-champagne-500/40 text-xs font-semibold transition-all flex items-center justify-center gap-2" onclick="addSelectedProductToCart()" type="button">
+<i class="w-4 h-4" data-lucide="shopping-cart"></i> Add to Cart
+                            </button>
+<button class="flex-1 py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-all flex items-center justify-center gap-2" onclick="buySelectedProductNow()" type="button">
+<i class="w-4 h-4" data-lucide="shopping-bag"></i>
+                                Checkout on GLAMOUR
+                            </button>
+</div>
+</div>
+<div class="glamour-size-chart-under-actions w-full mt-4">
+<div class="mb-7 rounded-2xl border border-champagne-500/35 bg-white/80 dark:bg-stone-950/70 p-4">
+<div class="flex items-center justify-between gap-2 mb-3">
+<h3 class="text-xs font-bold uppercase tracking-wider text-obsidian dark:text-champagne-200">GLAMOUR Size Chart</h3>
+<span class="text-[10px] text-stone-500">Measurements in inches</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-xs text-left">
+<thead><tr class="border-b border-stone-200 dark:border-stone-700 text-stone-500"><th class="py-2 pr-3">Size</th><th class="py-2 px-3">Chest</th><th class="py-2 pl-3">Waist</th></tr></thead>
+<tbody class="text-obsidian dark:text-stone-100">
+<tr class="border-b border-stone-100 dark:border-stone-800"><td class="py-2 pr-3 font-semibold">M</td><td class="py-2 px-3">36</td><td class="py-2 pl-3">26–28</td></tr>
+<tr class="border-b border-stone-100 dark:border-stone-800"><td class="py-2 pr-3 font-semibold">L</td><td class="py-2 px-3">38</td><td class="py-2 pl-3">32–34</td></tr>
+<tr><td class="py-2 pr-3 font-semibold">XL</td><td class="py-2 px-3">40–42</td><td class="py-2 pl-3">36–38</td></tr>
+</tbody>
+</table>
+</div>
+<p class="mt-2 text-[10px] leading-relaxed text-stone-500 dark:text-stone-400">Use this chart as a size guide. Actual fit can vary by garment, fabric and brand.</p>
+</div>
+</div>
 </div>
 <div class="lg:col-span-7 p-6 sm:p-8 lg:p-9 flex flex-col">
 <div>
@@ -770,23 +865,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
   </div>
   <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="exploreMoreProducts"></div>
 </section>
-<div class="mb-7 rounded-2xl border border-champagne-500/35 bg-white/80 dark:bg-stone-950/70 p-4">
-<div class="flex items-center justify-between gap-2 mb-3">
-<h3 class="text-xs font-bold uppercase tracking-wider text-obsidian dark:text-champagne-200">GLAMOUR Size Chart</h3>
-<span class="text-[10px] text-stone-500">Measurements in inches</span>
-</div>
-<div class="overflow-x-auto">
-<table class="w-full text-xs text-left">
-<thead><tr class="border-b border-stone-200 dark:border-stone-700 text-stone-500"><th class="py-2 pr-3">Size</th><th class="py-2 px-3">Chest</th><th class="py-2 pl-3">Waist</th></tr></thead>
-<tbody class="text-obsidian dark:text-stone-100">
-<tr class="border-b border-stone-100 dark:border-stone-800"><td class="py-2 pr-3 font-semibold">M</td><td class="py-2 px-3">36</td><td class="py-2 pl-3">26–28</td></tr>
-<tr class="border-b border-stone-100 dark:border-stone-800"><td class="py-2 pr-3 font-semibold">L</td><td class="py-2 px-3">38</td><td class="py-2 pl-3">32–34</td></tr>
-<tr><td class="py-2 pr-3 font-semibold">XL</td><td class="py-2 px-3">40–42</td><td class="py-2 pl-3">36–38</td></tr>
-</tbody>
-</table>
-</div>
-<p class="mt-2 text-[10px] leading-relaxed text-stone-500 dark:text-stone-400">Use this chart as a size guide. Actual fit can vary by garment, fabric and brand.</p>
-</div>
+
 <div id="detailTryOnPanel" class="bg-gradient-to-br from-champagne-100/90 via-alabaster to-stone-100 dark:from-stone-800 dark:via-stone-900 dark:to-stone-800 border border-champagne-500/40 rounded-2xl p-5 mb-6">
 <div class="flex items-center justify-between gap-2 mb-2">
 <span class="text-xs font-bold uppercase tracking-wider text-obsidian dark:text-champagne-200 flex items-center gap-1.5">
@@ -804,19 +883,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                                 </button>
 </div>
 </div>
-<div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-stone-100 dark:border-stone-800">
-<button class="flex-1 py-3 px-4 rounded-xl bg-white dark:bg-stone-800 hover:bg-stone-50 dark:hover:bg-stone-700 text-obsidian dark:text-stone-100 border border-stone-200 dark:border-stone-700 text-xs font-semibold transition-all flex items-center justify-center gap-2" id="detailFavoriteBtn" onclick="saveToCustomerWardrobe()">
-<i class="w-4 h-4 text-champagne-600 dark:text-champagne-200" data-lucide="heart"></i>
-<span id="detailFavoriteBtnText">Save to Favorites</span>
-</button>
-<button class="flex-1 py-3 px-4 rounded-xl bg-champagne-100 hover:bg-champagne-200 text-obsidian border border-champagne-500/40 text-xs font-semibold transition-all flex items-center justify-center gap-2" onclick="addSelectedProductToCart()" type="button">
-<i class="w-4 h-4" data-lucide="shopping-cart"></i> Add to Cart
-                            </button>
-<button class="flex-1 py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-all flex items-center justify-center gap-2" onclick="buySelectedProductNow()" type="button">
-<i class="w-4 h-4" data-lucide="shopping-bag"></i>
-                                Checkout on GLAMOUR
-                            </button>
-</div>
+
 </div>
 </div>
 </div>
@@ -2938,14 +3005,6 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             return String(value || '').trim().toLocaleLowerCase().replace(/\s+/g, ' ');
         }
 
-        // Keep size labels identical in Explore More Options and product details.
-        function getProductAvailableSizes(product) {
-            if (Array.isArray(product?.sizes) && product.sizes.length) return product.sizes;
-            return String(product?.category || '').trim().toLowerCase() === 'accessories'
-                ? ['One Size']
-                : ['S', 'M', 'L', 'XL'];
-        }
-
         function renderExploreMoreOptions(product) {
             const section = document.getElementById('exploreMoreOptionsSection');
             const host = document.getElementById('exploreMoreProducts');
@@ -2961,7 +3020,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             host.innerHTML = matches.map(p => {
                 const colour = getProductColour(p) || 'Colour not specified';
                 const texture = getProductMeta(p, 'TEXTURE') || getProductMeta(p, 'FABRIC') || 'Texture not specified';
-                const sizes = getProductAvailableSizes(p).join(', ');
+                const sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes.join(', ') : (p.category === 'Accessories' ? 'One Size' : 'S, M, L, XL');
                 return `<button type="button" onclick="openProductDetail('${String(p.id).replace(/'/g, "\\'")}')" class="text-left rounded-xl overflow-hidden border border-stone-200 dark:border-stone-700 bg-stone-50 dark:bg-stone-900 hover:border-champagne-500 transition-colors">
                     <img src="${escapeHtml(p.image || '')}" alt="${escapeHtml(p.name || 'Product')}" class="w-full aspect-[4/5] object-contain bg-white dark:bg-stone-950" loading="lazy" onerror="this.style.visibility='hidden'">
                     <span class="block p-2.5">
@@ -2985,7 +3044,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                 productOpenTimer = null;
             }
                 selectedProduct = product;
-                const productSizes = getProductAvailableSizes(product);
+                const productSizes = Array.isArray(product.sizes) && product.sizes.length ? product.sizes : (product.category === 'Accessories' ? ['One Size'] : ['S', 'M', 'L', 'XL']);
                 const suggestedSize = getRecommendedSizeForProduct(product);
                 selectedSize = suggestedSize && productSizes.some(s => normalizeSize(s) === normalizeSize(suggestedSize))
                     ? productSizes.find(s => normalizeSize(s) === normalizeSize(suggestedSize))
@@ -3061,7 +3120,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                 const isSelected = size === selectedSize;
                 return `
                     <button type="button" onclick="selectSize('${escapeHtml(size)}')"
-                            class="min-w-[46px] px-4 py-2.5 rounded-xl text-xs font-bold border-2 transition-all ${
+                            aria-pressed="${isSelected}" class="glamour-size-switch min-w-[46px] px-4 py-2.5 rounded-xl text-xs font-bold border-2 transition-all ${
                                 isSelected
                                 ? 'bg-obsidian text-white border-obsidian shadow-sm'
                                 : 'bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-200 border-stone-200 dark:border-stone-700 hover:border-stone-400'
@@ -3074,7 +3133,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
 
         function selectSize(size) {
             selectedSize = size;
-            if (selectedProduct) renderSizeButtons(getProductAvailableSizes(selectedProduct));
+            if (selectedProduct) renderSizeButtons(Array.isArray(selectedProduct.sizes) && selectedProduct.sizes.length ? selectedProduct.sizes : (selectedProduct.category === 'Accessories' ? ['One Size'] : ['S','M','L','XL']));
         }
 
         async function handleCustomerPhotoSelect(event) {
