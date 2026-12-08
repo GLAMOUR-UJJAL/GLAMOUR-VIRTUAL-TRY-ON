@@ -832,6 +832,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
 <span class="text-2xl font-semibold text-obsidian dark:text-stone-100" id="detailPrice">₹2,450</span>
 <span class="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">Ready to Try On</span>
 </div>
+<p id="deliveryChargeNote" class="-mt-4 mb-6 text-sm font-semibold text-red-600" role="note">INCLUDE 50 RS DELIVERY CHARGE IN PRICE</p>
 <div class="mb-6 rounded-2xl border border-champagne-500/40 bg-gradient-to-r from-champagne-50 to-white dark:from-stone-900 dark:to-stone-950 p-4 sm:p-5 shadow-sm" id="productSourcingNotice" role="note" aria-label="Product sourcing information">
   <div class="flex items-start gap-3">
     <span class="w-9 h-9 shrink-0 rounded-xl bg-champagne-100 dark:bg-stone-800 text-champagne-700 dark:text-champagne-200 flex items-center justify-center"><i data-lucide="badge-info" class="w-4 h-4"></i></span>
@@ -1639,7 +1640,13 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                         Save Tutorial Videos
                     </button>
 </div>
-</div><div class="mt-7 pt-6 border-t border-stone-200 dark:border-stone-800">
+</div><div class="mt-7 pt-6 border-t border-stone-200 dark:border-stone-800 mb-6">
+<h4 class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-2">Product Details Delivery Note</h4>
+<p class="text-xs text-stone-500 mb-3">Change the red note displayed directly below the price on every product details page.</p>
+<textarea id="ownerDeliveryChargeNoteInput" rows="2" maxlength="180" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm text-obsidian dark:text-stone-100" placeholder="INCLUDE 50 RS DELIVERY CHARGE IN PRICE">INCLUDE 50 RS DELIVERY CHARGE IN PRICE</textarea>
+<div class="flex items-center justify-between gap-3 mt-3"><span id="ownerDeliveryChargeNoteStatus" class="text-[10px] text-stone-500" aria-live="polite"></span><button type="button" onclick="saveDeliveryChargeNote()" class="px-4 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold">Save Delivery Note</button></div>
+</div>
+<div class="mt-7 pt-6 border-t border-stone-200 dark:border-stone-800">
 <h4 class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-3">Published Boutique Stock (<span id="ownerStockCount">0</span> items)</h4>
 <div class="owner-stock-grid min-h-[360px] max-h-[60vh] overflow-y-auto pr-2" id="ownerStockList"></div>
 </div></div></div>
@@ -3094,6 +3101,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                     ? Math.round(((mrp - salePrice) / mrp) * 100)
                     : 0;
                 document.getElementById('detailPrice').innerHTML = `${formatINR(product.price)}${mrp ? ` <span class="ml-2 text-base text-stone-400 line-through font-normal">${formatINR(mrp)}</span> <span class="text-xs text-emerald-700 font-semibold">SALE</span> <span class="ml-2 inline-flex items-center rounded-full bg-rose-100 text-rose-700 border border-rose-200 px-2.5 py-1 text-xs font-extrabold">${discountPercent}% OFF</span>` : ''}`;
+                renderDeliveryChargeNote();
                 document.getElementById('detailDescription').textContent = getProductDescription(product);
                 document.getElementById('detailDescriptionDisclosure').open = false;
                 document.getElementById('detailColour').textContent = getProductColour(product) || 'Not specified';
@@ -4273,6 +4281,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             loadOwnerNotifications();
             loadOwnerOrders();
             loadCheckoutSettings();
+        loadDeliveryChargeNoteSettings();
             if (window.lucide) lucide.createIcons();
             showToast('Welcome, Owner. Owner Portal opened.');
         }
@@ -4295,6 +4304,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                 showOwnerPortalPage('home');
                 loadOwnerOrders();
                 loadCheckoutSettings();
+        loadDeliveryChargeNoteSettings();
                 loadOwnerCoupons();
                 lucide.createIcons();
                 showToast('Owner Stock Portal unlocked.');
@@ -4877,6 +4887,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             localStorage.setItem('GLAMOUR_CART_V1', JSON.stringify(glamourCart));
             updateGlamourCartCount();
         loadCheckoutSettings();
+        loadDeliveryChargeNoteSettings();
         }
 
         function updateGlamourCartCount() {
@@ -5217,6 +5228,49 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
         }
 
 
+        const DEFAULT_DELIVERY_NOTE = 'INCLUDE 50 RS DELIVERY CHARGE IN PRICE';
+        let glamourDeliveryChargeNote = DEFAULT_DELIVERY_NOTE;
+        async function loadDeliveryChargeNoteSettings() {
+            try {
+                const snap = await glamourDb.collection('settings').doc('productDisplay').get();
+                if (snap.exists && typeof snap.data().deliveryChargeNote === 'string') {
+                    glamourDeliveryChargeNote = snap.data().deliveryChargeNote;
+                }
+            } catch (err) { console.warn('Delivery note settings read failed; using default.', err); }
+            renderDeliveryChargeNote();
+            const input = document.getElementById('ownerDeliveryChargeNoteInput');
+            if (input) input.value = glamourDeliveryChargeNote;
+        }
+        function getDeliveryChargeNote() { return glamourDeliveryChargeNote; }
+        function renderDeliveryChargeNote() {
+            const note = document.getElementById('deliveryChargeNote');
+            if (!note) return;
+            const value = getDeliveryChargeNote().trim();
+            note.textContent = value;
+            note.classList.toggle('hidden', !value);
+        }
+        async function saveDeliveryChargeNote() {
+            if (!isOwnerAccount()) { showToast('Only the verified owner can change this note.'); return; }
+            const input = document.getElementById('ownerDeliveryChargeNoteInput');
+            const status = document.getElementById('ownerDeliveryChargeNoteStatus');
+            const value = String(input?.value || '').trim();
+            try {
+                await glamourDb.collection('settings').doc('productDisplay').set({
+                    deliveryChargeNote: value,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    updatedBy: firebaseAuth.currentUser.uid
+                }, { merge: true });
+                glamourDeliveryChargeNote = value;
+                renderDeliveryChargeNote();
+                if (status) status.textContent = 'Saved. Customers will see the updated note.';
+                showToast('Product delivery note updated.');
+            } catch (err) {
+                console.error(err);
+                if (status) status.textContent = 'Could not save. Check owner-only Firestore rules for settings/productDisplay.';
+                showToast('Could not save the delivery note.');
+            }
+        }
+
         // Owner Portal single-page section navigation
         function showOwnerPortalPage(page) {
             const dashboard = document.getElementById('ownerPortalDashboard');
@@ -5230,6 +5284,12 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                 if (dashboard) dashboard.classList.add('hidden');
                 if (intro) intro.classList.add('hidden');
                 pages.forEach(panel => panel.classList.toggle('hidden', panel.id !== 'ownerPortalPage-' + page));
+            }
+            if (page === 'products') {
+                const noteInput = document.getElementById('ownerDeliveryChargeNoteInput');
+                if (noteInput) noteInput.value = getDeliveryChargeNote();
+                const noteStatus = document.getElementById('ownerDeliveryChargeNoteStatus');
+                if (noteStatus) noteStatus.textContent = '';
             }
             const modal = document.getElementById('ownerModal');
             if (modal) modal.scrollTo({ top: 0, behavior: 'auto' });
