@@ -4284,7 +4284,8 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             loadOwnerNotifications();
             loadOwnerOrders();
             loadCheckoutSettings();
-        loadDeliveryChargeNoteSettings();
+            loadDeliveryChargeNoteSettings();
+            loadOwnerCoupons();
             if (window.lucide) lucide.createIcons();
             showToast('Welcome, Owner. Owner Portal opened.');
         }
@@ -5366,6 +5367,10 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                 if (dashboard) dashboard.classList.add('hidden');
                 if (intro) intro.classList.add('hidden');
                 pages.forEach(panel => panel.classList.toggle('hidden', panel.id !== 'ownerPortalPage-' + page));
+            }
+            if (page === 'checkout') {
+                // Reload saved coupons whenever the owner opens Coupon Code Manager.
+                loadOwnerCoupons();
             }
             if (page === 'products') {
                 const noteInput = document.getElementById('ownerDeliveryChargeNoteInput');
