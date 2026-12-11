@@ -321,20 +321,6 @@
 @keyframes trendProductIn{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes trendInfoIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 .trend-rail-card.is-active .trend-hanger img{transform:translateY(-8px) scale(1.08)}
-
-/* GLAMOUR wardrobe rail: cinematic fade + fling transitions */
-.trend-rail-wrap{position:relative;overflow:hidden}
-.trend-rail{min-height:285px;align-items:flex-end;gap:clamp(10px,2vw,24px);padding:38px 26px 24px;scroll-behavior:smooth}
-.trend-rail-card{opacity:1;transform:translate3d(0,0,0);will-change:transform,opacity}
-.trend-rail-card.is-entering{animation:glamourGarmentFlyIn .78s cubic-bezier(.16,.82,.22,1) both}
-.trend-rail-card.is-leaving{animation:glamourGarmentFlyOut .48s cubic-bezier(.55,.06,.68,.19) both;pointer-events:none}
-.trend-rail-card.is-entering .trend-hanger img{animation:glamourHangerSettle .82s cubic-bezier(.16,.82,.22,1) both}
-@keyframes glamourGarmentFlyIn{0%{opacity:0;transform:translate3d(105px,-30px,0) rotate(13deg) scale(.78);filter:blur(5px)}65%{opacity:1;transform:translate3d(-9px,4px,0) rotate(-2deg) scale(1.035);filter:blur(0)}100%{opacity:1;transform:translate3d(0,0,0) rotate(0) scale(1)}}
-@keyframes glamourGarmentFlyOut{0%{opacity:1;transform:translate3d(0,0,0) rotate(0) scale(1);filter:blur(0)}100%{opacity:0;transform:translate3d(-115px,24px,0) rotate(-15deg) scale(.78);filter:blur(5px)}}
-@keyframes glamourHangerSettle{0%{opacity:0;transform:translateY(-25px) rotate(8deg) scale(.82)}70%{opacity:1;transform:translateY(4px) rotate(-2deg) scale(1.04)}100%{opacity:1;transform:translateY(0) rotate(0) scale(1)}}
-@media(max-width:640px){.trend-rail{min-height:235px;padding:32px 14px 18px}.trend-hanger{height:142px}.trend-hanger img{height:122px}}
-@media(prefers-reduced-motion:reduce){.trend-rail-card.is-entering,.trend-rail-card.is-leaving,.trend-rail-card.is-entering .trend-hanger img{animation:none!important}}
-
 .trend-rail-card .trend-item-name{font-size:11px;font-weight:700;color:#29251f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dark .trend-rail-card .trend-item-name{color:#f5eee2}
 .trend-rail-card .trend-item-price{font-size:11px;color:#8c6a32;font-weight:700;margin-top:3px}
@@ -754,12 +740,13 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
       <h2 class="font-serif text-2xl sm:text-3xl text-obsidian dark:text-stone-50 mt-1">Trending Garments</h2>
       <p class="text-xs text-stone-600 dark:text-stone-400 mt-1">Explore the pieces currently featured by GLAMOUR</p>
     </div>
-    <span class="text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full bg-white/80 dark:bg-stone-800 border border-champagne-500/40 text-champagne-600 dark:text-champagne-200">Wardrobe Rail</span>
+    <span class="text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full bg-white/80 dark:bg-stone-800 border border-champagne-500/40 text-champagne-600 dark:text-champagne-200">Rotating Platforms</span>
   </div>
-  <div class="trend-rail-wrap">
-    <div class="trend-rail" id="trendingGarmentsRail" aria-label="Featured garments">
-      <div class="text-center text-xs text-stone-500 py-10">Loading featured garments…</div>
+  <div class="trend-platform-wrap">
+    <div class="trend-platform-stage" id="trendingGarmentsRail" aria-label="Rotating featured garment platforms" aria-live="polite">
+      <div class="trend-garment-preview-empty">Loading featured garments…</div>
     </div>
+    <p class="trend-platform-hint">Each garment sits on its own display platform · rotates every 2 seconds · hover to preview</p>
   </div>
   <div class="trend-wardrobe-info" id="trendingGarmentInfo">
     <div><p class="text-[10px] uppercase tracking-wider text-stone-500 dark:text-stone-400">Selected garment</p><p class="font-serif text-lg text-obsidian dark:text-white" id="trendingGarmentName">Explore the rail</p><p class="text-sm font-semibold text-champagne-600 dark:text-champagne-200" id="trendingGarmentPrice"></p></div>
@@ -2375,52 +2362,74 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
         }
 
         function renderTrendingGarments(items) {
-            const rail = document.getElementById('trendingGarmentsRail');
+            const stage = document.getElementById('trendingGarmentsRail');
             const name = document.getElementById('trendingGarmentName');
             const price = document.getElementById('trendingGarmentPrice');
-            if (!rail) return;
+            if (!stage) return;
             if (!items.length) {
-                rail.innerHTML = '<div class="trend-garment-empty">No garments featured yet. The owner can mark garments as Trending in Product &amp; Stock Management.</div>';
+                stage.innerHTML = '<div class="trend-garment-empty">No garments featured yet. The owner can mark garments as Trending in Product &amp; Stock Management.</div>';
                 if (name) name.textContent = 'No featured garment';
                 if (price) price.textContent = '';
                 activeTrendingGarmentId = null;
                 return;
             }
             if (!items.some(p => String(p.id) === String(activeTrendingGarmentId))) activeTrendingGarmentId = items[0].id;
-            const selected = items.find(p => String(p.id) === String(activeTrendingGarmentId)) || items[0];
-            rail.innerHTML = items.map((product, index) => {
-                const isActive = String(product.id) === String(activeTrendingGarmentId);
-                return `<button type="button" class="trend-rail-card ${isActive ? 'is-active is-entering' : ''}" data-product-id="${escapeHtml(String(product.id))}" onclick="selectTrendingGarment('${String(product.id).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" aria-label="View ${escapeHtml(product.name)}">
-                  <span class="trend-hanger"><img src="${escapeHtml(product.image || '')}" alt="${escapeHtml(product.name)}" loading="lazy" onerror="this.src='https://placehold.co/160x180/f4f2ed/141413?text=GLAMOUR'"></span>
-                  <span class="trend-item-name">${escapeHtml(product.name)}</span>
-                  <span class="trend-item-price">${formatINR(product.price)}</span>
-                </button>`;
+            const activeIndex = Math.max(0, items.findIndex(p => String(p.id) === String(activeTrendingGarmentId)));
+            const selected = items[activeIndex] || items[0];
+            const visibleRange = 2;
+            stage.innerHTML = items.map((product, index) => {
+                let offset = index - activeIndex;
+                const half = Math.floor(items.length / 2);
+                if (offset > half) offset -= items.length;
+                if (offset < -half) offset += items.length;
+                const isActive = offset === 0;
+                const isVisible = Math.abs(offset) <= visibleRange;
+                const x = offset * 218;
+                const rotate = offset * -8;
+                const scale = isActive ? 1 : Math.max(.72, 1 - Math.abs(offset) * .11);
+                const opacity = isVisible ? (isActive ? 1 : .72) : 0;
+                const z = 20 - Math.abs(offset);
+                const pid = escapeHtml(String(product.id));
+                return `<article class="trend-platform-item ${isActive ? 'is-current' : ''}" data-product-id="${pid}" style="--platform-x:${x}px;--platform-rotate:${rotate}deg;--platform-scale:${scale};--platform-opacity:${opacity};--platform-z:${z}" onmouseenter="showTrendingGarmentPopup(this)" onmouseleave="hideTrendingGarmentPopup(this)" onfocusin="showTrendingGarmentPopup(this)" onfocusout="hideTrendingGarmentPopup(this)" onclick="selectTrendingGarment('${pid}')" tabindex="0" role="group" aria-label="${escapeHtml(product.name)}">
+                  <div class="trend-platform-garment"><img src="${escapeHtml(product.image || '')}" alt="${escapeHtml(product.name)}" loading="lazy" onerror="this.src='https://placehold.co/260x300/f4f2ed/141413?text=GLAMOUR'"></div>
+                  <div class="trend-display-platform"><span class="trend-platform-ring"></span><span class="trend-platform-base"></span></div>
+                  <div class="trend-platform-index">${String(index + 1).padStart(2,'0')} / ${String(items.length).padStart(2,'0')}</div>
+                  <div class="trend-platform-popup" role="dialog" aria-label="${escapeHtml(product.name)} preview">
+                    <span class="trend-popup-kicker">GLAMOUR FEATURED PIECE</span>
+                    <strong>${escapeHtml(product.name)}</strong>
+                    <span class="trend-popup-price">${formatINR(product.price)}</span>
+                    <button type="button" onclick="event.stopPropagation();activeTrendingGarmentId='${pid}';openSelectedTrendingGarment()">View Product <span aria-hidden="true">↗</span></button>
+                  </div>
+                </article>`;
             }).join('');
             if (name) name.textContent = selected.name;
             if (price) price.textContent = formatINR(selected.price);
-            const activeCard = rail.querySelector('.trend-rail-card.is-active');
-            if (activeCard && typeof activeCard.scrollIntoView === 'function') {
-                activeCard.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-            }
         }
 
-        let trendingGarmentTransitionTimer = null;
-        function selectTrendingGarment(productId) {
-            if (String(activeTrendingGarmentId) === String(productId)) return;
-            const rail = document.getElementById('trendingGarmentsRail');
-            if (rail) {
-                const outgoing = rail.querySelector('.trend-rail-card.is-active');
-                if (outgoing) {
-                    outgoing.classList.remove('is-active', 'is-entering');
-                    outgoing.classList.add('is-leaving');
+        function showTrendingGarmentPopup(card) {
+            if (!card) return;
+            const productId = card.getAttribute('data-product-id');
+            if (productId) {
+                const name = document.getElementById('trendingGarmentName');
+                const price = document.getElementById('trendingGarmentPrice');
+                const product = getTrendingProductsByType('garments').find(p => String(p.id) === String(productId));
+                if (product) {
+                    if (name) name.textContent = product.name;
+                    if (price) price.textContent = formatINR(product.price);
                 }
             }
+            card.classList.add('popup-visible');
+        }
+
+        function hideTrendingGarmentPopup(card) {
+            if (!card) return;
+            card.classList.remove('popup-visible');
+        }
+
+        function selectTrendingGarment(productId) {
+            if (String(activeTrendingGarmentId) === String(productId)) return;
             activeTrendingGarmentId = productId;
-            if (trendingGarmentTransitionTimer) clearTimeout(trendingGarmentTransitionTimer);
-            trendingGarmentTransitionTimer = setTimeout(() => {
-                renderTrendingGarments(getTrendingProductsByType('garments'));
-                trendingGarmentTransitionTimer = null;
-            }, 480);
+            renderTrendingGarments(getTrendingProductsByType('garments'));
         }
 
         function moveTrendingGarment(direction) {
@@ -2521,17 +2530,19 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
         let trendingSlideshowTimer = null;
         function startTrendingSlideshows() {
             if (trendingSlideshowTimer) clearInterval(trendingSlideshowTimer);
-            const garmentsSection = document.getElementById('trendingGarmentsSection');
+            const garmentsPlatform = document.getElementById('trendingGarmentsRail');
             const accessoriesSection = document.getElementById('trendingAccessoriesSection');
-            let paused = false;
-            [garmentsSection, accessoriesSection].filter(Boolean).forEach(section => {
-                section.addEventListener('mouseenter', () => { paused = true; });
-                section.addEventListener('mouseleave', () => { paused = false; });
-                section.addEventListener('focusin', () => { paused = true; });
-                section.addEventListener('focusout', () => { paused = false; });
+            let pausedTargets = new Set();
+            [garmentsPlatform, accessoriesSection].filter(Boolean).forEach(section => {
+                section.addEventListener('mouseenter', () => { pausedTargets.add(section); });
+                section.addEventListener('mouseleave', () => { pausedTargets.delete(section); });
+                section.addEventListener('focusin', () => { pausedTargets.add(section); });
+                section.addEventListener('focusout', event => {
+                    if (!section.contains(event.relatedTarget)) pausedTargets.delete(section);
+                });
             });
             trendingSlideshowTimer = setInterval(() => {
-                if (paused || document.hidden) return;
+                if (pausedTargets.size || document.hidden) return;
                 const garments = getTrendingProductsByType('garments');
                 const accessories = getTrendingProductsByType('accessories');
                 if (garments.length > 1) moveTrendingGarment(1);
@@ -5126,7 +5137,40 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
         async function toggleOwnerCoupon(id){if(!isOwnerAccount())return;const c=ownerCouponCache.find(x=>x.id===id);if(!c)return;try{await glamourDb.collection('coupons').doc(id).update({active:c.active===false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});loadOwnerCoupons();}catch(e){showToast('Could not update coupon.');}}
         async function deleteOwnerCoupon(id){if(!isOwnerAccount()||!confirm('Delete this coupon permanently?'))return;try{await glamourDb.collection('coupons').doc(id).delete();showToast('Coupon deleted.');loadOwnerCoupons();}catch(e){showToast('Could not delete coupon.');}}
         async function reserveCouponForOrder(tx, coupon, user, orderRef, items) { if(!coupon)return null; const ref=glamourDb.collection('coupons').doc(coupon.id); const usageRef=glamourDb.collection('couponRedemptions').doc(coupon.id+'_'+user.uid); const [fresh,used,priorOrders]=await Promise.all([tx.get(ref),tx.get(usageRef),tx.get(glamourDb.collection('orders').where('customerUid','==',user.uid).limit(1))]); if(!fresh.exists)throw new Error('Coupon no longer exists.'); const d={id:fresh.id,...fresh.data()}; const eligible=couponEligibleSubtotal(d,items); const minimumBase=couponMinimumSubtotal(d,items); const eligibility=couponCustomerEligibility(d); if(!couponDateValid(d))throw new Error('Coupon expired or inactive.'); if(eligibility==='new'&&!priorOrders.empty)throw new Error('This coupon is only for new customers placing their first order.'); if(eligibility==='existing'&&priorOrders.empty)throw new Error('This coupon is available only to existing customers who have placed an order before.'); if(eligible<=0)throw new Error('This coupon applies only to '+couponScopeLabel(d).toLowerCase()+'.'); if(minimumBase<Number(d.minimumOrder||0))throw new Error('Minimum order value not met for '+(couponMinimumBasis(d)==='eligible'?'eligible products':'entire cart')+'.'); if(Number(d.maxUses||0)>0 && Number(d.usedCount||0)>=Number(d.maxUses))throw new Error('Coupon usage limit reached.'); if(Number(d.perCustomerLimit||0)>0&&used.exists)throw new Error('You have already used this coupon.'); tx.update(ref,{usedCount:firebase.firestore.FieldValue.increment(1)});tx.set(usageRef,{couponId:coupon.id,customerUid:user.uid,orderId:orderRef.id,createdAt:firebase.firestore.FieldValue.serverTimestamp()});return {coupon:d,eligibleSubtotal:eligible,discount:couponDiscount(d,eligible)}; }
-        function downloadCustomerBill(orderId) { const order=(window.__glamourCustomerOrders||[]).find(o=>o.id===orderId); const user=firebaseAuth.currentUser; if(!order||!user||order.customerUid!==user.uid){showToast('Bill is available only to the order owner.');return;} const rows=(order.items||[]).map(i=>`<tr><td>${escapeHtml(i.name||'Product')}<br><small>Size: ${escapeHtml(i.size||'-')} · Colour: ${escapeHtml(i.colour||'-')} · Texture: ${escapeHtml(i.texture||i.fabric||'-')}</small></td><td>${Math.max(1,Number(i.quantity)||1)}</td><td>${formatINR(i.price)}</td><td>${formatINR(Number(i.price||0)*Math.max(1,Number(i.quantity)||1))}</td></tr>`).join(''); const subtotal=Number(order.subtotalAmount||order.totalAmount||0), discount=Number(order.discountAmount||0), total=Number(order.totalAmount||0); const w=window.open('','_blank'); if(!w){showToast('Allow pop-ups to download your bill.');return;} w.document.write(`<!doctype html><html><head><title>GLAMOUR STYLISH COLLECTION Bill ${escapeHtml(order.id)}</title><style>body{font:14px Arial,sans-serif;color:#222;padding:32px;max-width:760px;margin:auto}h1{letter-spacing:3px}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{border-bottom:1px solid #ddd;padding:10px;text-align:left}.right{text-align:right}.muted{color:#666;font-size:12px}.total{font-size:20px;font-weight:bold}@media print{button{display:none}}</style></head><body><h1>GLAMOUR STYLISH COLLECTION</h1><p class="muted">NON-GST RETAIL INVOICE</p><hr><p><b>Invoice / Order ID:</b> ${escapeHtml(order.id)}<br><b>Date:</b> ${escapeHtml(orderDateText(order.createdAt))}<br><b>Customer:</b> ${escapeHtml(order.customerName||'')}<br><b>Phone:</b> ${escapeHtml(order.phone||'')}<br><b>Address:</b> ${escapeHtml([order.address,order.city,order.pinCode].filter(Boolean).join(', '))}</p><table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table><p class="right">Product subtotal: ${formatINR(subtotal)}<br>Coupon (${escapeHtml(order.couponCode||'None')}${order.couponCode?' · '+escapeHtml(couponScopeLabel({applicableProducts:order.couponApplicableProducts})):''}): −${formatINR(discount)}<br>Delivery charge: ${Number(order.deliveryCharge||0)>0?formatINR(order.deliveryCharge):'Included in item prices'}</p><p class="right total">Total: ${formatINR(total)}</p><p>Payment: ${escapeHtml(order.paymentMethod||'-')} · ${escapeHtml(order.paymentStatus||'-')}</p><p class="muted">Thank you for shopping with GLAMOUR STYLISH COLLECTION.</p><button onclick="window.print()">Print / Save as PDF</button><script>setTimeout(()=>window.print(),400)<\/script></body></html>`);w.document.close(); }
+        function downloadCustomerBill(orderId) { const order=(window.__glamourCustomerOrders||[]).find(o=>o.id===orderId); const user=firebaseAuth.currentUser; if(!order||!user||order.customerUid!==user.uid){showToast('Bill is available only to the order owner.');return;} const rows=(order.items||[]).map(i=>`<tr><td>${escapeHtml(i.name||'Product')}<br><small>Size: ${escapeHtml(i.size||'-')} · Colour: ${escapeHtml(i.colour||'-')} · Texture: ${escapeHtml(i.texture||i.fabric||'-')}</small></td><td>${Math.max(1,Number(i.quantity)||1)}</td><td>${formatINR(i.price)}</td><td>${formatINR(Number(i.price||0)*Math.max(1,Number(i.quantity)||1))}</td></tr>`).join(''); const subtotal=Number(order.subtotalAmount||order.totalAmount||0), discount=Number(order.discountAmount||0), total=Number(order.totalAmount||0); const w=window.open('','_blank'); if(!w){showToast('Allow pop-ups to download your bill.');return;} w.document.write(`<!doctype html><html><head><title>GLAMOUR STYLISH COLLECTION Bill ${escapeHtml(order.id)}</title><style>body{font:14px Arial,sans-serif;color:#222;padding:32px;max-width:760px;margin:auto}h1{letter-spacing:3px}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{border-bottom:1px solid #ddd;padding:10px;text-align:left}.right{text-align:right}.muted{color:#666;font-size:12px}.total{font-size:20px;font-weight:bold}@media print{button{display:none}}
+
+/* GLAMOUR rotating individual garment display platforms */
+.trend-platform-wrap{padding:24px 18px 18px;overflow:hidden}
+.trend-platform-stage{position:relative;height:430px;max-width:100%;overflow:hidden;perspective:1200px;isolation:isolate;display:flex;align-items:center;justify-content:center;border-radius:24px;background:radial-gradient(ellipse at 50% 72%,rgba(197,160,89,.18),transparent 48%),linear-gradient(180deg,rgba(255,255,255,.32),rgba(197,160,89,.06));border:1px solid rgba(197,160,89,.22)}
+.dark .trend-platform-stage{background:radial-gradient(ellipse at 50% 72%,rgba(197,160,89,.16),transparent 48%),linear-gradient(180deg,#211f1c,#121110)}
+.trend-platform-stage:before{content:"GLAMOUR";position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:clamp(54px,11vw,142px);font-weight:900;letter-spacing:-.09em;color:rgba(160,125,65,.075);white-space:nowrap;pointer-events:none}
+.trend-platform-item{--platform-x:0px;--platform-rotate:0deg;--platform-scale:1;--platform-opacity:1;--platform-z:1;position:absolute;left:50%;top:48%;width:clamp(150px,20vw,218px);height:340px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transform:translate(calc(-50% + var(--platform-x)), -50%) rotateY(var(--platform-rotate)) scale(var(--platform-scale));transform-origin:50% 75%;opacity:var(--platform-opacity);z-index:var(--platform-z);transition:transform .85s cubic-bezier(.2,.82,.22,1),opacity .55s ease,filter .55s ease;cursor:pointer;outline:none;filter:drop-shadow(0 18px 18px rgba(0,0,0,.12));will-change:transform,opacity}
+.trend-platform-item:not(.is-current){filter:drop-shadow(0 12px 12px rgba(0,0,0,.10)) saturate(.86)}
+.trend-platform-item:focus-visible{outline:2px solid #c5a059;outline-offset:6px;border-radius:18px}
+.trend-platform-garment{position:absolute;left:8px;right:8px;top:4px;bottom:100px;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.trend-platform-garment img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;filter:drop-shadow(0 16px 12px rgba(0,0,0,.2));transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+.trend-platform-item.is-current .trend-platform-garment img{transform:translateY(-7px) scale(1.04)}
+.trend-display-platform{position:absolute;left:5%;right:5%;bottom:37px;height:68px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.trend-platform-base{position:absolute;left:0;right:0;bottom:0;height:38px;border-radius:50%;background:linear-gradient(180deg,#f4e4c3 0%,#b58b4b 42%,#72512b 100%);border:1px solid rgba(255,245,220,.72);box-shadow:0 15px 22px rgba(0,0,0,.22),inset 0 3px 5px rgba(255,255,255,.7);transform:perspective(220px) rotateX(18deg)}
+.dark .trend-platform-base{background:linear-gradient(180deg,#d5b879 0%,#98713a 42%,#49331e 100%)}
+.trend-platform-ring{position:absolute;left:8%;right:8%;top:0;height:34px;border-radius:50%;background:radial-gradient(ellipse at 50% 35%,#fff9e9 0%,#dfc38d 50%,#98713e 100%);border:1px solid rgba(255,248,224,.85);box-shadow:0 5px 12px rgba(0,0,0,.18)}
+.trend-platform-index{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:.18em;font-weight:900;color:#80602e;white-space:nowrap;z-index:2}
+.trend-platform-popup{position:absolute;left:50%;bottom:112px;min-width:190px;max-width:230px;padding:15px 17px 14px;border:1px solid rgba(197,160,89,.75);border-radius:16px;background:linear-gradient(145deg,#fffdf8,#eee4d3);color:#29251f;box-shadow:0 18px 42px rgba(0,0,0,.26);display:flex;flex-direction:column;gap:6px;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,22px) scale(.78) rotate(-5deg);transform-origin:50% 100%;transition:opacity .18s ease,visibility .18s ease;z-index:50}
+.dark .trend-platform-popup{background:linear-gradient(145deg,#38332b,#211f1c);color:#f5eee2}
+.trend-platform-popup:after{content:"";position:absolute;left:50%;bottom:-8px;width:15px;height:15px;background:#eee4d3;border-right:1px solid rgba(197,160,89,.75);border-bottom:1px solid rgba(197,160,89,.75);transform:translateX(-50%) rotate(45deg)}
+.dark .trend-platform-popup:after{background:#211f1c}
+.trend-platform-item.popup-visible .trend-platform-popup,.trend-platform-item:focus-within .trend-platform-popup{opacity:1;visibility:visible;pointer-events:auto;animation:trendPlatformFling .48s cubic-bezier(.16,1.25,.3,1) both}
+@keyframes trendPlatformFling{0%{opacity:0;transform:translate(-50%,38px) scale(.55) rotate(-10deg)}65%{opacity:1;transform:translate(-50%,-7px) scale(1.06) rotate(2deg)}100%{opacity:1;transform:translate(-50%,0) scale(1) rotate(0)}}
+.trend-popup-kicker{font-size:8px;letter-spacing:.19em;font-weight:900;color:#9a773e}
+.trend-platform-popup strong{font-family:Georgia,serif;font-size:17px;line-height:1.15}
+.trend-popup-price{font-size:12px;font-weight:900;color:#a17a3c}
+.trend-platform-popup button{margin-top:4px;padding:8px 11px;border-radius:9px;background:#211f1c;color:#fff;font-size:10px;font-weight:800;letter-spacing:.04em;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer}
+.trend-platform-hint{text-align:center;margin:13px 0 0;font-size:10px;letter-spacing:.05em;color:#9a825d}
+.trend-platform-item[style*="--platform-opacity:0"]{pointer-events:none}
+@media(max-width:760px){.trend-platform-wrap{padding:14px 10px}.trend-platform-stage{height:370px}.trend-platform-item{width:clamp(138px,43vw,180px);height:300px}.trend-platform-garment{bottom:88px}.trend-display-platform{bottom:31px;height:58px}.trend-platform-base{height:33px}.trend-platform-ring{height:29px}.trend-platform-popup{min-width:165px;max-width:190px;bottom:96px;padding:12px}.trend-platform-popup strong{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.trend-platform-item,.trend-platform-garment img,.trend-platform-popup{transition:none!important;animation:none!important}}
+
+</style></head><body><h1>GLAMOUR STYLISH COLLECTION</h1><p class="muted">NON-GST RETAIL INVOICE</p><hr><p><b>Invoice / Order ID:</b> ${escapeHtml(order.id)}<br><b>Date:</b> ${escapeHtml(orderDateText(order.createdAt))}<br><b>Customer:</b> ${escapeHtml(order.customerName||'')}<br><b>Phone:</b> ${escapeHtml(order.phone||'')}<br><b>Address:</b> ${escapeHtml([order.address,order.city,order.pinCode].filter(Boolean).join(', '))}</p><table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table><p class="right">Product subtotal: ${formatINR(subtotal)}<br>Coupon (${escapeHtml(order.couponCode||'None')}${order.couponCode?' · '+escapeHtml(couponScopeLabel({applicableProducts:order.couponApplicableProducts})):''}): −${formatINR(discount)}<br>Delivery charge: ${Number(order.deliveryCharge||0)>0?formatINR(order.deliveryCharge):'Included in item prices'}</p><p class="right total">Total: ${formatINR(total)}</p><p>Payment: ${escapeHtml(order.paymentMethod||'-')} · ${escapeHtml(order.paymentStatus||'-')}</p><p class="muted">Thank you for shopping with GLAMOUR STYLISH COLLECTION.</p><button onclick="window.print()">Print / Save as PDF</button><script>setTimeout(()=>window.print(),400)<\/script></body></html>`);w.document.close(); }
 
         async function submitGlamourOrder(event) {
             event.preventDefault();
