@@ -1730,6 +1730,8 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
         let currentCheckoutSubtotal = 0;
         // Replace this with the verified Firebase Authentication email used by the shop owner.
         const GLAMOUR_OWNER_EMAIL = 'glamour.pakhanna@gmail.com';
+        // Free Cloudflare Worker endpoint for secure coupon redemption.
+        const GLAMOUR_COUPON_WORKER_URL = 'https://glamour-coupon-verifier.glamour-pakhanna.workers.dev';
         let customerAuthMode = 'login';
         let customerChatUnsubscribe = null;
         let ownerChatUnsubscribe = null;
@@ -5167,8 +5169,8 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                 updateCheckoutPriceSummary();
                 return;
             }
-            const discount = activeCheckoutCoupon ? couponDiscount(activeCheckoutCoupon, couponEligibleAmount) : 0;
-            const total = Math.max(0, subtotal - discount);
+            let discount = activeCheckoutCoupon ? couponDiscount(activeCheckoutCoupon, couponEligibleAmount) : 0;
+            let total = Math.max(0, subtotal - discount);
             if (!Number.isFinite(total) || total <= 0) {
                 showError('Your order total is invalid. Please refresh your cart and try again.');
                 return;
@@ -5216,7 +5218,20 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                 await user.getIdToken(true);
                 const ref = glamourDb.collection('orders').doc();
                 if (activeCheckoutCoupon) {
-                    await glamourDb.runTransaction(async tx => { const couponResult = await reserveCouponForOrder(tx, activeCheckoutCoupon, user, ref, items); if (!couponResult) throw new Error('Coupon validation failed.'); order.couponApplicableProducts = couponScope(couponResult.coupon); order.couponMinimumOrder = Number(couponResult.coupon.minimumOrder || 0); order.couponMinimumOrderBasis = couponMinimumBasis(couponResult.coupon); order.couponEligibleSubtotal = couponResult.eligibleSubtotal; order.couponDiscountType = couponResult.coupon.discountType || ''; order.couponDiscountValue = Number(couponResult.coupon.discountValue || 0); order.discountAmount = couponResult.discount; order.totalAmount = Math.max(0, subtotal - couponResult.discount); tx.set(ref, order); });
+                    // The Worker re-reads the coupon and order history from Firestore,
+                    // validates eligibility/limits, and atomically writes redemption + order.
+                    const idToken = await user.getIdToken(true);
+                    const response = await fetch(GLAMOUR_COUPON_WORKER_URL + '/redeem', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + idToken },
+                        body: JSON.stringify({ orderId: ref.id, couponCode: activeCheckoutCoupon.code || activeCheckoutCoupon.id, items, order })
+                    });
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok || !result.success) throw new Error(result.error || 'Secure coupon verification failed.');
+                    discount = Number(result.discount || 0);
+                    total = Number(result.totalAmount || Math.max(0, subtotal - discount));
+                    order.discountAmount = discount;
+                    order.totalAmount = total;
                 } else { await ref.set(order); }
 
                 glamourCart = [];
