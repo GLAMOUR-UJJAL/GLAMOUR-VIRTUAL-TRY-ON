@@ -585,9 +585,418 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
         @media (max-width: 420px) {
             .owner-stock-grid { grid-template-columns: minmax(0, 1fr); }
         }
+
+
+/* GLAMOUR product-platform trending experience (garments + accessories) */
+.trend-garment-showcase{display:block!important;padding:18px 22px 22px!important}
+.trend-garment-preview,.trend-accessory-showcase .trend-garment-preview{min-height:470px!important;height:470px!important;border-radius:24px!important;overflow:hidden!important;position:relative!important;display:block!important;background:radial-gradient(ellipse at 50% 36%,#fff 0%,#f7f1e7 54%,#e6dac8 100%)!important;isolation:isolate}
+.dark .trend-garment-preview,.dark .trend-accessory-showcase .trend-garment-preview{background:radial-gradient(ellipse at 50% 36%,#3a342c 0%,#211f1c 58%,#12100e 100%)!important}
+.trend-platform-scene{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;perspective:1100px}
+.trend-platform-glow{position:absolute;width:min(72%,620px);height:230px;left:50%;top:65%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,#c5a05935 0%,transparent 70%);filter:blur(12px)}
+.trend-platform-disc{position:absolute;left:50%;top:73%;width:min(68%,570px);height:76px;transform:translate(-50%,-50%) rotateX(64deg);border-radius:50%;background:linear-gradient(180deg,#f8e7c5,#b88d4d 48%,#6f512d 52%,#d8bd8c);border:5px solid #d5b77e;box-shadow:0 24px 30px #33200d35, inset 0 5px 10px #fff9;animation:trendPlatformTurn 2s linear infinite}
+.trend-platform-disc:after{content:'';position:absolute;inset:10px 18px;border:1px solid #fff9;border-radius:50%}
+@keyframes trendPlatformTurn{from{filter:brightness(1)}50%{filter:brightness(1.12)}to{filter:brightness(1)}}
+.trend-platform-product{position:absolute;z-index:2;left:50%;top:43%;width:min(58%,470px);height:72%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.trend-platform-product img{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 22px 16px #0003);animation:trendProductArrive .72s cubic-bezier(.16,.8,.25,1) both;transition:transform .35s ease,filter .35s ease}
+.trend-platform-product:hover img{transform:translateY(-9px) scale(1.055);filter:drop-shadow(0 28px 20px #0004)}
+@keyframes trendProductArrive{0%{opacity:0;transform:translateX(70px) rotateY(-18deg) scale(.86);filter:blur(7px)}100%{opacity:1;transform:translateX(0) rotateY(0) scale(1);filter:blur(0) drop-shadow(0 22px 16px #0003)}}
+.trend-platform-caption{position:absolute;z-index:3;left:22px;right:22px;bottom:18px;display:flex;justify-content:space-between;align-items:end;gap:12px;color:#29251f;pointer-events:none}
+.dark .trend-platform-caption{color:#f5eee2}
+.trend-platform-caption span{display:block;font-size:9px;letter-spacing:.2em;font-weight:800;color:#9a773e;margin-bottom:5px}
+.trend-platform-caption strong{font:600 clamp(19px,2.4vw,29px)/1.1 Georgia,serif;display:block}
+.trend-platform-caption small{font-size:13px;font-weight:800;color:#9a773e}
+.trend-platform-popup{position:absolute;z-index:8;right:5%;top:12%;width:min(220px,38%);padding:12px;border:1px solid #c5a059;border-radius:17px;background:#fffdf8;color:#29251f;box-shadow:0 18px 40px #1b120c35;opacity:0;visibility:hidden;transform:translate(35px,-12px) scale(.82);pointer-events:none;transition:opacity .22s ease,transform .42s cubic-bezier(.16,.8,.25,1),visibility .22s}
+.trend-platform-scene.is-hovered .trend-platform-popup{opacity:1;visibility:visible;transform:translate(0,0) scale(1)}
+.trend-platform-popup img{width:100%;height:115px;object-fit:contain;background:#f2ece2;border-radius:10px}
+.trend-platform-popup strong{display:block;font-size:12px;margin-top:8px}
+.trend-platform-popup small{display:block;color:#9a773e;font-weight:800;margin-top:3px}
+.trend-platform-popup em{display:block;font-style:normal;font-size:9px;color:#8b8173;margin-top:5px}
+.trend-platform-empty{position:absolute;inset:0;display:grid;place-items:center;padding:25px;text-align:center;color:#8b7a62;font-size:13px}
+.trend-garment-card-list{display:none!important}
+@media(max-width:760px){.trend-garment-showcase{padding:12px!important}.trend-garment-preview,.trend-accessory-showcase .trend-garment-preview{height:390px!important;min-height:390px!important}.trend-platform-product{width:78%;height:67%;top:41%}.trend-platform-disc{top:70%;width:82%;height:58px}.trend-platform-caption{left:14px;right:14px;bottom:13px}.trend-platform-popup{right:3%;top:5%;width:43%;padding:8px}.trend-platform-popup img{height:76px}.trend-platform-popup strong{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.trend-platform-disc,.trend-platform-product img{animation:none!important}.trend-platform-popup{transition:none!important}}
+
+
+/* Mini-Blocks Particle Top-to-Bottom Disintegrate & Rebuild Theme Transition */
+html,body,body *{
+    transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,box-shadow;
+    transition-duration:.25s;
+    transition-timing-function:ease;
+}
+/* Adaptive ink & accent tokens across Light and Dark modes */
+:root{
+    --glamour-ink:#141312;
+    --glamour-ink-muted:#57534e;
+    --glamour-accent:#9e7b36;
+    --glamour-surface:#f8f5ef;
+}
+html.dark{
+    --glamour-ink:#f5f2eb;
+    --glamour-ink-muted:#a8a29e;
+    --glamour-accent:#ebdcb9;
+    --glamour-surface:#0e0d0c;
+}
+body.boutique-atmosphere h1,
+body.boutique-atmosphere h2,
+body.boutique-atmosphere h3,
+body.boutique-atmosphere h4{
+    color:var(--glamour-ink);
+}
+html.dark body.boutique-atmosphere .text-obsidian{color:#f5f2eb!important;}
+html:not(.dark) body.boutique-atmosphere .dark\:text-stone-100,
+html:not(.dark) body.boutique-atmosphere .dark\:text-stone-50{color:#141312;}
+
+#glamourBlockTransitionCanvas{
+    position:fixed;
+    inset:0;
+    width:100vw;
+    height:100vh;
+    z-index:2147483646;
+    pointer-events:none;
+    display:block;
+}
+@media(prefers-reduced-motion:reduce){
+    html,body,body *{transition-duration:.01ms!important}
+    #glamourBlockTransitionCanvas{display:none!important}
+}
+
+
+/* Signature Bespoke Atelier Login Experience & Dark-Mode Orders Contrast Fixes */
+#customerModal {
+    background: radial-gradient(circle at 25% 18%, rgba(197, 160, 89, 0.28), rgba(14, 13, 12, 0.86) 68%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    perspective: 1400px;
+}
+#customerModal:not(.hidden) {
+    animation: glamourAuthBackdropIn 0.45s cubic-bezier(.22,.61,.36,1) forwards;
+}
+#customerModal .glamour-auth-shell {
+    position: relative;
+    border-radius: 30px;
+    padding: 1.5px;
+    background: linear-gradient(135deg, rgba(235, 220, 185, 0.85), rgba(197, 160, 89, 0.22) 45%, rgba(235, 220, 185, 0.75));
+    box-shadow: 0 34px 90px -18px rgba(0, 0, 0, 0.65), 0 0 40px -10px rgba(197, 160, 89, 0.35);
+    transform-style: preserve-3d;
+    transition: transform 0.25s cubic-bezier(.22,.61,.36,1);
+    animation: glamourAuthCardEnter 0.72s cubic-bezier(.16, .84, .24, 1) both;
+}
+#customerModal .glamour-auth-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28.5px;
+    background: linear-gradient(155deg, rgba(255, 253, 249, 0.98) 0%, rgba(246, 239, 224, 0.96) 100%);
+}
+html.dark #customerModal .glamour-auth-card {
+    background: linear-gradient(155deg, rgba(25, 23, 20, 0.98) 0%, rgba(15, 14, 13, 0.99) 100%);
+}
+.glamour-auth-showcase {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 20% 15%, rgba(197, 160, 89, 0.32), transparent 55%),
+        radial-gradient(circle at 85% 85%, rgba(235, 220, 185, 0.2), transparent 55%),
+        linear-gradient(160deg, #171513 0%, #0e0d0c 100%);
+    color: #f8f5ef;
+}
+.glamour-auth-ring {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 30% 30%, #2a251f, #12100e);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(235, 220, 185, 0.35);
+}
+.glamour-auth-ring::before {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border-radius: 9999px;
+    border: 1.5px dashed rgba(235, 220, 185, 0.65);
+    animation: glamourCrestSpin 18s linear infinite;
+}
+.glamour-auth-ring::after {
+    content: "";
+    position: absolute;
+    inset: -11px;
+    border-radius: 9999px;
+    border: 1px solid rgba(197, 160, 89, 0.28);
+    animation: glamourCrestPulse 3.6s ease-in-out infinite;
+}
+.glamour-auth-mote {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 9999px;
+    background: #ebdcb9;
+    box-shadow: 0 0 10px #c5a059;
+    opacity: 0.65;
+    animation: glamourMoteDrift 7s ease-in-out infinite alternate;
+}
+.glamour-auth-mote-1 { top: 18%; left: 22%; animation-delay: 0s; }
+.glamour-auth-mote-2 { top: 68%; left: 74%; animation-delay: -2.3s; width: 5px; height: 5px; }
+.glamour-auth-mote-3 { top: 42%; left: 82%; animation-delay: -4.1s; width: 3px; height: 3px; }
+.glamour-auth-mote-4 { top: 78%; left: 28%; animation-delay: -5.4s; }
+
+.glamour-auth-orb {
+    position: absolute;
+    border-radius: 9999px;
+    pointer-events: none;
+    filter: blur(38px);
+    opacity: 0.5;
+    animation: glamourOrbFloat 8s ease-in-out infinite alternate;
+}
+.glamour-auth-orb-1 {
+    width: 180px;
+    height: 180px;
+    top: -60px;
+    right: -45px;
+    background: radial-gradient(circle, rgba(197, 160, 89, 0.55), transparent 70%);
+}
+.glamour-auth-orb-2 {
+    width: 160px;
+    height: 160px;
+    bottom: -60px;
+    left: -45px;
+    background: radial-gradient(circle, rgba(235, 220, 185, 0.45), transparent 70%);
+    animation-delay: -4s;
+}
+#customerModal:not(.hidden) .glamour-auth-stagger {
+    opacity: 0;
+    transform: translateY(16px);
+    animation: glamourAuthFieldReveal 0.55s cubic-bezier(.22, .61, .36, 1) forwards;
+}
+#customerModal:not(.hidden) .glamour-auth-stagger-1 { animation-delay: 0.08s; }
+#customerModal:not(.hidden) .glamour-auth-stagger-2 { animation-delay: 0.16s; }
+#customerModal:not(.hidden) .glamour-auth-stagger-3 { animation-delay: 0.24s; }
+#customerModal:not(.hidden) .glamour-auth-stagger-4 { animation-delay: 0.31s; }
+#customerModal:not(.hidden) .glamour-auth-stagger-5 { animation-delay: 0.38s; }
+#customerModal:not(.hidden) .glamour-auth-stagger-6 { animation-delay: 0.45s; }
+
+.glamour-auth-tabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 4px;
+    border-radius: 14px;
+    background: rgba(235, 220, 185, 0.38);
+    border: 1px solid rgba(197, 160, 89, 0.38);
+}
+html.dark .glamour-auth-tabs {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(197, 160, 89, 0.35);
+}
+.glamour-auth-tab-pill {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    border-radius: 10px;
+    background: #141312;
+    box-shadow: 0 6px 16px rgba(20, 19, 18, 0.28);
+    transition: transform 0.4s cubic-bezier(.22, .61, .36, 1);
+}
+html.dark .glamour-auth-tab-pill {
+    background: #c5a059;
+}
+.glamour-auth-tabs[data-mode="register"] .glamour-auth-tab-pill {
+    transform: translateX(100%);
+}
+.glamour-auth-tabs button {
+    position: relative;
+    z-index: 1;
+    transition: color 0.3s ease, transform 0.2s ease;
+}
+#customerModal input {
+    transition: border-color 0.28s ease, box-shadow 0.28s ease, transform 0.22s ease, background-color 0.28s ease;
+}
+#customerModal input:focus {
+    border-color: #c5a059 !important;
+    box-shadow: 0 0 0 4px rgba(197, 160, 89, 0.24);
+    transform: translateY(-1px);
+}
+#customerAuthSubmitBtn {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(120deg, #141312 0%, #2d2822 50%, #141312 100%);
+    border: 1px solid rgba(197, 160, 89, 0.65);
+    transition: transform 0.25s cubic-bezier(.22, .61, .36, 1), box-shadow 0.25s ease;
+}
+html.dark #customerAuthSubmitBtn {
+    background: linear-gradient(120deg, #c5a059 0%, #ebdcb9 50%, #c5a059 100%);
+    color: #141312;
+}
+#customerAuthSubmitBtn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -120%;
+    width: 75%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+    transform: skewX(-22deg);
+    transition: left 0.65s ease;
+}
+#customerAuthSubmitBtn:hover {
+    transform: translateY(-1.5px);
+    box-shadow: 0 14px 28px -8px rgba(197, 160, 89, 0.6);
+}
+#customerAuthSubmitBtn:hover::after {
+    left: 145%;
+}
+.glamour-auth-form-swap {
+    animation: glamourAuthFormSwap 0.36s cubic-bezier(.22, .61, .36, 1);
+}
+@keyframes glamourAuthBackdropIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes glamourAuthCardEnter {
+    0% { opacity: 0; transform: translateY(32px) rotateX(6deg) scale(0.93); filter: blur(6px); }
+    100% { opacity: 1; transform: translateY(0) rotateX(0deg) scale(1); filter: blur(0); }
+}
+@keyframes glamourAuthFieldReveal {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes glamourAuthFormSwap {
+    0% { opacity: 0.35; transform: translateY(6px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes glamourOrbFloat {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-14px, 16px) scale(1.12); }
+}
+@keyframes glamourCrestSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+@keyframes glamourCrestPulse {
+    0%, 100% { opacity: 0.35; transform: scale(1); }
+    50% { opacity: 0.75; transform: scale(1.06); }
+}
+@keyframes glamourMoteDrift {
+    0% { transform: translate(0, 0); opacity: 0.35; }
+    100% { transform: translate(10px, -16px); opacity: 0.9; }
+}
+
+/* My Orders header switch: yellow background with red lettering in both light & dark modes */
+#myOrdersNavBtn {
+    background-color: #facc15 !important;
+    color: #dc2626 !important;
+    border-color: #eab308 !important;
+}
+#myOrdersNavBtn:hover {
+    background-color: #fde047 !important;
+}
+#myOrdersNavBtn svg,
+#myOrdersNavBtn span {
+    color: #dc2626 !important;
+}
+#myOrdersCount {
+    background-color: #ffffff !important;
+    color: #dc2626 !important;
+}
+
+/* High-contrast Dark Mode styling for Customer My Orders & Owner Orders */
+html.dark #myOrdersView {
+    background-color: #11100f !important;
+    color: #f5f2eb !important;
+}
+html.dark #myOrdersView .text-stone-500 {
+    color: #b8b0a4 !important;
+}
+html.dark #myOrdersView .text-stone-600 {
+    color: #d6cfc3 !important;
+}
+html.dark #myOrdersView .order-status-pill {
+    background: rgba(197, 160, 89, 0.2) !important;
+    color: #f3dfb3 !important;
+    border-color: rgba(197, 160, 89, 0.55) !important;
+}
+html.dark #myOrdersView article,
+html.dark #myOrdersView section,
+html.dark #myOrdersSummary > div {
+    background-color: #1b1917 !important;
+    border-color: rgba(197, 160, 89, 0.32) !important;
+    color: #f5f2eb !important;
+}
+html.dark #myOrdersView .bg-stone-50 {
+    background-color: #141312 !important;
+    border-color: #2e2a26 !important;
+}
+html.dark #myOrdersView .bg-stone-100 {
+    background-color: #262320 !important;
+    color: #d6cfc3 !important;
+}
+html.dark #ownerPortalPage-orders .text-stone-500 {
+    color: #b8b0a4 !important;
+}
+html.dark #ownerPortalPage-orders article {
+    background-color: #1b1917 !important;
+    color: #f5f2eb !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #customerModal, #customerModal .glamour-auth-shell, #customerModal .glamour-auth-card, .glamour-auth-orb,
+    .glamour-auth-ring::before, .glamour-auth-ring::after, .glamour-auth-mote,
+    #customerModal .glamour-auth-stagger, .glamour-auth-tab-pill, .glamour-auth-form-swap {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}
+
+</style>
+<style>
+/* Reference-matched editorial fashion showcase: floating garment composition + product detail */
+.trend-garment-showcase,.trend-accessory-showcase{display:block!important;padding:18px 22px 22px!important}
+.trend-garment-preview,.trend-accessory-showcase .trend-garment-preview{height:510px!important;min-height:510px!important;border:0!important;border-radius:4px!important;background:#f5f2eb!important;overflow:hidden!important;display:block!important}
+.dark .trend-garment-preview,.dark .trend-accessory-showcase .trend-garment-preview{background:#26231f!important}
+.trend-garment-preview:before{display:none!important}
+:root{--trend-editorial-text:#29251f;--trend-editorial-muted:#766d60;--trend-editorial-soft:#8d8375;--trend-editorial-price:#80613b;--trend-editorial-link:#30291f;--trend-editorial-wordmark:#8b795b0d}
+.dark{--trend-editorial-text:#f3eee5;--trend-editorial-muted:#c4b9a8;--trend-editorial-soft:#b8ad9e;--trend-editorial-price:#e0bd83;--trend-editorial-link:#f2e9dc;--trend-editorial-wordmark:#d7c5a00d}
+.trend-editorial-layout{height:100%;min-height:510px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(230px,.72fr);align-items:center;gap:clamp(12px,3vw,44px);padding:24px clamp(16px,4vw,56px);color:var(--trend-editorial-text)}
+/* Smooth video-like transitions while retaining every owner-selected trending item */
+.trend-editorial-layout{animation:editorialSceneReveal .95s cubic-bezier(.2,.75,.25,1) both;will-change:opacity,filter,transform}
+.trend-editorial-piece img{animation:editorialPhotoReveal 1.05s cubic-bezier(.2,.75,.25,1) both;transform-origin:50% 55%}
+.trend-editorial-piece-1 img{animation-delay:.06s}
+.trend-editorial-piece-2 img{animation-delay:.14s}
+.trend-editorial-piece-3 img{animation-delay:.22s}
+@keyframes editorialSceneReveal{0%{opacity:.15;filter:blur(5px);transform:translateX(16px) scale(.985)}100%{opacity:1;filter:blur(0);transform:translateX(0) scale(1)}}
+@keyframes editorialPhotoReveal{0%{opacity:0;transform:translateY(24px) rotateY(-12deg) scale(.91)}65%{opacity:1;transform:translateY(-5px) rotateY(3deg) scale(1.015)}100%{opacity:1;transform:translateY(0) rotateY(0) scale(1)}}
+.trend-editorial-gallery{height:100%;min-height:440px;position:relative;display:flex;align-items:center;justify-content:center;isolation:isolate}
+.trend-editorial-wordmark{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font:900 clamp(72px,12vw,160px)/1 Arial,sans-serif;letter-spacing:-.1em;color:var(--trend-editorial-wordmark);white-space:nowrap;pointer-events:none}
+.trend-editorial-piece{position:absolute;top:50%;left:50%;width:42%;height:78%;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;transform:translate(-50%,-50%);transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .55s ease,filter .55s ease;animation:editorialFloat 5s ease-in-out infinite;}
+.trend-editorial-piece img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 20px 18px #00000018);transition:transform .55s ease;}
+.trend-editorial-piece-1{transform:translate(-116%,-43%) rotate(-8deg) scale(.78);z-index:1;animation-delay:-1.4s;opacity:.9}
+.trend-editorial-piece-2{transform:translate(-50%,-52%) rotate(0) scale(1);z-index:3;animation-delay:-.4s}
+.trend-editorial-piece-3{transform:translate(16%,-42%) rotate(8deg) scale(.78);z-index:2;animation-delay:-2.2s;opacity:.92}
+.trend-editorial-piece:hover{z-index:6;filter:drop-shadow(0 14px 16px #0002)}
+.trend-editorial-piece:hover img{transform:translateY(-12px) scale(1.05)}
+.trend-editorial-index{position:absolute;left:4px;bottom:10px;font:600 12px/1 Arial,sans-serif;letter-spacing:.12em;color:var(--trend-editorial-muted)}.trend-editorial-index span{color:#a99d8b}
+.trend-editorial-detail{position:relative;z-index:4;max-width:330px;padding:20px 10px;animation:editorialTextIn .7s ease both}
+.trend-editorial-eyebrow{font:700 9px/1.4 Arial,sans-serif;letter-spacing:.24em;color:#9c7a48;margin:0 0 18px}
+.trend-editorial-detail h3{font:500 clamp(27px,3vw,42px)/1.12 Georgia,serif;color:var(--trend-editorial-text);margin:0 0 14px;overflow-wrap:anywhere}
+.trend-editorial-price{font:700 14px/1.4 Arial,sans-serif;color:var(--trend-editorial-price);margin:0 0 25px}
+.trend-editorial-swatches{margin:0 0 24px}.trend-editorial-swatches>span{display:block;font:700 8px Arial,sans-serif;letter-spacing:.18em;color:var(--trend-editorial-soft);margin-bottom:10px}.trend-editorial-swatches>div{display:flex;gap:9px}.trend-editorial-swatches i{width:17px;height:17px;border-radius:50%;background:var(--swatch);border:1px solid #0002;box-shadow:0 0 0 3px #ffffffa8}
+.trend-editorial-view{display:inline-flex;align-items:center;gap:24px;padding:13px 0;border:0;border-bottom:1px solid #a68b62;background:transparent;color:var(--trend-editorial-link);font:700 9px Arial,sans-serif;letter-spacing:.15em;cursor:pointer}.trend-editorial-view span{font-size:17px;transition:transform .25s}.trend-editorial-view:hover span{transform:translate(4px,-3px)}
+.trend-editorial-note{font:italic 11px Georgia,serif;color:var(--trend-editorial-soft);margin-top:18px}
+.trend-editorial-empty{height:100%;display:grid;place-items:center;color:#8b7a62;font-size:13px;padding:30px}
+#trendingGarmentsRail,#trendingAccessoryPicker{display:none!important}.trend-wardrobe-info{background:#f5f2eb;border-top:1px solid #d8cbb8!important}.dark .trend-wardrobe-info{background:#26231f}
+@keyframes editorialFloat{0%,100%{margin-top:0}50%{margin-top:-12px}}
+@keyframes editorialTextIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:translateX(0)}}
+@media(max-width:760px){.trend-garment-showcase,.trend-accessory-showcase{padding:10px!important}.trend-garment-preview,.trend-accessory-showcase .trend-garment-preview{height:auto!important;min-height:620px!important}.trend-editorial-layout{min-height:620px;grid-template-columns:1fr;grid-template-rows:360px auto;gap:0;padding:10px 15px 20px}.trend-editorial-gallery{min-height:350px}.trend-editorial-piece{width:45%;height:82%}.trend-editorial-piece-1{transform:translate(-112%,-42%) rotate(-7deg) scale(.75)}.trend-editorial-piece-2{transform:translate(-50%,-50%) scale(.94)}.trend-editorial-piece-3{transform:translate(12%,-42%) rotate(7deg) scale(.75)}.trend-editorial-detail{max-width:none;padding:0 12px 10px}.trend-editorial-detail h3{font-size:29px;margin-bottom:8px}.trend-editorial-price{margin-bottom:12px}.trend-editorial-swatches{margin-bottom:12px}.trend-editorial-note{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){.trend-editorial-layout,.trend-editorial-piece,.trend-editorial-piece img,.trend-editorial-detail{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body class="boutique-atmosphere text-obsidian dark:text-stone-100 font-sans antialiased selection:bg-obsidian selection:text-white flex flex-col min-h-screen transition-colors">
+
 <!-- Sticky Navigation Header -->
 <header class="sticky top-0 z-40 bg-[#fbf8f2]/90 dark:bg-[#161412]/90 backdrop-blur-md border-b border-champagne-500/25 shadow-sm">
 <div class="max-w-none w-full mx-auto px-4 sm:px-6 lg:px-10 2xl:px-14 min-h-14 h-auto py-1.5 flex flex-wrap items-center justify-between gap-2 sm:gap-3" id="mainHeaderRow">
@@ -636,7 +1045,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
 <span class="hidden lg:inline">Favorites</span>
 <span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-champagne-100 text-obsidian" id="navFavoritesCount">0</span>
 </button>
-<button class="hidden relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-champagne-100 hover:bg-champagne-200 text-obsidian border border-champagne-500/40 shadow-sm transition-colors" id="myOrdersNavBtn" onclick="openMyOrders()" title="View your orders" type="button"><i class="w-3.5 h-3.5" data-lucide="package-check"></i><span>My Orders</span><span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-white/80 text-obsidian" id="myOrdersCount">0</span></button>
+<button class="hidden relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-yellow-400 hover:bg-yellow-300 text-red-600 border border-yellow-500 shadow-sm transition-colors" id="myOrdersNavBtn" onclick="openMyOrders()" title="View your orders" type="button"><i class="w-3.5 h-3.5 text-red-600" data-lucide="package-check"></i><span class="text-red-600">My Orders</span><span class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-white text-red-600 border border-red-200" id="myOrdersCount">0</span></button>
 <button aria-label="My Notifications" class="hidden relative inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/90 dark:bg-stone-800 hover:bg-white dark:hover:bg-stone-700 text-obsidian dark:text-stone-100 border border-champagne-500/30 shadow-sm transition-colors" id="customerNotificationsBtn" onclick="openCustomerNotifications()" title="My Notifications" type="button">
 <i class="w-4 h-4" data-lucide="bell"></i>
 <span class="hidden absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-red-600 text-white text-[9px] font-bold leading-[17px] text-center ring-2 ring-white dark:ring-stone-900" id="customerNotificationBadge">0</span>
@@ -723,8 +1132,8 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
 <button class="text-xs font-medium px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 border border-stone-200 transition-colors inline-flex items-center gap-1.5" onclick="openCustomerProfileEditor()">
 <i class="w-3.5 h-3.5" data-lucide="user-round"></i><span>My Profile</span>
 </button>
-<button class="text-xs font-medium px-3 py-1.5 rounded-xl bg-champagne-100 hover:bg-champagne-200 text-obsidian border border-champagne-500/30 transition-colors inline-flex items-center gap-1.5" onclick="openModal('customerModal')">
-<i class="w-3.5 h-3.5 text-champagne-600" data-lucide="camera"></i>
+<button class="text-xs font-semibold px-3.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white border border-amber-500/40 shadow-sm transition-colors inline-flex items-center gap-1.5" id="uploadLookbookPhotoBtn" onclick="openModal('customerModal')">
+<i class="w-3.5 h-3.5 text-champagne-100" data-lucide="camera"></i>
 <span id="updatePhotoBtnText">Upload Lookbook Photo</span>
 </button>
 <button class="text-xs text-stone-500 dark:text-stone-400 hover:text-red-600 px-2.5 py-1.5 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors" onclick="logoutCustomer()">
@@ -732,22 +1141,22 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                 </button>
 </div>
 </div>
-<!-- TRENDING GARMENTS: INTERACTIVE WARDROBE RAIL -->
+<!-- TRENDING GARMENTS: EDITORIAL FLOATING PRODUCT SHOWCASE -->
 <section class="mb-10 trend-wardrobe-shell shadow-sm" id="trendingGarmentsSection">
   <div class="px-5 sm:px-7 pt-5 sm:pt-6 flex items-center justify-between gap-3 flex-wrap">
     <div>
       <p class="text-[10px] font-bold uppercase tracking-[.22em] text-champagne-600 dark:text-champagne-200">The curated wardrobe</p>
       <h2 class="font-serif text-2xl sm:text-3xl text-obsidian dark:text-stone-50 mt-1">Trending Garments</h2>
-      <p class="text-xs text-stone-600 dark:text-stone-400 mt-1">Explore the pieces currently featured by GLAMOUR</p>
+      <p class="text-xs text-stone-600 dark:text-stone-400 mt-1">A considered edit of pieces selected by GLAMOUR</p>
     </div>
-    <span class="text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full bg-white/80 dark:bg-stone-800 border border-champagne-500/40 text-champagne-600 dark:text-champagne-200">Wardrobe Rail</span>
+    <span class="text-[10px] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full bg-white/80 dark:bg-stone-800 border border-champagne-500/40 text-champagne-600 dark:text-champagne-200">EDITORIAL SHOWCASE</span>
   </div>
   <div class="trend-garment-showcase">
     <div class="trend-garment-preview" id="trendingGarmentPreview"><div class="trend-garment-preview-empty">Loading featured garments…</div></div>
     <div class="trend-garment-card-list" id="trendingGarmentsRail" aria-label="Featured garments"><div class="text-center text-xs text-stone-500 py-10">Loading featured garments…</div></div>
   </div>
   <div class="trend-wardrobe-info" id="trendingGarmentInfo">
-    <div><p class="text-[10px] uppercase tracking-wider text-stone-500 dark:text-stone-400">Selected garment</p><p class="font-serif text-lg text-obsidian dark:text-white" id="trendingGarmentName">Explore the rail</p><p class="text-sm font-semibold text-champagne-600 dark:text-champagne-200" id="trendingGarmentPrice"></p></div>
+    <div><p class="text-[10px] uppercase tracking-wider text-stone-500 dark:text-stone-400">Selected garment</p><p class="font-serif text-lg text-obsidian dark:text-white" id="trendingGarmentName">Explore the collection</p><p class="text-sm font-semibold text-champagne-600 dark:text-champagne-200" id="trendingGarmentPrice"></p></div>
     <div class="flex gap-2"><button type="button" onclick="moveTrendingGarment(-1)" class="px-3 py-2 rounded-xl border border-champagne-500/40 text-xs font-semibold">Previous</button><button type="button" onclick="openSelectedTrendingGarment()" class="px-4 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold">View Product</button><button type="button" onclick="moveTrendingGarment(1)" class="px-3 py-2 rounded-xl border border-champagne-500/40 text-xs font-semibold">Next</button></div>
   </div>
 </section>
@@ -758,10 +1167,10 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
     <button type="button" onclick="closeAccessoriesCollectionPage()" class="px-5 py-3 rounded-xl bg-obsidian text-white text-xs font-semibold shadow-sm hover:bg-stone-800">← Back to Boutique</button>
   </div>
 </section>
-<!-- TRENDING ACCESSORIES: INTERACTIVE FAN CARDS -->
+<!-- TRENDING ACCESSORIES: EDITORIAL FLOATING PRODUCT SHOWCASE -->
 <section class="mb-10" id="trendingAccessoriesSection">
   <div class="flex items-end justify-between gap-3 mb-4 px-1 flex-wrap">
-    <div><p class="text-[10px] font-bold uppercase tracking-[.22em] text-champagne-600 dark:text-champagne-200">The finishing touch</p><h2 class="font-serif text-2xl sm:text-3xl text-obsidian dark:text-stone-50 mt-1">Trending Accessories</h2><p class="text-xs text-stone-500 dark:text-stone-400 mt-1">Explore featured watches, belts and wallets</p></div>
+    <div><p class="text-[10px] font-bold uppercase tracking-[.22em] text-champagne-600 dark:text-champagne-200">The finishing touch</p><h2 class="font-serif text-2xl sm:text-3xl text-obsidian dark:text-stone-50 mt-1">Trending Accessories</h2><p class="text-xs text-stone-500 dark:text-stone-400 mt-1">A considered edit of watches, belts and finishing touches</p></div>
     <button type="button" onclick="openAccessoriesCollectionPage()" class="px-4 py-2.5 rounded-xl bg-obsidian text-white text-xs font-semibold hover:bg-stone-800 transition-colors">Shop All Accessories →</button>
   </div>
   <div class="trend-garment-showcase trend-accessory-showcase">
@@ -1145,57 +1554,94 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
 </div>
 </div>
 <!-- ===================================================================== -->
-<!-- MODAL 2: CUSTOMER EMAIL LOGIN                  -->
+<!-- MODAL 2: CUSTOMER EMAIL LOGIN (BESPOKE ATELIER SPLIT ANIMATION)        -->
 <!-- ===================================================================== -->
-<div class="fixed inset-0 z-50 hidden bg-obsidian/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" id="customerModal">
-<div class="bg-white dark:bg-stone-900 rounded-3xl border border-stone-200 dark:border-stone-800 max-w-md w-full p-6 sm:p-8 shadow-2xl my-auto animate-fade-in">
-<div class="flex items-center justify-between mb-4">
-<div class="w-10 h-10 rounded-2xl bg-obsidian text-champagne-200 flex items-center justify-center">
-<i class="w-5 h-5" data-lucide="user-check"></i>
-</div>
-<button class="p-2 rounded-xl text-stone-400 hover:text-obsidian dark:hover:text-white hover:bg-stone-100 dark:hover:bg-stone-800" onclick="closeModal('customerModal')">
+<div class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 overflow-y-auto" id="customerModal" onmousemove="tiltCustomerAuthCard(event)" onmouseleave="resetCustomerAuthCardTilt()">
+<div class="glamour-auth-shell max-w-3xl w-full my-auto" id="customerAuthShell">
+<div class="glamour-auth-card grid grid-cols-1 md:grid-cols-12">
+<!-- Left Editorial Couture Showcase Panel -->
+<div class="glamour-auth-showcase md:col-span-5 p-6 sm:p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r border-champagne-500/30">
+<span aria-hidden="true" class="glamour-auth-mote glamour-auth-mote-1"></span>
+<span aria-hidden="true" class="glamour-auth-mote glamour-auth-mote-2"></span>
+<span aria-hidden="true" class="glamour-auth-mote glamour-auth-mote-3"></span>
+<span aria-hidden="true" class="glamour-auth-mote glamour-auth-mote-4"></span>
+<div class="relative z-10 flex items-center justify-between md:justify-start gap-2.5 glamour-auth-stagger glamour-auth-stagger-1">
+<span class="px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-[0.24em] bg-white/10 text-champagne-200 border border-champagne-500/40">GLAMOUR STYLISH COLLECTION</span>
+<button aria-label="Close login modal" class="md:hidden p-2 rounded-xl text-stone-300 hover:text-white hover:bg-white/10 transition-colors" onclick="closeModal('customerModal')" type="button">
 <i class="w-5 h-5" data-lucide="x"></i>
 </button>
 </div>
-<h3 class="font-serif text-2xl font-semibold text-obsidian dark:text-stone-50 mb-1">Customer Account</h3>
-<p class="text-xs text-stone-500 dark:text-stone-400 leading-relaxed mb-5">
-                Sign in with your email to save your favorite outfits and manage your customer account.
-            </p>
-<div class="flex gap-2 mb-4">
-<button class="flex-1 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold" id="customerLoginModeBtn" onclick="setCustomerAuthMode('login')" type="button">Log In</button>
-<button class="flex-1 py-2 rounded-xl border border-stone-300 dark:border-stone-700 text-xs font-semibold" id="customerRegisterModeBtn" onclick="setCustomerAuthMode('register')" type="button">Create Account</button>
+<div class="relative z-10 my-6 md:my-auto flex flex-col items-center text-center glamour-auth-stagger glamour-auth-stagger-2">
+<div class="glamour-auth-ring mb-5">
+<span class="font-serif text-4xl font-semibold text-champagne-200 tracking-tighter">G</span>
 </div>
-<form class="space-y-4" id="customerAuthForm" onsubmit="handleCustomerSave(event)">
+<p class="text-[10px] uppercase tracking-[0.28em] text-champagne-200/90 font-semibold mb-1.5">WELCOME TO PARADISE</p>
+<h4 class="font-serif text-xl sm:text-2xl text-white leading-snug">Choose Yours &amp; Try Virtually</h4>
+<p class="text-[11px] text-stone-300/90 mt-2.5 leading-relaxed max-w-[230px]">
+                    Unlock your private lookbook, saved favorites, and instant virtual fitting room.
+                </p>
+</div>
+<div class="relative z-10 hidden md:flex items-center justify-between text-[10px] text-champagne-200/80 border-t border-white/10 pt-4 glamour-auth-stagger glamour-auth-stagger-3">
+<span class="inline-flex items-center gap-1.5"><i class="w-3.5 h-3.5 text-champagne-500" data-lucide="shield-check"></i> Verified Member Access</span>
+<span>M · L · XL</span>
+</div>
+</div>
+<!-- Right Interactive Velvet-Glass Form Panel -->
+<div class="md:col-span-7 relative p-6 sm:p-8">
+<span aria-hidden="true" class="glamour-auth-orb glamour-auth-orb-1"></span>
+<span aria-hidden="true" class="glamour-auth-orb glamour-auth-orb-2"></span>
+<div class="relative z-10 flex items-start justify-between gap-3 mb-4 glamour-auth-stagger glamour-auth-stagger-1">
 <div>
-<label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5">Email Address *</label>
-<input aria-describedby="customerEmailHelp" autocomplete="email" class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian" id="customerEmailInput" inputmode="email" maxlength="254" placeholder="you@gmail.com" required="" type="email"/>
+<span class="block text-[10px] font-bold uppercase tracking-[0.22em] text-champagne-600 dark:text-champagne-200 mb-1">Member Wardrobe</span>
+<h3 class="font-serif text-2xl sm:text-3xl font-semibold text-obsidian dark:text-stone-50" id="customerAuthHeading">Welcome Back</h3>
+</div>
+<button aria-label="Close login modal" class="hidden md:inline-flex p-2 rounded-xl text-stone-400 hover:text-obsidian dark:hover:text-white hover:bg-stone-200/60 dark:hover:bg-stone-800 transition-colors" onclick="closeModal('customerModal')" type="button">
+<i class="w-5 h-5" data-lucide="x"></i>
+</button>
+</div>
+<p class="relative z-10 text-xs text-stone-600 dark:text-stone-300 leading-relaxed mb-5 glamour-auth-stagger glamour-auth-stagger-2" id="customerAuthSubheading">
+                Sign in with your email to access your saved favorites, virtual try-on portrait, and orders.
+            </p>
+<div class="relative z-10 glamour-auth-tabs mb-5 glamour-auth-stagger glamour-auth-stagger-3" data-mode="login" id="customerAuthTabsWrap">
+<span aria-hidden="true" class="glamour-auth-tab-pill"></span>
+<button class="py-2 rounded-xl text-white dark:text-obsidian text-xs font-semibold" id="customerLoginModeBtn" onclick="setCustomerAuthMode('login')" type="button">Log In</button>
+<button class="py-2 rounded-xl text-stone-700 dark:text-stone-200 text-xs font-semibold" id="customerRegisterModeBtn" onclick="setCustomerAuthMode('register')" type="button">Create Account</button>
+</div>
+<form class="relative z-10 space-y-4" id="customerAuthForm" onsubmit="handleCustomerSave(event)">
+<div class="glamour-auth-stagger glamour-auth-stagger-4">
+<label class="block text-xs font-semibold text-stone-700 dark:text-stone-200 mb-1.5">Email Address *</label>
+<input aria-describedby="customerEmailHelp" autocomplete="email" class="w-full px-3.5 py-2.5 rounded-xl bg-white/95 dark:bg-stone-950/95 border border-champagne-500/40 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none" id="customerEmailInput" inputmode="email" maxlength="254" placeholder="you@gmail.com" required="" type="email"/>
 <p class="mt-1.5 text-[11px] text-stone-500 dark:text-stone-400" id="customerEmailHelp">Enter a valid email address, such as name@example.com.</p>
 </div>
-<div id="customerPasswordWrap">
-<label class="block text-xs font-semibold text-stone-700 dark:text-stone-300 mb-1.5" for="customerPasswordInput">Password *</label>
+<div class="glamour-auth-stagger glamour-auth-stagger-5" id="customerPasswordWrap">
+<label class="block text-xs font-semibold text-stone-700 dark:text-stone-200 mb-1.5" for="customerPasswordInput">Password *</label>
 <div class="flex w-full">
-<input autocomplete="current-password" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-l-xl rounded-r-none bg-white dark:bg-stone-950 border border-r-0 border-stone-200 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none focus:border-obsidian" id="customerPasswordInput" minlength="6" placeholder="At least 6 characters" required="" type="password"/>
-<button aria-label="Show password" aria-pressed="false" class="px-3 py-2.5 rounded-r-xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-700 text-xs font-semibold text-champagne-600 dark:text-champagne-200 hover:bg-stone-50 dark:hover:bg-stone-900 focus:outline-none focus:ring-2 focus:ring-champagne-500/40" id="customerPasswordVisibilityBtn" onclick="toggleCustomerPasswordVisibility()" type="button">Show</button>
+<input autocomplete="current-password" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-l-xl rounded-r-none bg-white/95 dark:bg-stone-950/95 border border-r-0 border-champagne-500/40 dark:border-stone-700 text-sm text-obsidian dark:text-stone-100 focus:outline-none" id="customerPasswordInput" minlength="6" placeholder="At least 6 characters" required="" type="password"/>
+<button aria-label="Show password" aria-pressed="false" class="px-3 py-2.5 rounded-r-xl bg-white/95 dark:bg-stone-950/95 border border-champagne-500/40 dark:border-stone-700 text-xs font-semibold text-champagne-600 dark:text-champagne-200 hover:bg-champagne-100/60 dark:hover:bg-stone-900 focus:outline-none focus:ring-2 focus:ring-champagne-500/40 transition-colors" id="customerPasswordVisibilityBtn" onclick="toggleCustomerPasswordVisibility()" type="button">Show</button>
 </div>
 <p class="mt-1.5 text-[11px] text-stone-500 dark:text-stone-400" id="customerPasswordHelp">Use at least 6 characters.</p>
 </div>
-<button class="text-xs text-champagne-600 dark:text-champagne-200 underline underline-offset-2" id="customerForgotPasswordBtn" onclick="sendCustomerPasswordReset()" type="button">Forgot password?</button>
-<p aria-live="polite" class="hidden text-xs rounded-xl p-3 bg-amber-50 text-amber-800 border border-amber-200" id="customerAuthNotice" role="status"></p>
-<button class="w-full py-3 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-sm font-semibold shadow-sm transition-all" id="customerAuthSubmitBtn" type="submit">
+<div class="flex items-center justify-between glamour-auth-stagger glamour-auth-stagger-6">
+<button class="text-xs text-champagne-600 dark:text-champagne-200 underline underline-offset-2 hover:opacity-80 transition-opacity" id="customerForgotPasswordBtn" onclick="sendCustomerPasswordReset()" type="button">Forgot password?</button>
+</div>
+<p aria-live="polite" class="hidden text-xs rounded-xl p-3 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800" id="customerAuthNotice" role="status"></p>
+<button class="w-full py-3.5 rounded-xl text-white text-sm font-semibold shadow-md glamour-auth-stagger glamour-auth-stagger-6" id="customerAuthSubmitBtn" type="submit">
                     Log In &amp; Continue
                 </button>
 </form>
-<button class="hidden w-full mt-3 py-2.5 rounded-xl border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 text-sm font-semibold transition-all" id="customerLogoutBtn" onclick="logoutCustomer()" type="button">
+<button class="relative z-10 hidden w-full mt-3 py-2.5 rounded-xl border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 text-sm font-semibold transition-all" id="customerLogoutBtn" onclick="logoutCustomer()" type="button">
 <i class="w-4 h-4 inline-block mr-1.5 align-middle" data-lucide="log-out"></i>
                 Log Out
             </button>
 </div>
 </div>
+</div>
+</div>
 <!-- FULL-PAGE CUSTOMER MY ORDERS VIEW -->
 <div id="myOrdersView" class="hidden fixed inset-0 z-[90] bg-[#f8f5ef] dark:bg-[#141312] text-obsidian dark:text-stone-100 overflow-y-auto">
   <div class="sticky top-0 z-10 bg-[#fbf8f2]/95 dark:bg-[#161412]/95 backdrop-blur border-b border-champagne-500/30 px-4 sm:px-8 py-4 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-3"><button type="button" onclick="closeMyOrders()" class="px-3 py-2 rounded-xl bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-semibold"><i class="w-4 h-4 inline-block align-middle mr-1" data-lucide="arrow-left"></i>Back to Shop</button><div><h2 class="font-serif text-xl sm:text-2xl font-semibold">My Orders</h2><p class="text-[10px] sm:text-xs text-stone-500">Your order history, status and delivery updates</p></div></div>
-    <button type="button" onclick="loadMyOrders()" class="px-3 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold"><i class="w-3.5 h-3.5 inline-block align-middle mr-1" data-lucide="refresh-cw"></i>Refresh</button>
+    <div class="flex items-center gap-3"><button type="button" onclick="closeMyOrders()" class="px-3 py-2 rounded-xl bg-white dark:bg-stone-800 text-obsidian dark:text-stone-100 border border-stone-200 dark:border-stone-700 text-xs font-semibold"><i class="w-4 h-4 inline-block align-middle mr-1" data-lucide="arrow-left"></i>Back to Shop</button><div><h2 class="font-serif text-xl sm:text-2xl font-semibold">My Orders</h2><p class="text-[10px] sm:text-xs text-stone-500">Your order history, status and delivery updates</p></div></div>
+    <button type="button" onclick="loadMyOrders()" class="px-3 py-2 rounded-xl bg-obsidian dark:bg-champagne-500 text-white dark:text-obsidian border border-champagne-500/40 text-xs font-semibold"><i class="w-3.5 h-3.5 inline-block align-middle mr-1" data-lucide="refresh-cw"></i>Refresh</button>
   </div>
   <main class="max-w-5xl mx-auto w-full px-4 sm:px-6 py-6"><section class="mb-5 rounded-2xl border border-champagne-500/40 bg-white dark:bg-stone-900 p-4"><h3 class="font-semibold text-sm">7-Day Return Policy</h3><p class="text-xs text-stone-600 dark:text-stone-300 mt-1">Return requests must be raised within 7 days of delivery. Items must be unused, unwashed and in original condition, with all original tags and stickers attached. Do not apply perfume, fragrance or deodorant to returned items. Returns are subject to owner verification.</p></section><div id="myOrdersSummary" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5"></div><section class="mb-5 rounded-2xl border border-sky-200 dark:border-sky-900 bg-white dark:bg-stone-900 p-4"><h3 class="font-semibold text-sm mb-2">My Bills</h3><div id="myBillsList" class="space-y-2"><p class="text-xs text-stone-500">Your downloadable bills will appear here.</p></div></section><div id="myOrdersList" class="space-y-4"><div class="rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-6 text-sm text-stone-500">Loading your orders…</div></div></main>
 </div>
@@ -2110,11 +2556,160 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             updateThemeIcon(isDark);
         }
 
+        let activeBlockTransitionRaf = null;
+
+        function runMiniBlockThemeTransition(wasDark, toDark, onMidpointSwitch) {
+            const existing = document.getElementById('glamourBlockTransitionCanvas');
+            if (existing) existing.remove();
+            if (activeBlockTransitionRaf) {
+                cancelAnimationFrame(activeBlockTransitionRaf);
+                activeBlockTransitionRaf = null;
+            }
+
+            const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            if (prefersReduced) {
+                onMidpointSwitch();
+                return;
+            }
+
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            const canvas = document.createElement('canvas');
+            canvas.id = 'glamourBlockTransitionCanvas';
+            canvas.width = Math.round(width * dpr);
+            canvas.height = Math.round(height * dpr);
+            document.body.appendChild(canvas);
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            // Mini block grid sizing (responsive 18px-24px square particles)
+            const blockSize = width < 640 ? 18 : 22;
+            const cols = Math.ceil(width / blockSize);
+            const rows = Math.ceil(height / blockSize);
+
+            const oldPalette = wasDark
+                ? ['#0e0d0c', '#161412', '#1d1a17', '#26211c', '#141312']
+                : ['#f8f5ef', '#f4efe6', '#efe8dc', '#fbf8f2', '#e7decb'];
+            const newPalette = toDark
+                ? ['#0e0d0c', '#151311', '#1c1916', '#24201b', '#121110']
+                : ['#f8f5ef', '#f4efe6', '#efe8dc', '#fbf8f2', '#e9e0ce'];
+            const accentColor = toDark ? 'rgba(235, 220, 185, 0.55)' : 'rgba(197, 160, 89, 0.55)';
+
+            const blocks = [];
+            for (let r = 0; r < rows; r++) {
+                const rowNorm = r / Math.max(1, rows - 1); // 0 at top (upside) -> 1 at bottom (downside)
+                for (let c = 0; c < cols; c++) {
+                    const colNoise = ((Math.sin(r * 12.9898 + c * 78.233) * 43758.5453) % 1 + 1) % 1;
+                    // Wave sweeps strictly from top (upside) to bottom (downside) with slight organic jitter
+                    const triggerStart = rowNorm * 0.68 + colNoise * 0.14;
+                    blocks.push({
+                        x: c * blockSize,
+                        y: r * blockSize,
+                        w: blockSize + 0.6,
+                        h: blockSize + 0.6,
+                        trigger: triggerStart,
+                        vx: (colNoise - 0.5) * 48,
+                        vy: 140 + colNoise * 190,
+                        rot: (colNoise - 0.5) * 2.4,
+                        oldColor: oldPalette[(r + c + Math.floor(colNoise * 5)) % oldPalette.length],
+                        newColor: newPalette[(r * 2 + c + Math.floor(colNoise * 5)) % newPalette.length],
+                        hasGoldRim: colNoise > 0.78
+                    });
+                }
+            }
+
+            // Switch the underlying DOM theme immediately so as top blocks destroy downward,
+            // the real target page is revealed underneath while incoming mini-blocks lock into place.
+            onMidpointSwitch();
+
+            const totalDuration = 1650; // ms for slow, smooth top-to-bottom destroy & rebuild
+            const startTime = performance.now();
+
+            function frame(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / totalDuration);
+
+                ctx.clearRect(0, 0, width, height);
+
+                for (let i = 0; i < blocks.length; i++) {
+                    const b = blocks[i];
+                    const localT = (progress - b.trigger) / 0.32;
+
+                    if (localT <= 0) {
+                        // Not reached yet by the top-to-bottom wave: draw solid old-theme block
+                        ctx.fillStyle = b.oldColor;
+                        ctx.fillRect(b.x, b.y, b.w, b.h);
+                    } else if (localT < 1) {
+                        // Active destruction + rebuild zone!
+                        // 1) Old-theme mini particle breaks loose, drifts upside -> downside with gravity, and shrinks
+                        const destroyEase = localT * localT;
+                        const oldAlpha = Math.max(0, 1 - localT * 1.15);
+                        if (oldAlpha > 0.01) {
+                            const dropY = b.y + destroyEase * b.vy;
+                            const driftX = b.x + localT * b.vx;
+                            const scaleOld = Math.max(0.15, 1 - localT * 0.75);
+                            ctx.save();
+                            ctx.globalAlpha = oldAlpha;
+                            ctx.translate(driftX + b.w * 0.5, dropY + b.h * 0.5);
+                            ctx.rotate(localT * b.rot);
+                            ctx.fillStyle = b.oldColor;
+                            ctx.fillRect((-b.w * scaleOld) * 0.5, (-b.h * scaleOld) * 0.5, b.w * scaleOld, b.h * scaleOld);
+                            if (b.hasGoldRim) {
+                                ctx.strokeStyle = accentColor;
+                                ctx.lineWidth = 1;
+                                ctx.strokeRect((-b.w * scaleOld) * 0.5, (-b.h * scaleOld) * 0.5, b.w * scaleOld, b.h * scaleOld);
+                            }
+                            ctx.restore();
+                        }
+
+                        // 2) New-theme mini particle descends from upside -> downside and snaps into grid to rebuild
+                        const rebuildT = Math.max(0, Math.min(1, (localT - 0.12) / 0.88));
+                        if (rebuildT > 0 && rebuildT < 1) {
+                            const easeOut = 1 - Math.pow(1 - rebuildT, 3);
+                            const startOffsetY = -blockSize * 2.2;
+                            const curY = b.y + startOffsetY * (1 - easeOut);
+                            const scaleNew = 0.35 + 0.65 * easeOut;
+                            const newAlpha = Math.sin(rebuildT * Math.PI) * 0.92;
+                            ctx.save();
+                            ctx.globalAlpha = Math.max(0, newAlpha);
+                            ctx.translate(b.x + b.w * 0.5, curY + b.h * 0.5);
+                            ctx.fillStyle = b.newColor;
+                            ctx.fillRect((-b.w * scaleNew) * 0.5, (-b.h * scaleNew) * 0.5, b.w * scaleNew, b.h * scaleNew);
+                            if (b.hasGoldRim) {
+                                ctx.strokeStyle = accentColor;
+                                ctx.lineWidth = 1;
+                                ctx.strokeRect((-b.w * scaleNew) * 0.5, (-b.h * scaleNew) * 0.5, b.w * scaleNew, b.h * scaleNew);
+                            }
+                            ctx.restore();
+                        }
+                    }
+                    // When localT >= 1, the block has finished rebuilding and reveals the live new-theme page cleanly underneath!
+                }
+
+                if (progress < 1) {
+                    activeBlockTransitionRaf = requestAnimationFrame(frame);
+                } else {
+                    canvas.remove();
+                    activeBlockTransitionRaf = null;
+                }
+            }
+
+            activeBlockTransitionRaf = requestAnimationFrame(frame);
+        }
+
         function toggleTheme() {
-            const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
-            updateThemeIcon(isDark);
-            lucide.createIcons();
+            const wasDark = document.documentElement.classList.contains('dark');
+            const toDark = !wasDark;
+
+            runMiniBlockThemeTransition(wasDark, toDark, () => {
+                document.documentElement.classList.toggle('dark', toDark);
+                localStorage.setItem(STORAGE_KEYS.THEME, toDark ? 'dark' : 'light');
+                updateThemeIcon(toDark);
+                lucide.createIcons();
+            });
         }
 
         function updateThemeIcon(isDark) {
@@ -2359,38 +2954,63 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             renderTrendingAccessories(accessories);
         }
 
+        function renderTrendingPlatform(items, stageId, activeId, typeLabel, emptyText) {
+            const stage = document.getElementById(stageId);
+            if (!stage) return null;
+            if (!items.length) {
+                stage.innerHTML = `<div class="trend-editorial-empty">${emptyText}</div>`;
+                return null;
+            }
+            const selected = items.find(p => String(p.id) === String(activeId)) || items[0];
+            const selectedIndex = items.findIndex(p => String(p.id) === String(selected.id));
+            const group = items.length >= 3 ? [items[(selectedIndex - 1 + items.length) % items.length], selected, items[(selectedIndex + 1) % items.length]] : (items.length === 2 ? [items.find(p => String(p.id) !== String(selected.id)), selected] : [selected]);
+            const slots = group.map((item, index) => {
+                const safeId = String(item.id).replace(/\\/g, '');
+                const image = escapeHtml(item.image || '');
+                const name = escapeHtml(item.name || 'Featured item');
+                const slot = group.length === 1 ? 2 : (group.length === 2 ? index + 1 : index + 1);
+                return `<button type="button" class="trend-editorial-piece trend-editorial-piece-${slot} ${String(item.id)===String(selected.id)?'is-current':''}" onclick="${stageId==='trendingGarmentPreview'?'selectTrendingGarment':'selectTrendingAccessory'}('${safeId}')" aria-label="Select ${name}"><img src="${image}" alt="${name}" onerror="this.src='https://placehold.co/700x850/f4f2ed/141413?text=GLAMOUR'"></button>`;
+            }).join('');
+            const selectedImage = escapeHtml(selected.image || '');
+            const selectedName = escapeHtml(selected.name || 'Featured item');
+            const swatchesRaw = selected.colors || selected.colorVariants || selected.colours || (selected.color ? [selected.color] : []);
+            const swatches = Array.isArray(swatchesRaw) ? swatchesRaw : [];
+            const swatchHtml = swatches.length ? `<div class="trend-editorial-swatches"><span>AVAILABLE COLOURS</span><div>${swatches.slice(0,6).map((c,i)=>{const label=typeof c==='string'?c:(c.name||c.color||c.label||'Colour');const hex=typeof c==='object'?(c.hex||c.code||c.value||'#b9aa96'):'#b9aa96';return `<i title="${escapeHtml(label)}" style="--swatch:${escapeHtml(hex)}"></i>`}).join('')}</div></div>` : '';
+            const viewFn = stageId==='trendingGarmentPreview'?'openSelectedTrendingGarment':'openSelectedTrendingAccessory';
+            stage.innerHTML = `<div class="trend-editorial-layout">
+              <div class="trend-editorial-gallery" aria-label="Featured ${typeLabel.toLowerCase()}">
+                <div class="trend-editorial-wordmark">GLAMOUR</div>
+                ${slots || `<button class="trend-editorial-piece trend-editorial-piece-2 is-current" onclick="${viewFn}()"><img src="${selectedImage}" alt="${selectedName}"></button>`}
+                <div class="trend-editorial-index">${String(selectedIndex+1).padStart(2,'0')} <span>/ ${String(items.length).padStart(2,'0')}</span></div>
+              </div>
+              <div class="trend-editorial-detail">
+                <p class="trend-editorial-eyebrow">GLAMOUR · ${typeLabel}</p>
+                <h3>${selectedName}</h3>
+                <p class="trend-editorial-price">${formatINR(selected.price)}</p>
+                ${swatchHtml}
+                <button type="button" class="trend-editorial-view" onclick="${viewFn}()">DISCOVER THIS PIECE <span>↗</span></button>
+                <p class="trend-editorial-note">Curated for your everyday statement.</p>
+              </div>
+            </div>`;
+            return selected;
+        }
+
         function renderTrendingGarments(items) {
             const rail = document.getElementById('trendingGarmentsRail');
-            const preview = document.getElementById('trendingGarmentPreview');
             const name = document.getElementById('trendingGarmentName');
             const price = document.getElementById('trendingGarmentPrice');
-            if (!rail || !preview) return;
+            if (!rail) return;
             if (!items.length) {
                 rail.innerHTML = '<div class="trend-garment-empty">No garments featured yet. The owner can mark garments as Trending in Product &amp; Stock Management.</div>';
-                preview.innerHTML = '<div class="trend-garment-preview-empty">Your featured garment preview will appear here</div>';
-                if (name) name.textContent = 'No featured garment';
-                if (price) price.textContent = '';
-                activeTrendingGarmentId = null;
-                return;
+                document.getElementById('trendingGarmentPreview').innerHTML = '<div class="trend-platform-empty">Your featured garment will appear here</div>';
+                if (name) name.textContent = 'No featured garment'; if (price) price.textContent = '';
+                activeTrendingGarmentId = null; return;
             }
             if (!items.some(p => String(p.id) === String(activeTrendingGarmentId))) activeTrendingGarmentId = items[0].id;
-            const selected = items.find(p => String(p.id) === String(activeTrendingGarmentId)) || items[0];
-            const fanCenter = (items.length - 1) / 2;
-            rail.innerHTML = items.map((product, index) => {
-                const offset = index - fanCenter;
-                const spread = Math.min(31, 310 / Math.max(items.length - 1, 1));
-                const angle = Math.max(-34, Math.min(34, offset * (items.length > 7 ? 5 : 9)));
-                const isActive = String(product.id) === String(activeTrendingGarmentId);
-                return `<button type="button" class="trend-garment-popup-card ${isActive ? 'is-active' : ''}" style="--fan-x:${(offset * spread).toFixed(1)}px;--fan-y:${(Math.abs(offset) * 2.5).toFixed(1)}px;--fan-angle:${angle.toFixed(1)}deg;z-index:${index + 1}" onmouseenter="selectTrendingGarment('${product.id}')" onfocus="selectTrendingGarment('${product.id}')" onclick="selectTrendingGarment('${product.id}')" aria-label="Preview ${escapeHtml(product.name)}">
-                  <span class="trend-garment-card-number">${String(index + 1).padStart(2,'0')} / ${String(items.length).padStart(2,'0')}</span>
-                  <span class="trend-garment-card-image"><img src="${escapeHtml(product.image || '')}" alt="${escapeHtml(product.name)}" loading="lazy" onerror="this.src='https://placehold.co/160x180/f4f2ed/141413?text=GLAMOUR'"></span>
-                  <span class="trend-garment-card-copy"><strong>${escapeHtml(product.name)}</strong><small>${formatINR(product.price)}</small></span>
-                  <span class="trend-garment-card-arrow" aria-hidden="true">↗</span>
-                </button>`;
-            }).join('');
-            preview.innerHTML = `<div class="trend-garment-preview-image"><img key="${escapeHtml(String(selected.id))}" src="${escapeHtml(selected.image || '')}" alt="${escapeHtml(selected.name)}" onerror="this.src='https://placehold.co/700x850/f4f2ed/141413?text=GLAMOUR+GARMENT'"></div><div class="trend-garment-preview-caption"><span>GLAMOUR FEATURED PIECE</span><strong>${escapeHtml(selected.name)}</strong><small>${formatINR(selected.price)}</small></div>`;
-            if (name) name.textContent = selected.name;
-            if (price) price.textContent = formatINR(selected.price);
+            const selected = renderTrendingPlatform(items,'trendingGarmentPreview',activeTrendingGarmentId,'TRENDING GARMENTS','Your featured garment will appear here');
+            rail.innerHTML = '';
+            if (name && selected) name.textContent = selected.name;
+            if (price && selected) price.textContent = formatINR(selected.price);
         }
 
         function selectTrendingGarment(productId) {
@@ -2412,35 +3032,23 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
         }
 
         function renderTrendingAccessories(items) {
-            const hero = document.getElementById('trendingAccessoryHero');
             const picker = document.getElementById('trendingAccessoryPicker');
             const name = document.getElementById('trendingAccessoryName');
             const category = document.getElementById('trendingAccessoryCategory');
             const price = document.getElementById('trendingAccessoryPrice');
-            if (!hero || !picker) return;
+            if (!picker) return;
             if (!items.length) {
-                hero.innerHTML = '<div class="trend-garment-preview-empty">Your featured accessory preview will appear here</div>';
+                document.getElementById('trendingAccessoryHero').innerHTML = '<div class="trend-platform-empty">Your featured accessory will appear here</div>';
                 picker.innerHTML = '<div class="trend-garment-empty">No accessories featured yet. The owner can feature watches, belts and wallets in the Owner Portal.</div>';
-                if (name) name.textContent = 'No featured accessory';
-                if (category) category.textContent = '';
-                if (price) price.textContent = '';
-                activeTrendingAccessoryId = null;
-                return;
+                if (name) name.textContent = 'No featured accessory'; if (category) category.textContent = ''; if (price) price.textContent = '';
+                activeTrendingAccessoryId = null; return;
             }
             if (!items.some(p => String(p.id) === String(activeTrendingAccessoryId))) activeTrendingAccessoryId = items[0].id;
-            const selected = items.find(p => String(p.id) === String(activeTrendingAccessoryId)) || items[0];
-            const fanCenter = (items.length - 1) / 2;
-            picker.innerHTML = items.map((product, index) => {
-                const offset = index - fanCenter;
-                const spread = Math.min(31, 310 / Math.max(items.length - 1, 1));
-                const angle = Math.max(-34, Math.min(34, offset * (items.length > 7 ? 5 : 9)));
-                const isActive = String(product.id) === String(activeTrendingAccessoryId);
-                return `<button type="button" class="trend-accessory-fan-card ${isActive ? 'is-active' : ''}" style="--fan-x:${(offset * spread).toFixed(1)}px;--fan-y:${(Math.abs(offset) * 2.5).toFixed(1)}px;--fan-angle:${angle.toFixed(1)}deg;z-index:${index + 1}" onmouseenter="selectTrendingAccessory('${product.id}')" onfocus="selectTrendingAccessory('${product.id}')" onclick="selectTrendingAccessory('${product.id}')" aria-label="Preview ${escapeHtml(product.name)}"><span class="trend-garment-card-number">${String(index + 1).padStart(2,'0')} / ${String(items.length).padStart(2,'0')}</span><span class="trend-garment-card-image"><img src="${escapeHtml(product.image || '')}" alt="${escapeHtml(product.name)}" loading="lazy" onerror="this.src='https://placehold.co/160x180/f4f2ed/141413?text=GLAMOUR'"></span><span class="trend-garment-card-copy"><strong>${escapeHtml(product.name)}</strong><small>${formatINR(product.price)}</small></span><span class="trend-garment-card-arrow" aria-hidden="true">↗</span></button>`;
-            }).join('');
-            hero.innerHTML = `<div class="trend-garment-preview-image"><img src="${escapeHtml(selected.image || '')}" alt="${escapeHtml(selected.name)}" onerror="this.src='https://placehold.co/700x850/f4f2ed/141413?text=GLAMOUR+ACCESSORY'"></div><div class="trend-garment-preview-caption"><span>GLAMOUR FEATURED ACCESSORY</span><strong>${escapeHtml(selected.name)}</strong><small>${formatINR(selected.price)}</small></div>`;
-            if (name) name.textContent = selected.name;
-            if (category) category.textContent = `${selected.category}${selected.subcategory ? ' · ' + selected.subcategory : ''}`;
-            if (price) price.textContent = formatINR(selected.price);
+            const selected = renderTrendingPlatform(items,'trendingAccessoryHero',activeTrendingAccessoryId,'TRENDING ACCESSORIES','Your featured accessory will appear here');
+            picker.innerHTML = '';
+            if (name && selected) name.textContent = selected.name;
+            if (category && selected) category.textContent = `${selected.category || 'Accessories'}${selected.subcategory ? ' · ' + selected.subcategory : ''}`;
+            if (price && selected) price.textContent = formatINR(selected.price);
         }
 
         function selectTrendingAccessory(productId) {
@@ -2493,28 +3101,32 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             if (activeTrendingAccessoryId) openProductDetail(activeTrendingAccessoryId);
         }
 
-        // Automatically advance both featured collections while preserving manual controls.
+        // Rotate owner-selected products only while each Trending section is on screen.
         let trendingSlideshowTimer = null;
+        function isTrendingSectionOnScreen(section) {
+            if (!section) return false;
+            const rect = section.getBoundingClientRect();
+            const visibleWidth = Math.max(0, Math.min(rect.right, window.innerWidth) - Math.max(rect.left, 0));
+            const visibleHeight = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
+            return visibleWidth > 40 && visibleHeight > 40;
+        }
         function startTrendingSlideshows() {
             if (trendingSlideshowTimer) clearInterval(trendingSlideshowTimer);
             const garmentsSection = document.getElementById('trendingGarmentsSection');
             const accessoriesSection = document.getElementById('trendingAccessoriesSection');
-            let paused = false;
-            [garmentsSection, accessoriesSection].filter(Boolean).forEach(section => {
-                section.addEventListener('mouseenter', () => { paused = true; });
-                section.addEventListener('mouseleave', () => { paused = false; });
-                section.addEventListener('focusin', () => { paused = true; });
-                section.addEventListener('focusout', () => { paused = false; });
-            });
             trendingSlideshowTimer = setInterval(() => {
-                if (paused || document.hidden) return;
-                const garments = getTrendingProductsByType('garments');
-                const accessories = getTrendingProductsByType('accessories');
-                if (garments.length > 1) moveTrendingGarment(1);
-                if (accessories.length > 1) {
-                    const currentIndex = accessories.findIndex(p => String(p.id) === String(activeTrendingAccessoryId));
-                    const nextIndex = (currentIndex + 1 + accessories.length) % accessories.length;
-                    selectTrendingAccessory(accessories[nextIndex].id);
+                if (document.hidden) return;
+                if (isTrendingSectionOnScreen(garmentsSection)) {
+                    const garments = getTrendingProductsByType('garments');
+                    if (garments.length > 1) moveTrendingGarment(1);
+                }
+                if (isTrendingSectionOnScreen(accessoriesSection)) {
+                    const accessories = getTrendingProductsByType('accessories');
+                    if (accessories.length > 1) {
+                        const currentIndex = accessories.findIndex(p => String(p.id) === String(activeTrendingAccessoryId));
+                        const nextIndex = (currentIndex < 0 ? 0 : currentIndex + 1) % accessories.length;
+                        selectTrendingAccessory(accessories[nextIndex].id);
+                    }
                 }
             }, 2000);
         }
@@ -3309,18 +3921,49 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             button.setAttribute('aria-pressed', shouldShow ? 'true' : 'false');
         }
 
+        function tiltCustomerAuthCard(event) {
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            const shell = document.getElementById('customerAuthShell');
+            if (!shell) return;
+            const rect = shell.getBoundingClientRect();
+            const relX = (event.clientX - rect.left) / rect.width - 0.5;
+            const relY = (event.clientY - rect.top) / rect.height - 0.5;
+            const rotateY = Math.max(-4.5, Math.min(4.5, relX * 8));
+            const rotateX = Math.max(-4.5, Math.min(4.5, -relY * 8));
+            shell.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+        }
+
+        function resetCustomerAuthCardTilt() {
+            const shell = document.getElementById('customerAuthShell');
+            if (shell) shell.style.transform = 'rotateX(0deg) rotateY(0deg)';
+        }
+
         function setCustomerAuthMode(mode) {
             customerAuthMode = mode === 'register' ? 'register' : 'login';
+            const tabsWrap = document.getElementById('customerAuthTabsWrap');
             const loginBtn = document.getElementById('customerLoginModeBtn');
             const registerBtn = document.getElementById('customerRegisterModeBtn');
+            const heading = document.getElementById('customerAuthHeading');
+            const subheading = document.getElementById('customerAuthSubheading');
+            const authForm = document.getElementById('customerAuthForm');
             const submitBtn = document.getElementById('customerAuthSubmitBtn');
             const password = document.getElementById('customerPasswordInput');
             const passwordHelp = document.getElementById('customerPasswordHelp');
             const forgot = document.getElementById('customerForgotPasswordBtn');
             const photoSection = document.getElementById('customerPhotoFile')?.closest('.bg-alabaster');
+            if (tabsWrap) tabsWrap.setAttribute('data-mode', customerAuthMode);
             if (loginBtn && registerBtn) {
-                loginBtn.className = customerAuthMode === 'login' ? 'flex-1 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold' : 'flex-1 py-2 rounded-xl border border-stone-300 dark:border-stone-700 text-xs font-semibold';
-                registerBtn.className = customerAuthMode === 'register' ? 'flex-1 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold' : 'flex-1 py-2 rounded-xl border border-stone-300 dark:border-stone-700 text-xs font-semibold';
+                loginBtn.className = customerAuthMode === 'login' ? 'py-2 rounded-xl text-white dark:text-obsidian text-xs font-semibold' : 'py-2 rounded-xl text-stone-700 dark:text-stone-300 text-xs font-semibold';
+                registerBtn.className = customerAuthMode === 'register' ? 'py-2 rounded-xl text-white dark:text-obsidian text-xs font-semibold' : 'py-2 rounded-xl text-stone-700 dark:text-stone-300 text-xs font-semibold';
+            }
+            if (heading) heading.textContent = customerAuthMode === 'register' ? 'Join GLAMOUR' : 'Welcome Back';
+            if (subheading) subheading.textContent = customerAuthMode === 'register'
+                ? 'Create your member wardrobe account to save favorites, try on outfits virtually, and track orders.'
+                : 'Sign in with your email to access your saved favorites, virtual try-on portrait, and orders.';
+            if (authForm) {
+                authForm.classList.remove('glamour-auth-form-swap');
+                void authForm.offsetWidth;
+                authForm.classList.add('glamour-auth-form-swap');
             }
             if (submitBtn) submitBtn.textContent = customerAuthMode === 'register' ? 'Create Account & Send Verification' : 'Log In & Continue';
             if (password) password.autocomplete = customerAuthMode === 'register' ? 'new-password' : 'current-password';
@@ -5411,7 +6054,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
             if (count) count.textContent = String(orders.length);
             const stats = [ ['Total Orders', orders.length], ['New', orders.filter(o => (o.orderStatus || 'New') === 'New').length], ['In Transit', orders.filter(o => ['Shipped','Out for Delivery'].includes(o.orderStatus || o.deliveryStatus)).length], ['Delivered', orders.filter(o => o.orderStatus === 'Delivered').length] ];
             summary.innerHTML = stats.map(([label,n]) => `<div class="rounded-2xl border border-champagne-500/30 bg-white dark:bg-stone-900 p-3"><p class="text-[10px] text-stone-500">${label}</p><strong class="text-xl">${n}</strong></div>`).join('');
-            const billsHost=document.getElementById('myBillsList'); if(billsHost) billsHost.innerHTML=orders.length?orders.map(o=>`<div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stone-200 dark:border-stone-700 p-2"><div><strong class="text-xs">Invoice · ${escapeHtml(o.id.slice(0,10).toUpperCase())}</strong><p class="text-[10px] text-stone-500">${escapeHtml(orderDateText(o.createdAt))} · ${formatINR(Number(o.totalAmount)||0)}</p></div><button type="button" onclick="downloadCustomerBill('${o.id}')" class="px-3 py-2 rounded-lg bg-obsidian text-white text-[10px] font-semibold">Download PDF</button></div>`).join(''):'<p class="text-xs text-stone-500">No bills yet. Your invoices will appear after you place an order.</p>';
+            const billsHost=document.getElementById('myBillsList'); if(billsHost) billsHost.innerHTML=orders.length?orders.map(o=>`<div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-stone-200 dark:border-stone-700 p-2"><div><strong class="text-xs">Invoice · ${escapeHtml(o.id.slice(0,10).toUpperCase())}</strong><p class="text-[10px] text-stone-500">${escapeHtml(orderDateText(o.createdAt))} · ${formatINR(Number(o.totalAmount)||0)}</p></div><button type="button" onclick="downloadCustomerBill('${o.id}')" class="px-3 py-2 rounded-lg bg-obsidian dark:bg-champagne-500 text-white dark:text-obsidian text-[10px] font-semibold">Download PDF</button></div>`).join(''):'<p class="text-xs text-stone-500">No bills yet. Your invoices will appear after you place an order.</p>';
             if (!orders.length) { host.innerHTML = '<div class="rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 p-8 text-center"><div class="text-3xl mb-2">📦</div><h3 class="font-semibold">No orders yet</h3><p class="text-xs text-stone-500 mt-1">Your placed orders will appear here.</p></div>'; return; }
             host.innerHTML = orders.map(o => {
                 const status = o.orderStatus || 'New';
@@ -5426,7 +6069,7 @@ main.accessories-page-mode #accessoriesCollectionPageHeader{display:block!import
                 const trackingUrl = o.trackingUrl || o.trackingURL || '';
                 const isPickup = o.deliveryMethod === 'Store Pickup';
                 const deliveryId = 'delivery_' + o.id;
-                return `<article class="rounded-2xl border border-champagne-500/30 bg-white dark:bg-stone-900 shadow-sm overflow-hidden"><div class="p-4 sm:p-5"><div class="flex flex-wrap items-start justify-between gap-3"><div><p class="text-[10px] uppercase tracking-wider text-stone-500">Order ID</p><h3 class="font-semibold text-sm">#${escapeHtml(o.id.toUpperCase())}</h3><p class="text-[10px] text-stone-500 mt-1">${escapeHtml(orderDateText(o.createdAt))}</p></div><div class="text-right"><span class="order-status-pill">${escapeHtml(status)}</span><p class="font-semibold mt-2">${formatINR(Number(o.totalAmount)||0)}</p></div></div><div class="border-t border-stone-100 dark:border-stone-800 my-3"></div><div class="space-y-1">${itemRows}</div><div class="mt-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3 space-y-1 text-xs"><div class="flex justify-between gap-3"><span class="text-stone-500">Product subtotal</span><strong>${formatINR(orderSubtotal)}</strong></div><div class="flex justify-between gap-3 text-[10px]"><span class="text-stone-500">Garments subtotal</span><span>${formatINR(orderGarmentsSubtotal)}</span></div><div class="flex justify-between gap-3 text-[10px]"><span class="text-stone-500">Accessories subtotal</span><span>${formatINR(orderAccessoriesSubtotal)}</span></div><div class="flex justify-between gap-3"><span class="text-stone-500">${couponSummary}</span><strong class="text-emerald-700 dark:text-emerald-400">−${formatINR(orderDiscount)}</strong></div>${o.couponCode && Number(o.couponEligibleSubtotal||0)>0 ? `<div class="flex justify-between gap-3 text-[10px]"><span class="text-stone-500">Eligible products for discount</span><span>${formatINR(o.couponEligibleSubtotal)}</span></div><div class="flex justify-between gap-3 text-[10px]"><span class="text-stone-500">Minimum order checked against</span><span>${o.couponMinimumOrderBasis==='eligible'?'Eligible products only':'Entire cart'} · ${formatINR(o.couponMinimumOrder||0)}</span></div>` : ''}<div class="flex justify-between gap-3"><span class="text-stone-500">Delivery charge</span><strong>${Number(o.deliveryCharge||0)>0?formatINR(o.deliveryCharge):'Included in item prices'}</strong></div><div class="flex justify-between gap-3 border-t border-stone-200 dark:border-stone-700 pt-2 text-sm"><strong>Total payable</strong><strong>${formatINR(Number(o.totalAmount)||0)}</strong></div></div><div class="mt-3 grid sm:grid-cols-2 gap-3 text-[11px]"><div><p class="font-semibold text-stone-600 dark:text-stone-300 mb-1">Delivery Address</p><p class="text-stone-500">${isPickup ? 'Store Pickup · ' + escapeHtml(o.address || glamourCheckoutSettings.storePickupAddress || 'Store address will be confirmed') : escapeHtml(o.address || '') + ', ' + escapeHtml(o.city || '') + ' – ' + escapeHtml(o.pinCode || '')}</p><p class="text-stone-500">${escapeHtml(o.phone || '')}</p></div><div><p class="font-semibold text-stone-600 dark:text-stone-300 mb-1">Payment</p><p class="text-stone-500">${escapeHtml(o.paymentMethod || '-')} · ${escapeHtml(o.paymentStatus || '-')}</p><p class="text-stone-500">Delivery: ${escapeHtml(o.deliveryStatus || status)}</p></div></div><div class="flex flex-wrap gap-2 mt-4"><button type="button" onclick="toggleMyOrderDelivery('${o.id}')" class="px-3 py-2 rounded-xl border border-champagne-500/50 bg-champagne-50 dark:bg-stone-800 text-xs font-semibold">Delivery Details</button><button type="button" onclick="downloadCustomerBill('${o.id}')" class="px-3 py-2 rounded-xl border border-sky-300 text-sky-800 dark:text-sky-300 text-xs font-semibold">Download Bill</button>${isReturnEligible(o) ? `<button type="button" onclick="openReturnRequest('${o.id}')" class="px-3 py-2 rounded-xl border border-emerald-300 text-emerald-800 dark:text-emerald-300 dark:border-emerald-800 text-xs font-semibold">Product Return</button>` : (status === 'Delivered' ? `<span class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-[10px] text-stone-500">7-day return period ended</span>` : '')}${canCancel ? `<button type="button" onclick="cancelMyOrder('${o.id}')" class="px-3 py-2 rounded-xl border border-red-200 text-red-700 dark:text-red-300 dark:border-red-900 text-xs font-semibold">Cancel Order</button>` : `<span class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-[10px] text-stone-500">Cancellation unavailable after owner confirmation</span>`}</div><div id="${deliveryId}" class="hidden mt-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3 text-xs space-y-1"><p><strong>Delivery method:</strong> ${escapeHtml(o.deliveryMethod || 'Home Delivery')}</p>${isPickup ? `<p><strong>Pickup status:</strong> ${escapeHtml(o.pickupStatus || o.orderStatus || 'Awaiting confirmation')}</p><p><strong>Store:</strong> ${escapeHtml(o.address || glamourCheckoutSettings.storePickupAddress || 'Address will be confirmed by the store')}</p>${glamourCheckoutSettings.storePickupHours ? `<p><strong>Pickup hours:</strong> ${escapeHtml(glamourCheckoutSettings.storePickupHours)}</p>` : ''}${o.pickupNote ? `<p><strong>Owner note:</strong> ${escapeHtml(o.pickupNote)}</p>` : ''}` : `<p><strong>Courier:</strong> ${escapeHtml(o.shippingPartner || 'Not assigned yet')}</p><p><strong>Tracking number:</strong> ${escapeHtml(o.trackingNumber || 'Not available yet')}</p><p><strong>Delivery status:</strong> ${escapeHtml(o.deliveryStatus || status)}</p>${o.estimatedDelivery ? `<p><strong>Estimated delivery:</strong> ${escapeHtml(o.estimatedDelivery)}</p>` : ''}${trackingUrl ? `<a class="inline-block mt-2 text-champagne-600 underline font-semibold" href="${escapeHtml(trackingUrl)}" target="_blank" rel="noopener noreferrer">Track shipment with courier</a>` : '<p class="text-stone-500 mt-1">Courier tracking link will appear here when the owner adds it.</p>'}`}${!isPickup ? '' : ''}</div></div></article>`;
+                return `<article class="rounded-2xl border border-champagne-500/30 bg-white dark:bg-stone-900 shadow-sm overflow-hidden"><div class="p-4 sm:p-5"><div class="flex flex-wrap items-start justify-between gap-3"><div><p class="text-[10px] uppercase tracking-wider text-stone-500">Order ID</p><h3 class="font-semibold text-sm">#${escapeHtml(o.id.toUpperCase())}</h3><p class="text-[10px] text-stone-500 mt-1">${escapeHtml(orderDateText(o.createdAt))}</p></div><div class="text-right"><span class="order-status-pill">${escapeHtml(status)}</span><p class="font-semibold mt-2">${formatINR(Number(o.totalAmount)||0)}</p></div></div><div class="border-t border-stone-100 dark:border-stone-800 my-3"></div><div class="space-y-1">${itemRows}</div><div class="mt-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3 space-y-1 text-xs"><div class="flex justify-between gap-3"><span class="text-stone-500">Product subtotal</span><strong>${formatINR(orderSubtotal)}</strong></div><div class="flex justify-between gap-3 text-[10px]"><span class="text-stone-500">Garments subtotal</span><span>${formatINR(orderGarmentsSubtotal)}</span></div><div class="flex justify-between gap-3 text-[10px]"><span class="text-stone-500">Accessories subtotal</span><span>${formatINR(orderAccessoriesSubtotal)}</span></div><div class="flex justify-between gap-3"><span class="text-stone-500">${couponSummary}</span><strong class="text-emerald-700 dark:text-emerald-400">−${formatINR(orderDiscount)}</strong></div>${o.couponCode && Number(o.couponEligibleSubtotal||0)>0 ? `<div class="flex justify-between gap-3 text-[10px]"><span class="text-stone-500">Eligible products for discount</span><span>${formatINR(o.couponEligibleSubtotal)}</span></div><div class="flex justify-between gap-3 text-[10px]"><span class="text-stone-500">Minimum order checked against</span><span>${o.couponMinimumOrderBasis==='eligible'?'Eligible products only':'Entire cart'} · ${formatINR(o.couponMinimumOrder||0)}</span></div>` : ''}<div class="flex justify-between gap-3"><span class="text-stone-500">Delivery charge</span><strong>${Number(o.deliveryCharge||0)>0?formatINR(o.deliveryCharge):'Included in item prices'}</strong></div><div class="flex justify-between gap-3 border-t border-stone-200 dark:border-stone-700 pt-2 text-sm"><strong>Total payable</strong><strong>${formatINR(Number(o.totalAmount)||0)}</strong></div></div><div class="mt-3 grid sm:grid-cols-2 gap-3 text-[11px]"><div><p class="font-semibold text-stone-600 dark:text-stone-300 mb-1">Delivery Address</p><p class="text-stone-500">${isPickup ? 'Store Pickup · ' + escapeHtml(o.address || glamourCheckoutSettings.storePickupAddress || 'Store address will be confirmed') : escapeHtml(o.address || '') + ', ' + escapeHtml(o.city || '') + ' – ' + escapeHtml(o.pinCode || '')}</p><p class="text-stone-500">${escapeHtml(o.phone || '')}</p></div><div><p class="font-semibold text-stone-600 dark:text-stone-300 mb-1">Payment</p><p class="text-stone-500">${escapeHtml(o.paymentMethod || '-')} · ${escapeHtml(o.paymentStatus || '-')}</p><p class="text-stone-500">Delivery: ${escapeHtml(o.deliveryStatus || status)}</p></div></div><div class="flex flex-wrap gap-2 mt-4"><button type="button" onclick="toggleMyOrderDelivery('${o.id}')" class="px-3 py-2 rounded-xl border border-champagne-500/50 bg-champagne-50 dark:bg-stone-800 text-obsidian dark:text-champagne-200 text-xs font-semibold">Delivery Details</button><button type="button" onclick="downloadCustomerBill('${o.id}')" class="px-3 py-2 rounded-xl border border-sky-300 text-sky-800 dark:text-sky-300 text-xs font-semibold">Download Bill</button>${isReturnEligible(o) ? `<button type="button" onclick="openReturnRequest('${o.id}')" class="px-3 py-2 rounded-xl border border-emerald-300 text-emerald-800 dark:text-emerald-300 dark:border-emerald-800 text-xs font-semibold">Product Return</button>` : (status === 'Delivered' ? `<span class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-[10px] text-stone-500">7-day return period ended</span>` : '')}${canCancel ? `<button type="button" onclick="cancelMyOrder('${o.id}')" class="px-3 py-2 rounded-xl border border-red-200 text-red-700 dark:text-red-300 dark:border-red-900 text-xs font-semibold">Cancel Order</button>` : `<span class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-[10px] text-stone-500">Cancellation unavailable after owner confirmation</span>`}</div><div id="${deliveryId}" class="hidden mt-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3 text-xs space-y-1"><p><strong>Delivery method:</strong> ${escapeHtml(o.deliveryMethod || 'Home Delivery')}</p>${isPickup ? `<p><strong>Pickup status:</strong> ${escapeHtml(o.pickupStatus || o.orderStatus || 'Awaiting confirmation')}</p><p><strong>Store:</strong> ${escapeHtml(o.address || glamourCheckoutSettings.storePickupAddress || 'Address will be confirmed by the store')}</p>${glamourCheckoutSettings.storePickupHours ? `<p><strong>Pickup hours:</strong> ${escapeHtml(glamourCheckoutSettings.storePickupHours)}</p>` : ''}${o.pickupNote ? `<p><strong>Owner note:</strong> ${escapeHtml(o.pickupNote)}</p>` : ''}` : `<p><strong>Courier:</strong> ${escapeHtml(o.shippingPartner || 'Not assigned yet')}</p><p><strong>Tracking number:</strong> ${escapeHtml(o.trackingNumber || 'Not available yet')}</p><p><strong>Delivery status:</strong> ${escapeHtml(o.deliveryStatus || status)}</p>${o.estimatedDelivery ? `<p><strong>Estimated delivery:</strong> ${escapeHtml(o.estimatedDelivery)}</p>` : ''}${trackingUrl ? `<a class="inline-block mt-2 text-champagne-600 underline font-semibold" href="${escapeHtml(trackingUrl)}" target="_blank" rel="noopener noreferrer">Track shipment with courier</a>` : '<p class="text-stone-500 mt-1">Courier tracking link will appear here when the owner adds it.</p>'}`}${!isPickup ? '' : ''}</div></div></article>`;
             }).join('');
         }
         let activeReturnOrder = null;
