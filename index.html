@@ -1181,6 +1181,13 @@ html.dark #ownerPortalPage-orders article {
   </div>
   <div class="trend-wardrobe-info"><div><p class="text-[10px] uppercase tracking-wider text-stone-500 dark:text-stone-400">Selected accessory</p><p class="font-serif text-lg text-obsidian dark:text-white" id="trendingAccessoryName">Explore the collection</p><p class="text-xs text-stone-500 dark:text-stone-400" id="trendingAccessoryCategory"></p><p class="text-sm font-semibold text-champagne-600 dark:text-champagne-200" id="trendingAccessoryPrice"></p></div><div class="flex gap-2"><button type="button" onclick="moveTrendingAccessory(-1)" class="px-3 py-2 rounded-xl border border-champagne-500/40 text-xs font-semibold">Previous</button><button type="button" onclick="openSelectedTrendingAccessory()" class="px-4 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold">View Product</button><button type="button" onclick="moveTrendingAccessory(1)" class="px-3 py-2 rounded-xl border border-champagne-500/40 text-xs font-semibold">Next</button></div></div>
 </section>
+<!-- TEMPORARY STORE PAUSE ANNOUNCEMENT -->
+<div id="storePauseAnnouncement" class="hidden mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 mt-3">
+  <div class="rounded-2xl border border-amber-300 bg-amber-50 text-amber-950 dark:bg-amber-950/40 dark:text-amber-100 dark:border-amber-800 p-4 shadow-sm">
+    <div class="flex items-start gap-3"><i class="w-5 h-5 mt-0.5 shrink-0" data-lucide="info"></i><div class="min-w-0"><h3 class="font-semibold text-sm">We're taking a short break!</h3><p class="text-xs mt-1">You can browse our collection and add products to your cart, but new website orders are temporarily paused. If you really want a product, contact us on WhatsApp from its product page.</p><p id="storePauseReopeningText" class="text-xs font-semibold mt-2"></p></div></div>
+  </div>
+</div>
+
 <!-- PRODUCT DETAIL VIEW -->
 <section class="hidden mb-12 animate-fade-in" id="productDetailView">
 <div class="flex flex-wrap items-center gap-2 mb-6">
@@ -1207,6 +1214,7 @@ html.dark #ownerPortalPage-orders article {
 <button class="flex-1 py-3 px-4 rounded-xl bg-champagne-100 hover:bg-champagne-200 text-obsidian border border-champagne-500/40 text-xs font-semibold transition-all flex items-center justify-center gap-2" onclick="addSelectedProductToCart()" type="button">
 <i class="w-4 h-4" data-lucide="shopping-cart"></i> Add to Cart
                             </button>
+<button id="pausedProductWhatsappBtn" class="hidden flex-1 py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-all flex items-center justify-center gap-2" onclick="contactAboutSelectedProductOnWhatsApp()" type="button"><i class="w-4 h-4" data-lucide="message-circle"></i> Enquire on WhatsApp</button>
 <button class="flex-1 py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-all flex items-center justify-center gap-2" onclick="buySelectedProductNow()" type="button">
 <i class="w-4 h-4" data-lucide="shopping-bag"></i>
                                 Checkout on GLAMOUR
@@ -1244,7 +1252,7 @@ html.dark #ownerPortalPage-orders article {
 <span class="text-2xl font-semibold text-obsidian dark:text-stone-100" id="detailPrice">₹2,450</span>
 <span class="text-xs font-medium text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">Ready to Try On</span>
 </div>
-<p id="deliveryChargeNote" class="-mt-4 mb-6 text-sm font-semibold text-red-600" role="note">INCLUDE 50 RS DELIVERY CHARGE IN PRICE</p>
+
 <div class="mb-6 rounded-2xl border border-champagne-500/40 bg-gradient-to-r from-champagne-50 to-white dark:from-stone-900 dark:to-stone-950 p-4 sm:p-5 shadow-sm" id="productSourcingNotice" role="note" aria-label="Product sourcing information">
   <div class="flex items-start gap-3">
     <span class="w-9 h-9 shrink-0 rounded-xl bg-champagne-100 dark:bg-stone-800 text-champagne-700 dark:text-champagne-200 flex items-center justify-center"><i data-lucide="badge-info" class="w-4 h-4"></i></span>
@@ -1831,7 +1839,8 @@ html.dark #ownerPortalPage-orders article {
 <div class="grid sm:grid-cols-2 gap-3"><label class="text-xs font-semibold">UPI ID<input class="mt-1 w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm" id="ownerUpiId" maxlength="120" placeholder="yourname@upi"/></label><label class="text-xs font-semibold">WhatsApp number (country code + number)<input class="mt-1 w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm" id="ownerOrderWhatsapp" inputmode="numeric" maxlength="16" placeholder="919475138049"/></label></div>
 <div class="border-t border-stone-200 dark:border-stone-800 pt-3 space-y-2"><h5 class="text-xs font-semibold">Store Pickup Details</h5><label class="block text-xs font-semibold">Store address<textarea id="ownerStorePickupAddress" rows="2" maxlength="500" placeholder="Enter the complete GLAMOUR STYLISH COLLECTION store address" class="mt-1 w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm"></textarea></label><label class="block text-xs font-semibold">Store opening / pickup hours<input id="ownerStorePickupHours" maxlength="160" placeholder="e.g. Monday–Saturday, 11 AM–8 PM" class="mt-1 w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm"/></label><p class="text-[10px] text-stone-500">These details are shown to customers who choose Store Pickup.</p></div>
 <div class="flex justify-end"><button class="px-4 py-2.5 rounded-xl bg-obsidian text-white text-xs font-semibold" onclick="saveCheckoutSettings()" type="button">Save Payment Settings</button></div><p aria-live="polite" class="text-[10px] text-stone-500" id="ownerPaymentSettingsStatus"></p>
-</div><div class="mt-5 border-t border-stone-200 dark:border-stone-800 pt-4 space-y-3"><div><h5 class="text-sm font-semibold">Coupon Code Manager</h5><p class="text-[10px] text-stone-500">Create manual coupons to share in-store/social media and automatic offers shown for customers to select and apply.</p></div><form id="ownerCouponForm" class="grid sm:grid-cols-2 gap-2" onsubmit="saveOwnerCoupon(event)"><input id="couponCodeInput" required maxlength="40" placeholder="Coupon code e.g. GLAMOUR20" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs uppercase"/><select id="couponDistributionInput" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs"><option value="manual">Manual distribution</option><option value="automatic">Automatic offer</option></select><select id="couponTypeInput" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs"><option value="percent">Percentage discount</option><option value="fixed">Fixed amount (₹)</option></select><input id="couponValueInput" required type="number" min="1" step="0.01" placeholder="Discount value (e.g. 10)" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs"/><input id="couponMinimumInput" type="number" min="0" step="1" placeholder="Minimum order value (₹0)" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs"/><select id="couponApplicableProductsInput" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs" aria-label="Coupon applicable products"><option value="all">Applicable to: All Products</option><option value="garments">Garments Only</option><option value="accessories">Accessories Only</option></select><select id="couponMinimumBasisInput" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs" aria-label="Minimum order amount basis"><option value="eligible">Minimum based on eligible products only</option><option value="cart">Minimum based on entire cart</option></select><select id="couponCustomerEligibilityInput" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs" aria-label="Customer eligibility"><option value="all">Customer eligibility: All customers</option><option value="new">New customers only (first order)</option><option value="existing">Existing customers only</option></select><input id="couponMaxUsesInput" type="number" min="1" step="1" placeholder="Total uses (blank = unlimited)" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs"/><input id="couponStartInput" type="date" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs"/><input id="couponExpiryInput" type="date" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs"/><label class="flex items-center gap-2 text-xs"><input id="couponPerCustomerInput" type="checkbox" checked/> One use per customer</label><label class="flex items-center gap-2 text-xs"><input id="couponActiveInput" type="checkbox" checked/> Active</label><button type="submit" class="sm:col-span-2 px-4 py-2.5 rounded-xl bg-obsidian text-white text-xs font-semibold">Save Coupon</button></form><div id="ownerCouponsList" class="space-y-2"><p class="text-xs text-stone-500">Coupons will appear here.</p></div></div></section></div><div class="owner-portal-page hidden" id="ownerPortalPage-notifications"><div class="flex items-center gap-3 mb-5 pb-4 border-b border-stone-200 dark:border-stone-800"><button class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-xs font-semibold hover:bg-stone-200" onclick="showOwnerPortalPage('home')" type="button"><i class="w-4 h-4" data-lucide="arrow-left"></i>Back</button><h4 class="font-serif text-xl font-semibold">Customer Notifications</h4></div><section class="mb-6 rounded-2xl border border-champagne-500/40 bg-alabaster dark:bg-stone-950 p-4">
+</div><div class="mt-5 border-t border-stone-200 dark:border-stone-800 pt-4 space-y-3" id="ownerStorePauseControls"><div><h5 class="text-sm font-semibold">Temporary Store Pause</h5><p class="text-[10px] text-stone-500">Pause new website orders without closing the website. Customers can still browse and add products to their carts.</p></div><label class="flex items-center gap-2 text-xs font-semibold"><input id="ownerStorePausedInput" type="checkbox" class="rounded"/> Pause new website orders</label><label class="block text-xs font-semibold">Optional reopening date (announcement only)<input id="ownerStoreReopeningDateInput" type="date" class="mt-1 w-full sm:max-w-xs px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm"/><span class="block text-[10px] font-normal text-stone-500 mt-1">The store will NOT reopen automatically. You must switch the pause OFF yourself.</span></label><div class="flex justify-end"><button type="button" onclick="saveStorePauseSettings()" class="px-4 py-2.5 rounded-xl bg-obsidian text-white text-xs font-semibold">Save Store Status</button></div><p id="ownerStorePauseStatus" aria-live="polite" class="text-[10px] text-stone-500"></p></div>
+<div class="mt-5 border-t border-stone-200 dark:border-stone-800 pt-4 space-y-3"><div><h5 class="text-sm font-semibold">Global Product Pricing Control</h5><p class="text-[10px] text-stone-500">Set one private percentage for all garments and accessories, plus one delivery fee per order. Customer invoices show only adjusted product prices.</p></div><div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"><label class="text-xs font-semibold">Additional charges (%)<input id="ownerAdditionalPercentageInput" type="number" min="0" max="500" step="0.01" value="0" class="mt-1 w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm"/></label><label class="text-xs font-semibold">Normal delivery amount (₹)<input id="ownerDeliveryAmountInput" type="number" min="0" step="0.01" value="0" class="mt-1 w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm"/></label><label class="text-xs font-semibold">Free delivery threshold (₹)<input id="ownerFreeDeliveryThresholdInput" type="number" min="0" step="0.01" value="2999" class="mt-1 w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm"/></label><label class="text-xs font-semibold">Apply higher delivery charge when item quantity is more than<input id="ownerBulkDeliveryThresholdQtyInput" type="number" min="1" step="1" value="3" class="mt-1 w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm"/></label><label class="text-xs font-semibold">Replacement delivery amount (₹)<input id="ownerBulkDeliveryAmountInput" type="number" min="0" step="0.01" value="0" class="mt-1 w-full px-3 py-2 rounded-lg border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm"/></label></div><p class="text-[10px] text-stone-500">Delivery is charged once per home-delivery order. Above the item-quantity limit, the replacement amount is used instead of the normal delivery amount. Free delivery at/above the threshold overrides both. Store Pickup is always free.</p><div class="flex justify-end"><button type="button" onclick="savePricingSettings()" class="px-4 py-2.5 rounded-xl bg-obsidian text-white text-xs font-semibold">Save Global Pricing</button></div><p id="ownerPricingSettingsStatus" aria-live="polite" class="text-[10px] text-stone-500"></p></div><div class="mt-5 border-t border-stone-200 dark:border-stone-800 pt-4 space-y-3"><div><h5 class="text-sm font-semibold">Coupon Code Manager</h5><p class="text-[10px] text-stone-500">Create manual coupons to share in-store/social media and automatic offers shown for customers to select and apply.</p></div><form id="ownerCouponForm" class="grid sm:grid-cols-2 gap-2" onsubmit="saveOwnerCoupon(event)"><input id="couponCodeInput" required maxlength="40" placeholder="Coupon code e.g. GLAMOUR20" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs uppercase"/><select id="couponDistributionInput" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs"><option value="manual">Manual distribution</option><option value="automatic">Automatic offer</option></select><select id="couponTypeInput" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs"><option value="percent">Percentage discount</option><option value="fixed">Fixed amount (₹)</option></select><input id="couponValueInput" required type="number" min="1" step="0.01" placeholder="Discount value (e.g. 10)" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs"/><input id="couponMinimumInput" type="number" min="0" step="1" placeholder="Minimum order value (₹0)" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs"/><select id="couponApplicableProductsInput" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs" aria-label="Coupon applicable products"><option value="all">Applicable to: All Products</option><option value="garments">Garments Only</option><option value="accessories">Accessories Only</option></select><select id="couponMinimumBasisInput" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs" aria-label="Minimum order amount basis"><option value="eligible">Minimum based on eligible products only</option><option value="cart">Minimum based on entire cart</option></select><select id="couponCustomerEligibilityInput" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs" aria-label="Customer eligibility"><option value="all">Customer eligibility: All customers</option><option value="new">New customers only (first order)</option><option value="existing">Existing customers only</option></select><input id="couponMaxUsesInput" type="number" min="1" step="1" placeholder="Total uses (blank = unlimited)" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs"/><input id="couponStartInput" type="date" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs"/><input id="couponExpiryInput" type="date" class="p-2 rounded-lg border bg-white dark:bg-stone-900 text-xs"/><label class="flex items-center gap-2 text-xs"><input id="couponPerCustomerInput" type="checkbox" checked/> One use per customer</label><label class="flex items-center gap-2 text-xs"><input id="couponActiveInput" type="checkbox" checked/> Active</label><button type="submit" class="sm:col-span-2 px-4 py-2.5 rounded-xl bg-obsidian text-white text-xs font-semibold">Save Coupon</button></form><div id="ownerCouponsList" class="space-y-2"><p class="text-xs text-stone-500">Coupons will appear here.</p></div></div></section></div><div class="owner-portal-page hidden" id="ownerPortalPage-notifications"><div class="flex items-center gap-3 mb-5 pb-4 border-b border-stone-200 dark:border-stone-800"><button class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-xs font-semibold hover:bg-stone-200" onclick="showOwnerPortalPage('home')" type="button"><i class="w-4 h-4" data-lucide="arrow-left"></i>Back</button><h4 class="font-serif text-xl font-semibold">Customer Notifications</h4></div><section class="mb-6 rounded-2xl border border-champagne-500/40 bg-alabaster dark:bg-stone-950 p-4">
 <div class="flex items-center justify-between gap-3 mb-3"><div><h4 class="font-semibold text-sm flex items-center gap-2"><i class="w-4 h-4 text-champagne-600" data-lucide="bell-ring"></i> Customer Notifications</h4><p class="text-[11px] text-stone-500">Publish announcements for every registered customer, including future registrations</p></div><button class="px-3 py-2 rounded-lg bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs" onclick="loadOwnerNotifications()" type="button">Refresh</button></div>
 <form class="space-y-3" id="ownerNotificationForm" onsubmit="publishOwnerNotification(event)">
 <input class="w-full px-3 py-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 text-sm" id="ownerNotificationTitle" maxlength="90" placeholder="Notification title" required="" type="text"/>
@@ -2090,18 +2099,13 @@ html.dark #ownerPortalPage-orders article {
                         Save Tutorial Videos
                     </button>
 </div>
-</div><div class="mt-7 pt-6 border-t border-stone-200 dark:border-stone-800 mb-6">
-<h4 class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-2">Product Details Delivery Note</h4>
-<p class="text-xs text-stone-500 mb-3">Change the red note displayed directly below the price on every product details page.</p>
-<textarea id="ownerDeliveryChargeNoteInput" rows="2" maxlength="180" class="w-full px-3 py-2.5 rounded-xl border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-900 text-sm text-obsidian dark:text-stone-100" placeholder="INCLUDE 50 RS DELIVERY CHARGE IN PRICE">INCLUDE 50 RS DELIVERY CHARGE IN PRICE</textarea>
-<div class="flex items-center justify-between gap-3 mt-3"><span id="ownerDeliveryChargeNoteStatus" class="text-[10px] text-stone-500" aria-live="polite"></span><button type="button" onclick="saveDeliveryChargeNote()" class="px-4 py-2 rounded-xl bg-obsidian text-white text-xs font-semibold">Save Delivery Note</button></div>
-</div>
-<div class="mt-7 pt-6 border-t border-stone-200 dark:border-stone-800">
+</div><div class="mt-7 pt-6 border-t border-stone-200 dark:border-stone-800">
 <h4 class="text-xs font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-3">Published Boutique Stock (<span id="ownerStockCount">0</span> items)</h4>
 <div class="owner-stock-grid min-h-[360px] max-h-[60vh] overflow-y-auto pr-2" id="ownerStockList"></div>
 </div></div></div>
 </div>
 <!-- GLAMOUR CART & CHECKOUT: additive storefront feature -->
+<div id="storePausedPopup" class="hidden fixed inset-0 z-[150] bg-obsidian/75 backdrop-blur-sm items-center justify-center p-4"><div class="w-full max-w-md rounded-2xl bg-white dark:bg-stone-900 text-obsidian dark:text-stone-100 border border-amber-300 dark:border-amber-800 p-5 shadow-2xl"><div class="flex items-center gap-2 mb-3"><i class="w-6 h-6 text-amber-600" data-lucide="store"></i><h3 class="font-serif text-xl font-semibold">Online ordering is temporarily paused</h3></div><p id="storePausedPopupMessage" class="text-sm leading-relaxed text-stone-600 dark:text-stone-300">New website orders are temporarily paused.</p><button type="button" onclick="closeStorePausedPopup()" class="w-full mt-5 py-3 rounded-xl bg-obsidian text-white text-sm font-semibold">Continue Browsing</button></div></div>
 <div class="fixed inset-0 z-[80] hidden bg-obsidian/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto" id="cartModal">
 <div class="bg-white dark:bg-stone-900 rounded-3xl border border-champagne-500/50 max-w-2xl w-full p-5 sm:p-7 shadow-2xl my-auto max-h-[94vh] overflow-y-auto">
 <div class="flex items-center justify-between gap-3 mb-5">
@@ -2110,7 +2114,7 @@ html.dark #ownerPortalPage-orders article {
 </div>
 <div class="space-y-3" id="cartItemsList"></div>
 <div class="flex items-center justify-between border-t border-stone-200 dark:border-stone-700 pt-4 mt-4">
-<span class="text-sm font-semibold">Order total</span><strong class="text-xl text-obsidian dark:text-stone-100" id="cartGrandTotal">₹0</strong>
+<span class="text-sm font-semibold">Items subtotal</span><strong class="text-xl text-obsidian dark:text-stone-100" id="cartGrandTotal">₹0</strong>
 </div>
 <div class="hidden mt-6 border-t border-stone-200 dark:border-stone-700 pt-5" id="checkoutFields">
 <h4 class="font-serif text-xl mb-3">Delivery &amp; checkout details</h4>
@@ -2172,7 +2176,7 @@ html.dark #ownerPortalPage-orders article {
         if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
         const firebaseAuth = firebase.auth();
         const glamourDb = firebase.firestore();
-        let glamourCheckoutSettings = { enableUpi: true, enableCod: true, upiId: '', whatsapp: '919475138049', storePickupAddress: '', storePickupHours: '' };
+        let glamourCheckoutSettings = { enableUpi: true, enableCod: true, upiId: '', whatsapp: '919475138049', storePickupAddress: '', storePickupHours: '', storePaused: false, reopeningDate: '' };
         let activeCheckoutCoupon = null;
         let checkoutCouponDocs = [];
         let ownerCouponCache = [];
@@ -2460,6 +2464,119 @@ html.dark #ownerPortalPage-orders article {
             });
         }
 
+        // Global owner-controlled pricing. Database product.price remains the original/base price.
+        const DEFAULT_GLAMOUR_PRICING = { additionalPercentage: 0, deliveryAmount: 0, freeDeliveryThreshold: 2999, bulkDeliveryThresholdQty: 3, bulkDeliveryAmount: 0 };
+        let glamourPricingSettings = { ...DEFAULT_GLAMOUR_PRICING };
+
+        function calculateCustomerProductPrice(basePrice) {
+            const base = Math.max(0, Number(basePrice) || 0);
+            const percentage = Math.max(0, Math.min(500, Number(glamourPricingSettings.additionalPercentage) || 0));
+            return Math.round((base * (1 + percentage / 100)) * 100) / 100;
+        }
+
+        function normalizeProductPricing(product) {
+            const basePrice = Number(product?.basePrice ?? product?.price ?? 0);
+            return { ...product, basePrice, price: calculateCustomerProductPrice(basePrice) };
+        }
+
+        function repriceGlamourCart() {
+            glamourCart = (glamourCart || []).map(item => {
+                const basePrice = Number(item.basePrice ?? item.price ?? 0);
+                return { ...item, basePrice, price: calculateCustomerProductPrice(basePrice) };
+            });
+            try { localStorage.setItem('GLAMOUR_CART_V1', JSON.stringify(glamourCart)); } catch (_) {}
+        }
+
+        function currentDeliveryCharge(subtotalAfterDiscount, deliveryMethod = currentDeliveryMethod()) {
+            if (deliveryMethod === 'Store Pickup') return 0;
+            const threshold = Math.max(0, Number(glamourPricingSettings.freeDeliveryThreshold) || 0);
+            if (threshold > 0 && Number(subtotalAfterDiscount) >= threshold) return 0;
+            const itemCount = (glamourCart || []).reduce((sum, item) => sum + Math.max(1, Number(item.quantity) || 1), 0);
+            const bulkThreshold = Math.max(1, Number(glamourPricingSettings.bulkDeliveryThresholdQty) || 3);
+            if (itemCount > bulkThreshold) {
+                // The higher quantity-based fee REPLACES the normal delivery fee.
+                return Math.max(0, Number(glamourPricingSettings.bulkDeliveryAmount) || 0);
+            }
+            return Math.max(0, Number(glamourPricingSettings.deliveryAmount) || 0);
+        }
+
+        async function loadPricingSettings() {
+            try {
+                const snap = await glamourDb.collection('settings').doc('checkout').get();
+                if (snap.exists) {
+                    const saved = snap.data() || {};
+                    glamourPricingSettings = {
+                        additionalPercentage: Math.max(0, Math.min(500, Number(saved.additionalPercentage) || 0)),
+                        deliveryAmount: Math.max(0, Number(saved.deliveryAmount) || 0),
+                        freeDeliveryThreshold: Math.max(0, Number(saved.freeDeliveryThreshold ?? 2999)),
+                        bulkDeliveryThresholdQty: Math.max(1, Number(saved.bulkDeliveryThresholdQty ?? 3)),
+                        bulkDeliveryAmount: Math.max(0, Number(saved.bulkDeliveryAmount) || 0)
+                    };
+                } else {
+                    glamourPricingSettings = { ...DEFAULT_GLAMOUR_PRICING };
+                }
+            } catch (err) {
+                console.warn('Global pricing settings could not load; using safe defaults.', err);
+                glamourPricingSettings = { ...DEFAULT_GLAMOUR_PRICING };
+            }
+            if (typeof products !== 'undefined' && Array.isArray(products)) {
+                products = products.map(normalizeProductPricing);
+                repriceGlamourCart();
+            }
+            const percentageInput = document.getElementById('ownerAdditionalPercentageInput');
+            const deliveryInput = document.getElementById('ownerDeliveryAmountInput');
+            const thresholdInput = document.getElementById('ownerFreeDeliveryThresholdInput');
+            const bulkQtyInput = document.getElementById('ownerBulkDeliveryThresholdQtyInput');
+            const bulkDeliveryInput = document.getElementById('ownerBulkDeliveryAmountInput');
+            if (percentageInput) percentageInput.value = glamourPricingSettings.additionalPercentage;
+            if (deliveryInput) deliveryInput.value = glamourPricingSettings.deliveryAmount;
+            if (thresholdInput) thresholdInput.value = glamourPricingSettings.freeDeliveryThreshold;
+            if (bulkQtyInput) bulkQtyInput.value = glamourPricingSettings.bulkDeliveryThresholdQty;
+            if (bulkDeliveryInput) bulkDeliveryInput.value = glamourPricingSettings.bulkDeliveryAmount;
+            if (typeof renderCatalog === 'function' && products?.length) {
+                renderTrendingDock(); renderCatalog(); renderOwnerStockList();
+            }
+            if (typeof updateCheckoutPriceSummary === 'function') updateCheckoutPriceSummary();
+        }
+
+        async function savePricingSettings() {
+            if (!isOwnerAccount()) { showToast('Only the verified owner can change global pricing.'); return; }
+            const percentage = Number(document.getElementById('ownerAdditionalPercentageInput')?.value);
+            const delivery = Number(document.getElementById('ownerDeliveryAmountInput')?.value);
+            const threshold = Number(document.getElementById('ownerFreeDeliveryThresholdInput')?.value);
+            const bulkQty = Number(document.getElementById('ownerBulkDeliveryThresholdQtyInput')?.value);
+            const bulkDelivery = Number(document.getElementById('ownerBulkDeliveryAmountInput')?.value);
+            const status = document.getElementById('ownerPricingSettingsStatus');
+            if (![percentage, delivery, threshold, bulkQty, bulkDelivery].every(Number.isFinite) || percentage < 0 || percentage > 500 || delivery < 0 || threshold < 0 || bulkQty < 1 || !Number.isInteger(bulkQty) || bulkDelivery < 0) {
+                if (status) status.textContent = 'Enter valid non-negative amounts. Percentage must be between 0 and 500.';
+                return;
+            }
+            const next = {
+                additionalPercentage: Math.round(percentage * 100) / 100,
+                deliveryAmount: Math.round(delivery * 100) / 100,
+                freeDeliveryThreshold: Math.round(threshold * 100) / 100,
+                bulkDeliveryThresholdQty: bulkQty,
+                bulkDeliveryAmount: Math.round(bulkDelivery * 100) / 100,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                updatedBy: firebaseAuth.currentUser.uid
+            };
+            try {
+                await glamourDb.collection('settings').doc('checkout').set(next, { merge: true });
+                glamourPricingSettings = { ...next };
+                products = products.map(normalizeProductPricing);
+                repriceGlamourCart();
+                saveProductsCache();
+                renderTrendingDock(); renderCatalog(); renderOwnerStockList(); renderGlamourCart();
+                updateCheckoutPriceSummary();
+                if (status) status.textContent = 'Saved. All existing and future product prices will use these settings.';
+                showToast('Global pricing settings saved.');
+            } catch (err) {
+                console.error('Global pricing save failed:', err);
+                if (status) status.textContent = 'Could not save. Check owner-only Firestore write access to settings/checkout.';
+                showToast('Could not save global pricing settings.');
+            }
+        }
+
         window.addEventListener('DOMContentLoaded', async () => {
             const existingOwnerPin = localStorage.getItem(STORAGE_KEYS.OWNER_PIN);
             if (!existingOwnerPin || existingOwnerPin === '1234') {
@@ -2469,8 +2586,10 @@ html.dark #ownerPortalPage-orders article {
             loadPromoPopupSettings();
             showPromoPopupOnEntry();
             loadTutorialVideosFromStorage();
+            await loadPricingSettings();
             await loadProductsFromCloud();
             await initFirebaseCustomerAuth();
+            await loadPricingSettings();
             updateOwnerSubcategoryOptions();
             renderSubcategoryBar();
             renderTrendingDock();
@@ -2860,8 +2979,9 @@ html.dark #ownerPortalPage-orders article {
                 if (error) throw error;
 
                 if (data && data.length > 0) {
-                    products = data.map(row => ({
+                    products = data.map(row => normalizeProductPricing({
                         ...row,
+                        basePrice: Number(row.price),
                         price: Number(row.price),
                         trending: row.trending === undefined || row.trending === null
                             ? (/\[GLAMOUR_TRENDING:true\]/i.test(String(row.description || '')) ? true : (/\[GLAMOUR_TRENDING:false\]/i.test(String(row.description || '')) ? false : undefined))
@@ -2870,7 +2990,7 @@ html.dark #ownerPortalPage-orders article {
                     }));
                     saveProductsCache();
                 } else {
-                    products = [...DEFAULT_PRODUCTS];
+                    products = DEFAULT_PRODUCTS.map(normalizeProductPricing);
                     const { error: seedError } = await supabaseClient
                         .from('products')
                         .upsert(DEFAULT_PRODUCTS);
@@ -2883,9 +3003,9 @@ html.dark #ownerPortalPage-orders article {
                 console.error('Failed to load products from Supabase:', err);
                 try {
                     const cached = localStorage.getItem(STORAGE_KEYS.PRODUCTS_CACHE);
-                    products = cached ? JSON.parse(cached) : [...DEFAULT_PRODUCTS];
+                    products = cached ? JSON.parse(cached).map(normalizeProductPricing) : DEFAULT_PRODUCTS.map(normalizeProductPricing);
                 } catch (_) {
-                    products = [...DEFAULT_PRODUCTS];
+                    products = DEFAULT_PRODUCTS.map(normalizeProductPricing);
                 }
                 showToast('Showing cached/default stock — verify Supabase table & policies if needed.');
             }
@@ -3722,6 +3842,7 @@ html.dark #ownerPortalPage-orders article {
                 renderDeliveryChargeNote();
                 document.getElementById('detailDescription').textContent = getProductDescription(product);
                 document.getElementById('detailDescriptionDisclosure').open = false;
+                updateStorePauseAnnouncement();
                 document.getElementById('detailColour').textContent = getProductColour(product) || 'Not specified';
                 document.getElementById('detailFabric').textContent = getProductMeta(product, 'FABRIC') || 'Not specified';
                 document.getElementById('detailTexture').textContent = getProductMeta(product, 'TEXTURE') || 'Not specified';
@@ -4930,6 +5051,7 @@ html.dark #ownerPortalPage-orders article {
             loadOwnerNotifications();
             loadOwnerOrders();
             loadCheckoutSettings();
+            loadPricingSettings();
             loadDeliveryChargeNoteSettings();
             loadOwnerCoupons();
             if (window.lucide) lucide.createIcons();
@@ -5004,7 +5126,7 @@ html.dark #ownerPortalPage-orders article {
         function getProductMrp(product) {
             const match = (product.description || '').match(/\[GLAMOUR_MRP:([0-9.]+)\]/i);
             const mrp = match ? Number(match[1]) : 0;
-            return mrp > Number(product.price || 0) ? mrp : 0;
+            return mrp > Number(product.basePrice ?? product.price ?? 0) ? mrp : 0;
         }
 
         function toggleCatalogQuickFilter(filter) {
@@ -5212,7 +5334,7 @@ html.dark #ownerPortalPage-orders article {
                 subcategorySelect.add(new Option(product.subcategory, product.subcategory));
             }
             subcategorySelect.value = product.subcategory || '';
-            document.getElementById('prodPrice').value = Number(product.price) || '';
+            document.getElementById('prodPrice').value = Number(product.basePrice ?? product.price) || '';
             document.getElementById('prodMrp').value = getProductMrp(product) || '';
             document.getElementById('prodSizes').value = Array.isArray(product.sizes) ? product.sizes.join(', ') : '';
             syncOwnerSizeDropdownFromValue();
@@ -5410,7 +5532,7 @@ html.dark #ownerPortalPage-orders article {
                         error = retry.error;
                     }
                     if (error) throw error;
-                    const updatedProduct = { ...editingProduct, ...updatePayload, trending: !!isTrending };
+                    const updatedProduct = normalizeProductPricing({ ...editingProduct, ...updatePayload, basePrice: price, trending: !!isTrending });
                     products = products.map(p => String(p.id) === String(editingProductId) ? updatedProduct : p);
                     setProductTrendingFlag(editingProductId, isTrending);
                     showToast(`Updated "${updatedProduct.name}" successfully!`);
@@ -5419,10 +5541,13 @@ html.dark #ownerPortalPage-orders article {
                         id: 'prod-' + Date.now(),
                         sku: 'ATL-' + Math.floor(100 + Math.random() * 900),
                         ...productData,
+                        basePrice: price,
                         image: finalImage || 'https://placehold.co/800x1000/f4f2ed/141413?text=Studio+Garment'
                     };
 
                     let insertPayload = { ...newProduct };
+                    // basePrice is a browser-only value; Supabase continues storing the original price column.
+                    delete insertPayload.basePrice;
                     let { error } = await supabaseClient.from('products').insert([insertPayload]);
                     if (error && /trending|column|schema cache/i.test(error.message || '')) {
                         delete insertPayload.trending;
@@ -5431,7 +5556,7 @@ html.dark #ownerPortalPage-orders article {
                     }
                     if (error) throw error;
 
-                    products.unshift({ ...newProduct, trending: !!isTrending });
+                    products.unshift(normalizeProductPricing({ ...newProduct, trending: !!isTrending }));
                     setProductTrendingFlag(newProduct.id, isTrending);
                     showToast(`Published "${newProduct.name}" worldwide!`);
                 }
@@ -5481,7 +5606,8 @@ html.dark #ownerPortalPage-orders article {
 
                 if (error) throw error;
 
-                await loadProductsFromCloud();
+                await loadPricingSettings();
+            await loadProductsFromCloud();
                 renderTrendingDock();
                 renderCatalog();
                 renderOwnerStockList();
@@ -5551,7 +5677,7 @@ html.dark #ownerPortalPage-orders article {
             const key = `${product.id}::${size}`;
             const existing = glamourCart.find(item => item.key === key);
             if (existing) existing.quantity += quantity;
-            else glamourCart.push({ key, productId: product.id, name: product.name, category: product.category || '', sku: product.sku, price: Number(product.price), image: product.image, size, colour: getProductColour(product), texture: getProductMeta(product, 'TEXTURE'), fabric: getProductMeta(product, 'FABRIC'), fit: getProductMeta(product, 'FIT'), quantity });
+            else glamourCart.push({ key, productId: product.id, name: product.name, category: product.category || '', sku: product.sku, basePrice: Number(product.basePrice ?? product.price), price: calculateCustomerProductPrice(product.basePrice ?? product.price), image: product.image, size, colour: getProductColour(product), texture: getProductMeta(product, 'TEXTURE'), fabric: getProductMeta(product, 'FABRIC'), fit: getProductMeta(product, 'FIT'), quantity });
             persistGlamourCart();
             showToast(`${product.name} added to your cart.`);
         }
@@ -5586,6 +5712,7 @@ html.dark #ownerPortalPage-orders article {
         }
 
         function renderGlamourCart() {
+            repriceGlamourCart();
             const list = document.getElementById('cartItemsList');
             const total = glamourCart.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity), 0);
             document.getElementById('cartGrandTotal').textContent = formatINR(total);
@@ -5622,6 +5749,7 @@ html.dark #ownerPortalPage-orders article {
         }
 
         function beginGlamourCheckout() {
+            if (glamourCheckoutSettings.storePaused) { showStorePausedPopup(); return; }
             if (!glamourCart.length) { showToast('Your cart is empty.'); return; }
             if (!currentCustomer || !firebaseAuth.currentUser) {
                 closeModal('cartModal');
@@ -5700,8 +5828,10 @@ html.dark #ownerPortalPage-orders article {
             currentCheckoutSubtotal=cartSubtotal();
             const eligible=activeCheckoutCoupon?couponEligibleSubtotal(activeCheckoutCoupon):currentCheckoutSubtotal;
             const discount=activeCheckoutCoupon?couponDiscount(activeCheckoutCoupon,eligible):0;
+            const afterDiscount=Math.max(0,currentCheckoutSubtotal-discount);
+            const delivery=currentDeliveryCharge(afterDiscount);
             const set=(id,val)=>{const e=document.getElementById(id);if(e)e.textContent=formatINR(val);};
-            set('checkoutSubtotal',currentCheckoutSubtotal);set('checkoutGarmentsSubtotal',cartCategorySubtotal('Garments'));set('checkoutAccessoriesSubtotal',cartCategorySubtotal('Accessories'));set('checkoutDiscount',discount);set('checkoutPayable',Math.max(0,currentCheckoutSubtotal-discount));
+            set('checkoutSubtotal',currentCheckoutSubtotal);set('checkoutGarmentsSubtotal',cartCategorySubtotal('Garments'));set('checkoutAccessoriesSubtotal',cartCategorySubtotal('Accessories'));set('checkoutDiscount',discount);set('checkoutDeliveryCharge',delivery>0?formatINR(delivery):(currentDeliveryMethod()==='Store Pickup'?'Not applicable — Store Pickup':'Free'));set('checkoutPayable',afterDiscount+delivery);
             const eligibleRow=document.getElementById('checkoutEligibleRow'); if(eligibleRow)eligibleRow.classList.toggle('hidden',!activeCheckoutCoupon || couponScope(activeCheckoutCoupon)==='all');
             const eligibleLabel=document.getElementById('checkoutEligibleLabel'); if(eligibleLabel)eligibleLabel.textContent='Coupon applies to '+couponScopeLabel(activeCheckoutCoupon||{}).toLowerCase();
             set('checkoutEligibleSubtotal',eligible);
@@ -5748,10 +5878,11 @@ html.dark #ownerPortalPage-orders article {
         async function toggleOwnerCoupon(id){if(!isOwnerAccount())return;const c=ownerCouponCache.find(x=>x.id===id);if(!c)return;try{await glamourDb.collection('coupons').doc(id).update({active:c.active===false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});loadOwnerCoupons();}catch(e){showToast('Could not update coupon.');}}
         async function deleteOwnerCoupon(id){if(!isOwnerAccount()||!confirm('Delete this coupon permanently?'))return;try{await glamourDb.collection('coupons').doc(id).delete();showToast('Coupon deleted.');loadOwnerCoupons();}catch(e){showToast('Could not delete coupon.');}}
         async function reserveCouponForOrder(tx, coupon, user, orderRef, items) { if(!coupon)return null; const ref=glamourDb.collection('coupons').doc(coupon.id); const usageRef=glamourDb.collection('couponRedemptions').doc(coupon.id+'_'+user.uid); const [fresh,used,priorOrders]=await Promise.all([tx.get(ref),tx.get(usageRef),tx.get(glamourDb.collection('orders').where('customerUid','==',user.uid).limit(1))]); if(!fresh.exists)throw new Error('Coupon no longer exists.'); const d={id:fresh.id,...fresh.data()}; const eligible=couponEligibleSubtotal(d,items); const minimumBase=couponMinimumSubtotal(d,items); const eligibility=couponCustomerEligibility(d); if(!couponDateValid(d))throw new Error('Coupon expired or inactive.'); if(eligibility==='new'&&!priorOrders.empty)throw new Error('This coupon is only for new customers placing their first order.'); if(eligibility==='existing'&&priorOrders.empty)throw new Error('This coupon is available only to existing customers who have placed an order before.'); if(eligible<=0)throw new Error('This coupon applies only to '+couponScopeLabel(d).toLowerCase()+'.'); if(minimumBase<Number(d.minimumOrder||0))throw new Error('Minimum order value not met for '+(couponMinimumBasis(d)==='eligible'?'eligible products':'entire cart')+'.'); if(Number(d.maxUses||0)>0 && Number(d.usedCount||0)>=Number(d.maxUses))throw new Error('Coupon usage limit reached.'); if(Number(d.perCustomerLimit||0)>0&&used.exists)throw new Error('You have already used this coupon.'); tx.update(ref,{usedCount:firebase.firestore.FieldValue.increment(1)});tx.set(usageRef,{couponId:coupon.id,customerUid:user.uid,orderId:orderRef.id,createdAt:firebase.firestore.FieldValue.serverTimestamp()});return {coupon:d,eligibleSubtotal:eligible,discount:couponDiscount(d,eligible)}; }
-        function downloadCustomerBill(orderId) { const order=(window.__glamourCustomerOrders||[]).find(o=>o.id===orderId); const user=firebaseAuth.currentUser; if(!order||!user||order.customerUid!==user.uid){showToast('Bill is available only to the order owner.');return;} const rows=(order.items||[]).map(i=>`<tr><td>${escapeHtml(i.name||'Product')}<br><small>Size: ${escapeHtml(i.size||'-')} · Colour: ${escapeHtml(i.colour||'-')} · Texture: ${escapeHtml(i.texture||i.fabric||'-')}</small></td><td>${Math.max(1,Number(i.quantity)||1)}</td><td>${formatINR(i.price)}</td><td>${formatINR(Number(i.price||0)*Math.max(1,Number(i.quantity)||1))}</td></tr>`).join(''); const subtotal=Number(order.subtotalAmount||order.totalAmount||0), discount=Number(order.discountAmount||0), total=Number(order.totalAmount||0); const w=window.open('','_blank'); if(!w){showToast('Allow pop-ups to download your bill.');return;} w.document.write(`<!doctype html><html><head><title>GLAMOUR STYLISH COLLECTION Bill ${escapeHtml(order.id)}</title><style>body{font:14px Arial,sans-serif;color:#222;padding:32px;max-width:760px;margin:auto}h1{letter-spacing:3px}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{border-bottom:1px solid #ddd;padding:10px;text-align:left}.right{text-align:right}.muted{color:#666;font-size:12px}.total{font-size:20px;font-weight:bold}@media print{button{display:none}}</style></head><body><h1>GLAMOUR STYLISH COLLECTION</h1><p class="muted">NON-GST RETAIL INVOICE</p><hr><p><b>Invoice / Order ID:</b> ${escapeHtml(order.id)}<br><b>Date:</b> ${escapeHtml(orderDateText(order.createdAt))}<br><b>Customer:</b> ${escapeHtml(order.customerName||'')}<br><b>Phone:</b> ${escapeHtml(order.phone||'')}<br><b>Address:</b> ${escapeHtml([order.address,order.city,order.pinCode].filter(Boolean).join(', '))}</p><table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table><p class="right">Product subtotal: ${formatINR(subtotal)}<br>Coupon (${escapeHtml(order.couponCode||'None')}${order.couponCode?' · '+escapeHtml(couponScopeLabel({applicableProducts:order.couponApplicableProducts})):''}): −${formatINR(discount)}<br>Delivery charge: ${Number(order.deliveryCharge||0)>0?formatINR(order.deliveryCharge):'Included in item prices'}</p><p class="right total">Total: ${formatINR(total)}</p><p>Payment: ${escapeHtml(order.paymentMethod||'-')} · ${escapeHtml(order.paymentStatus||'-')}</p><p class="muted">Thank you for shopping with GLAMOUR STYLISH COLLECTION.</p><button onclick="window.print()">Print / Save as PDF</button><script>setTimeout(()=>window.print(),400)<\/script></body></html>`);w.document.close(); }
+        function downloadCustomerBill(orderId) { const order=(window.__glamourCustomerOrders||[]).find(o=>o.id===orderId); const user=firebaseAuth.currentUser; if(!order||!user||order.customerUid!==user.uid){showToast('Bill is available only to the order owner.');return;} const rows=(order.items||[]).map(i=>`<tr><td>${escapeHtml(i.name||'Product')}<br><small>Size: ${escapeHtml(i.size||'-')} · Colour: ${escapeHtml(i.colour||'-')} · Texture: ${escapeHtml(i.texture||i.fabric||'-')}</small></td><td>${Math.max(1,Number(i.quantity)||1)}</td><td>${formatINR(i.price)}</td><td>${formatINR(Number(i.price||0)*Math.max(1,Number(i.quantity)||1))}</td></tr>`).join(''); const subtotal=Number(order.subtotalAmount||order.totalAmount||0), discount=Number(order.discountAmount||0), total=Number(order.totalAmount||0); const w=window.open('','_blank'); if(!w){showToast('Allow pop-ups to download your bill.');return;} w.document.write(`<!doctype html><html><head><title>GLAMOUR STYLISH COLLECTION Bill ${escapeHtml(order.id)}</title><style>body{font:14px Arial,sans-serif;color:#222;padding:32px;max-width:760px;margin:auto}h1{letter-spacing:3px}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{border-bottom:1px solid #ddd;padding:10px;text-align:left}.right{text-align:right}.muted{color:#666;font-size:12px}.total{font-size:20px;font-weight:bold}@media print{button{display:none}}</style></head><body><h1>GLAMOUR STYLISH COLLECTION</h1><p class="muted">NON-GST RETAIL INVOICE</p><hr><p><b>Invoice / Order ID:</b> ${escapeHtml(order.id)}<br><b>Date:</b> ${escapeHtml(orderDateText(order.createdAt))}<br><b>Customer:</b> ${escapeHtml(order.customerName||'')}<br><b>Phone:</b> ${escapeHtml(order.phone||'')}<br><b>Address:</b> ${escapeHtml([order.address,order.city,order.pinCode].filter(Boolean).join(', '))}</p><table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table><p class="right">Product subtotal: ${formatINR(subtotal)}<br>Coupon (${escapeHtml(order.couponCode||'None')}${order.couponCode?' · '+escapeHtml(couponScopeLabel({applicableProducts:order.couponApplicableProducts})):''}): −${formatINR(discount)}<br>Delivery charge: ${Number(order.deliveryCharge||0)>0?formatINR(order.deliveryCharge):(order.deliveryMethod==='Store Pickup'?'Not applicable — Store Pickup':'Free')}</p><p class="right total">Total: ${formatINR(total)}</p><p>Payment: ${escapeHtml(order.paymentMethod||'-')} · ${escapeHtml(order.paymentStatus||'-')}</p><p class="muted">Thank you for shopping with GLAMOUR STYLISH COLLECTION.</p><button onclick="window.print()">Print / Save as PDF</button><script>setTimeout(()=>window.print(),400)<\/script></body></html>`);w.document.close(); }
 
         async function submitGlamourOrder(event) {
             event.preventDefault();
+            if (glamourCheckoutSettings.storePaused) { showStorePausedPopup(); return; }
             const button = document.getElementById('placeOrderBtn');
             const error = document.getElementById('checkoutError');
             const showError = (message) => {
@@ -5817,7 +5948,9 @@ html.dark #ownerPortalPage-orders article {
                 return;
             }
             let discount = activeCheckoutCoupon ? couponDiscount(activeCheckoutCoupon, couponEligibleAmount) : 0;
-            let total = Math.max(0, subtotal - discount);
+            const afterDiscount = Math.max(0, subtotal - discount);
+            const deliveryCharge = currentDeliveryCharge(afterDiscount, deliveryMethod);
+            let total = afterDiscount + deliveryCharge;
             if (!Number.isFinite(total) || total <= 0) {
                 showError('Your order total is invalid. Please refresh your cart and try again.');
                 return;
@@ -5851,8 +5984,9 @@ html.dark #ownerPortalPage-orders article {
                 couponDiscountType: activeCheckoutCoupon ? activeCheckoutCoupon.discountType : '',
                 couponDiscountValue: activeCheckoutCoupon ? Number(activeCheckoutCoupon.discountValue || 0) : 0,
                 discountAmount: discount,
-                deliveryCharge: 0,
-                deliveryChargeNote: 'Included in item prices',
+                deliveryCharge,
+                deliveryChargeNote: deliveryCharge > 0 ? 'Delivery charged once per order' : (deliveryMethod === 'Store Pickup' ? 'Store Pickup' : 'Free delivery'),
+                freeDeliveryThreshold: Number(glamourPricingSettings.freeDeliveryThreshold) || 0,
                 totalAmount: total,
                 currency: 'INR',
                 createdAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -5876,8 +6010,10 @@ html.dark #ownerPortalPage-orders article {
                     const result = await response.json().catch(() => ({}));
                     if (!response.ok || !result.success) throw new Error(result.error || 'Secure coupon verification failed.');
                     discount = Number(result.discount || 0);
-                    total = Number(result.totalAmount || Math.max(0, subtotal - discount));
+                    total = Math.max(0, subtotal - discount) + deliveryCharge;
                     order.discountAmount = discount;
+                    order.deliveryCharge = deliveryCharge;
+                    order.deliveryChargeNote = deliveryCharge > 0 ? 'Delivery charged once per order' : (deliveryMethod === 'Store Pickup' ? 'Store Pickup' : 'Free delivery');
                     order.totalAmount = total;
                 } else { await ref.set(order); }
 
@@ -5912,6 +6048,71 @@ html.dark #ownerPortalPage-orders article {
             }
         }
 
+        function updateStorePauseAnnouncement() {
+            const banner = document.getElementById('storePauseAnnouncement');
+            const dateText = document.getElementById('storePauseReopeningText');
+            const paused = !!glamourCheckoutSettings.storePaused;
+            if (banner) banner.classList.toggle('hidden', !paused);
+            if (dateText) {
+                const value = glamourCheckoutSettings.reopeningDate;
+                if (paused && value) {
+                    const d = new Date(value + 'T00:00:00');
+                    dateText.textContent = 'Currently expected to reopen: ' + d.toLocaleDateString(undefined, {day:'numeric', month:'long', year:'numeric'}) + ' (subject to confirmation).';
+                } else if (paused) dateText.textContent = 'Reopening date has not been announced yet.';
+                else dateText.textContent = '';
+            }
+            const enquiry = document.getElementById('pausedProductWhatsappBtn');
+            if (enquiry) enquiry.classList.toggle('hidden', !paused);
+            const buyButton = document.querySelector('#productDetailView button[onclick="buySelectedProductNow()"]');
+            if (buyButton) buyButton.classList.toggle('hidden', paused);
+        }
+
+        function showStorePausedPopup() {
+            const date = glamourCheckoutSettings.reopeningDate;
+            let message = 'New website orders are temporarily paused. You can still browse and add products to your cart. If you really want a product, open its product page and tap Enquire on WhatsApp.';
+            if (date) {
+                const d = new Date(date + 'T00:00:00');
+                message += '\n\nExpected reopening: ' + d.toLocaleDateString(undefined, {day:'numeric', month:'long', year:'numeric'}) + '. This is an estimate, not an automatic reopening.';
+            }
+            const modal = document.getElementById('storePausedPopup');
+            const msg = document.getElementById('storePausedPopupMessage');
+            if (modal && msg) { msg.textContent = message; modal.classList.remove('hidden'); modal.classList.add('flex'); }
+            else window.alert(message);
+        }
+
+        function closeStorePausedPopup() {
+            const modal = document.getElementById('storePausedPopup');
+            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        }
+
+        function contactAboutSelectedProductOnWhatsApp() {
+            if (!selectedProduct) return;
+            const number = String(glamourCheckoutSettings.whatsapp || '919475138049').replace(/[^0-9]/g, '');
+            if (!number) { showToast('WhatsApp contact number is not configured.'); return; }
+            const productUrl = window.location.href.split('#')[0];
+            const message = `Hello GLAMOUR STYLE COLLECTION, I am interested in this product while online orders are temporarily paused.\nProduct: ${selectedProduct.name || 'Product'}\nSKU: ${selectedProduct.sku || '-'}\nPrice: ${formatINR(selectedProduct.price)}\nSelected size: ${selectedSize || 'Not selected'}\nProduct page: ${productUrl}`;
+            window.open('https://wa.me/' + number + '?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
+        }
+
+        async function saveStorePauseSettings() {
+            if (!isOwnerAccount()) { showToast('Only the verified owner can change store status.'); return; }
+            const paused = !!document.getElementById('ownerStorePausedInput')?.checked;
+            const reopeningDate = document.getElementById('ownerStoreReopeningDateInput')?.value || '';
+            try {
+                const update = { storePaused: paused, reopeningDate, updatedAt: firebase.firestore.FieldValue.serverTimestamp(), updatedBy: firebaseAuth.currentUser.uid };
+                await glamourDb.collection('settings').doc('checkout').set(update, { merge: true });
+                glamourCheckoutSettings = { ...glamourCheckoutSettings, ...update };
+                updateStorePauseAnnouncement();
+                const status = document.getElementById('ownerStorePauseStatus');
+                if (status) status.textContent = paused ? 'Store paused. Customers can browse and enquire on WhatsApp.' : 'Store is open. Website ordering is enabled.';
+                showToast(paused ? 'New website orders paused.' : 'Website ordering reopened.');
+            } catch (err) {
+                console.error('Store pause settings save failed', err);
+                const status = document.getElementById('ownerStorePauseStatus');
+                if (status) status.textContent = 'Could not save. Check owner-only write access to settings/checkout.';
+            }
+        }
+
         async function loadCheckoutSettings() {
             try {
                 const snap = await glamourDb.collection('settings').doc('checkout').get();
@@ -5925,7 +6126,12 @@ html.dark #ownerPortalPage-orders article {
                 document.getElementById('ownerOrderWhatsapp').value = glamourCheckoutSettings.whatsapp || '919475138049';
                 document.getElementById('ownerStorePickupAddress').value = glamourCheckoutSettings.storePickupAddress || '';
                 document.getElementById('ownerStorePickupHours').value = glamourCheckoutSettings.storePickupHours || '';
+                const pausedInput = document.getElementById('ownerStorePausedInput');
+                const reopeningInput = document.getElementById('ownerStoreReopeningDateInput');
+                if (pausedInput) pausedInput.checked = !!glamourCheckoutSettings.storePaused;
+                if (reopeningInput) reopeningInput.value = glamourCheckoutSettings.reopeningDate || '';
             }
+            updateStorePauseAnnouncement();
             renderCheckoutPaymentOptionsIfOpen();
         }
 
@@ -6017,6 +6223,7 @@ html.dark #ownerPortalPage-orders article {
             if (page === 'checkout') {
                 // Reload saved coupons whenever the owner opens Coupon Code Manager.
                 loadOwnerCoupons();
+                loadPricingSettings();
             }
             if (page === 'products') {
                 const noteInput = document.getElementById('ownerDeliveryChargeNoteInput');
@@ -6072,7 +6279,7 @@ html.dark #ownerPortalPage-orders article {
                 const trackingUrl = o.trackingUrl || o.trackingURL || '';
                 const isPickup = o.deliveryMethod === 'Store Pickup';
                 const deliveryId = 'delivery_' + o.id;
-                return `<article class="rounded-2xl border border-champagne-500/30 bg-white dark:bg-stone-900 shadow-sm overflow-hidden"><div class="p-4 sm:p-5"><div class="flex flex-wrap items-start justify-between gap-3"><div><p class="text-[10px] uppercase tracking-wider text-stone-500">Order ID</p><h3 class="font-semibold text-sm">#${escapeHtml(o.id.toUpperCase())}</h3><p class="text-[10px] text-stone-500 mt-1">${escapeHtml(orderDateText(o.createdAt))}</p></div><div class="text-right"><span class="order-status-pill">${escapeHtml(status)}</span><p class="font-semibold mt-2">${formatINR(Number(o.totalAmount)||0)}</p></div></div><div class="border-t border-stone-100 dark:border-stone-800 my-3"></div><div class="space-y-1">${itemRows}</div><div class="mt-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3 space-y-1 text-xs"><div class="flex justify-between gap-3"><span class="text-stone-500">Product subtotal</span><strong>${formatINR(orderSubtotal)}</strong></div><div class="flex justify-between gap-3 text-[10px]"><span class="text-stone-500">Garments subtotal</span><span>${formatINR(orderGarmentsSubtotal)}</span></div><div class="flex justify-between gap-3 text-[10px]"><span class="text-stone-500">Accessories subtotal</span><span>${formatINR(orderAccessoriesSubtotal)}</span></div><div class="flex justify-between gap-3"><span class="text-stone-500">${couponSummary}</span><strong class="text-emerald-700 dark:text-emerald-400">−${formatINR(orderDiscount)}</strong></div>${o.couponCode && Number(o.couponEligibleSubtotal||0)>0 ? `<div class="flex justify-between gap-3 text-[10px]"><span class="text-stone-500">Eligible products for discount</span><span>${formatINR(o.couponEligibleSubtotal)}</span></div><div class="flex justify-between gap-3 text-[10px]"><span class="text-stone-500">Minimum order checked against</span><span>${o.couponMinimumOrderBasis==='eligible'?'Eligible products only':'Entire cart'} · ${formatINR(o.couponMinimumOrder||0)}</span></div>` : ''}<div class="flex justify-between gap-3"><span class="text-stone-500">Delivery charge</span><strong>${Number(o.deliveryCharge||0)>0?formatINR(o.deliveryCharge):'Included in item prices'}</strong></div><div class="flex justify-between gap-3 border-t border-stone-200 dark:border-stone-700 pt-2 text-sm"><strong>Total payable</strong><strong>${formatINR(Number(o.totalAmount)||0)}</strong></div></div><div class="mt-3 grid sm:grid-cols-2 gap-3 text-[11px]"><div><p class="font-semibold text-stone-600 dark:text-stone-300 mb-1">Delivery Address</p><p class="text-stone-500">${isPickup ? 'Store Pickup · ' + escapeHtml(o.address || glamourCheckoutSettings.storePickupAddress || 'Store address will be confirmed') : escapeHtml(o.address || '') + ', ' + escapeHtml(o.city || '') + ' – ' + escapeHtml(o.pinCode || '')}</p><p class="text-stone-500">${escapeHtml(o.phone || '')}</p></div><div><p class="font-semibold text-stone-600 dark:text-stone-300 mb-1">Payment</p><p class="text-stone-500">${escapeHtml(o.paymentMethod || '-')} · ${escapeHtml(o.paymentStatus || '-')}</p><p class="text-stone-500">Delivery: ${escapeHtml(o.deliveryStatus || status)}</p></div></div><div class="flex flex-wrap gap-2 mt-4"><button type="button" onclick="toggleMyOrderDelivery('${o.id}')" class="px-3 py-2 rounded-xl border border-champagne-500/50 bg-champagne-50 dark:bg-stone-800 text-obsidian dark:text-champagne-200 text-xs font-semibold">Delivery Details</button><button type="button" onclick="downloadCustomerBill('${o.id}')" class="px-3 py-2 rounded-xl border border-sky-300 text-sky-800 dark:text-sky-300 text-xs font-semibold">Download Bill</button>${isReturnEligible(o) ? `<button type="button" onclick="openReturnRequest('${o.id}')" class="px-3 py-2 rounded-xl border border-emerald-300 text-emerald-800 dark:text-emerald-300 dark:border-emerald-800 text-xs font-semibold">Product Return</button>` : (status === 'Delivered' ? `<span class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-[10px] text-stone-500">7-day return period ended</span>` : '')}${canCancel ? `<button type="button" onclick="cancelMyOrder('${o.id}')" class="px-3 py-2 rounded-xl border border-red-200 text-red-700 dark:text-red-300 dark:border-red-900 text-xs font-semibold">Cancel Order</button>` : `<span class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-[10px] text-stone-500">Cancellation unavailable after owner confirmation</span>`}</div><div id="${deliveryId}" class="hidden mt-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3 text-xs space-y-1"><p><strong>Delivery method:</strong> ${escapeHtml(o.deliveryMethod || 'Home Delivery')}</p>${isPickup ? `<p><strong>Pickup status:</strong> ${escapeHtml(o.pickupStatus || o.orderStatus || 'Awaiting confirmation')}</p><p><strong>Store:</strong> ${escapeHtml(o.address || glamourCheckoutSettings.storePickupAddress || 'Address will be confirmed by the store')}</p>${glamourCheckoutSettings.storePickupHours ? `<p><strong>Pickup hours:</strong> ${escapeHtml(glamourCheckoutSettings.storePickupHours)}</p>` : ''}${o.pickupNote ? `<p><strong>Owner note:</strong> ${escapeHtml(o.pickupNote)}</p>` : ''}` : `<p><strong>Courier:</strong> ${escapeHtml(o.shippingPartner || 'Not assigned yet')}</p><p><strong>Tracking number:</strong> ${escapeHtml(o.trackingNumber || 'Not available yet')}</p><p><strong>Delivery status:</strong> ${escapeHtml(o.deliveryStatus || status)}</p>${o.estimatedDelivery ? `<p><strong>Estimated delivery:</strong> ${escapeHtml(o.estimatedDelivery)}</p>` : ''}${trackingUrl ? `<a class="inline-block mt-2 text-champagne-600 underline font-semibold" href="${escapeHtml(trackingUrl)}" target="_blank" rel="noopener noreferrer">Track shipment with courier</a>` : '<p class="text-stone-500 mt-1">Courier tracking link will appear here when the owner adds it.</p>'}`}${!isPickup ? '' : ''}</div></div></article>`;
+                return `<article class="rounded-2xl border border-champagne-500/30 bg-white dark:bg-stone-900 shadow-sm overflow-hidden"><div class="p-4 sm:p-5"><div class="flex flex-wrap items-start justify-between gap-3"><div><p class="text-[10px] uppercase tracking-wider text-stone-500">Order ID</p><h3 class="font-semibold text-sm">#${escapeHtml(o.id.toUpperCase())}</h3><p class="text-[10px] text-stone-500 mt-1">${escapeHtml(orderDateText(o.createdAt))}</p></div><div class="text-right"><span class="order-status-pill">${escapeHtml(status)}</span><p class="font-semibold mt-2">${formatINR(Number(o.totalAmount)||0)}</p></div></div><div class="border-t border-stone-100 dark:border-stone-800 my-3"></div><div class="space-y-1">${itemRows}</div><div class="mt-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3 space-y-1 text-xs"><div class="flex justify-between gap-3"><span class="text-stone-500">Product subtotal</span><strong>${formatINR(orderSubtotal)}</strong></div><div class="flex justify-between gap-3 text-[10px]"><span class="text-stone-500">Garments subtotal</span><span>${formatINR(orderGarmentsSubtotal)}</span></div><div class="flex justify-between gap-3 text-[10px]"><span class="text-stone-500">Accessories subtotal</span><span>${formatINR(orderAccessoriesSubtotal)}</span></div><div class="flex justify-between gap-3"><span class="text-stone-500">${couponSummary}</span><strong class="text-emerald-700 dark:text-emerald-400">−${formatINR(orderDiscount)}</strong></div>${o.couponCode && Number(o.couponEligibleSubtotal||0)>0 ? `<div class="flex justify-between gap-3 text-[10px]"><span class="text-stone-500">Eligible products for discount</span><span>${formatINR(o.couponEligibleSubtotal)}</span></div><div class="flex justify-between gap-3 text-[10px]"><span class="text-stone-500">Minimum order checked against</span><span>${o.couponMinimumOrderBasis==='eligible'?'Eligible products only':'Entire cart'} · ${formatINR(o.couponMinimumOrder||0)}</span></div>` : ''}<div class="flex justify-between gap-3"><span class="text-stone-500">Delivery charge</span><strong>${Number(o.deliveryCharge||0)>0?formatINR(o.deliveryCharge):(o.deliveryMethod==='Store Pickup'?'Not applicable — Store Pickup':'Free')}</strong></div><div class="flex justify-between gap-3 border-t border-stone-200 dark:border-stone-700 pt-2 text-sm"><strong>Total payable</strong><strong>${formatINR(Number(o.totalAmount)||0)}</strong></div></div><div class="mt-3 grid sm:grid-cols-2 gap-3 text-[11px]"><div><p class="font-semibold text-stone-600 dark:text-stone-300 mb-1">Delivery Address</p><p class="text-stone-500">${isPickup ? 'Store Pickup · ' + escapeHtml(o.address || glamourCheckoutSettings.storePickupAddress || 'Store address will be confirmed') : escapeHtml(o.address || '') + ', ' + escapeHtml(o.city || '') + ' – ' + escapeHtml(o.pinCode || '')}</p><p class="text-stone-500">${escapeHtml(o.phone || '')}</p></div><div><p class="font-semibold text-stone-600 dark:text-stone-300 mb-1">Payment</p><p class="text-stone-500">${escapeHtml(o.paymentMethod || '-')} · ${escapeHtml(o.paymentStatus || '-')}</p><p class="text-stone-500">Delivery: ${escapeHtml(o.deliveryStatus || status)}</p></div></div><div class="flex flex-wrap gap-2 mt-4"><button type="button" onclick="toggleMyOrderDelivery('${o.id}')" class="px-3 py-2 rounded-xl border border-champagne-500/50 bg-champagne-50 dark:bg-stone-800 text-obsidian dark:text-champagne-200 text-xs font-semibold">Delivery Details</button><button type="button" onclick="downloadCustomerBill('${o.id}')" class="px-3 py-2 rounded-xl border border-sky-300 text-sky-800 dark:text-sky-300 text-xs font-semibold">Download Bill</button>${isReturnEligible(o) ? `<button type="button" onclick="openReturnRequest('${o.id}')" class="px-3 py-2 rounded-xl border border-emerald-300 text-emerald-800 dark:text-emerald-300 dark:border-emerald-800 text-xs font-semibold">Product Return</button>` : (status === 'Delivered' ? `<span class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-[10px] text-stone-500">7-day return period ended</span>` : '')}${canCancel ? `<button type="button" onclick="cancelMyOrder('${o.id}')" class="px-3 py-2 rounded-xl border border-red-200 text-red-700 dark:text-red-300 dark:border-red-900 text-xs font-semibold">Cancel Order</button>` : `<span class="px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 text-[10px] text-stone-500">Cancellation unavailable after owner confirmation</span>`}</div><div id="${deliveryId}" class="hidden mt-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 p-3 text-xs space-y-1"><p><strong>Delivery method:</strong> ${escapeHtml(o.deliveryMethod || 'Home Delivery')}</p>${isPickup ? `<p><strong>Pickup status:</strong> ${escapeHtml(o.pickupStatus || o.orderStatus || 'Awaiting confirmation')}</p><p><strong>Store:</strong> ${escapeHtml(o.address || glamourCheckoutSettings.storePickupAddress || 'Address will be confirmed by the store')}</p>${glamourCheckoutSettings.storePickupHours ? `<p><strong>Pickup hours:</strong> ${escapeHtml(glamourCheckoutSettings.storePickupHours)}</p>` : ''}${o.pickupNote ? `<p><strong>Owner note:</strong> ${escapeHtml(o.pickupNote)}</p>` : ''}` : `<p><strong>Courier:</strong> ${escapeHtml(o.shippingPartner || 'Not assigned yet')}</p><p><strong>Tracking number:</strong> ${escapeHtml(o.trackingNumber || 'Not available yet')}</p><p><strong>Delivery status:</strong> ${escapeHtml(o.deliveryStatus || status)}</p>${o.estimatedDelivery ? `<p><strong>Estimated delivery:</strong> ${escapeHtml(o.estimatedDelivery)}</p>` : ''}${trackingUrl ? `<a class="inline-block mt-2 text-champagne-600 underline font-semibold" href="${escapeHtml(trackingUrl)}" target="_blank" rel="noopener noreferrer">Track shipment with courier</a>` : '<p class="text-stone-500 mt-1">Courier tracking link will appear here when the owner adds it.</p>'}`}${!isPickup ? '' : ''}</div></div></article>`;
             }).join('');
         }
         let activeReturnOrder = null;
