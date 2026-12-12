@@ -3767,6 +3767,9 @@ html.dark #ownerPortalPage-orders article {
         }
 
         let productOpenTimer = null;
+        // Remember the catalogue position so closing product details returns customers to the same items.
+        let productDetailReturnScrollX = 0;
+        let productDetailReturnScrollY = 0;
 
         function resetToCatalog(e) {
             if (e) e.preventDefault();
@@ -3810,6 +3813,13 @@ html.dark #ownerPortalPage-orders article {
         function openProductDetail(productId) {
             const product = products.find(p => String(p.id) === String(productId));
             if (!product) return;
+
+            // Capture the listing position only when entering product details from another view.
+            const existingDetailView = document.getElementById('productDetailView');
+            if (!existingDetailView || existingDetailView.classList.contains('hidden')) {
+                productDetailReturnScrollX = window.scrollX || window.pageXOffset || 0;
+                productDetailReturnScrollY = window.scrollY || window.pageYOffset || 0;
+            }
 
             // Open product details immediately; no artificial loading delay.
             if (productOpenTimer) {
@@ -3884,7 +3894,8 @@ html.dark #ownerPortalPage-orders article {
             document.body.classList.remove('product-detail-mode');
             document.getElementById('productDetailView').classList.add('hidden');
             document.getElementById('heroBanner')?.classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            // Restore the exact previous catalogue position instead of jumping to the page top.
+            window.scrollTo({ left: productDetailReturnScrollX, top: productDetailReturnScrollY, behavior: 'auto' });
         }
 
         function goToBoutiqueHome() {
