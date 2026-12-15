@@ -954,6 +954,22 @@ html.dark #ownerPortalPage-orders article {
     }
 }
 
+
+        /* Try On photo button: premium gold scan-sweep with a soft radar pulse */
+        @keyframes tryOnRadarPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 7px 18px rgba(0,0,0,.28), 0 0 0 0 rgba(245,190,75,.42); }
+            50% { transform: scale(1.045); box-shadow: 0 10px 24px rgba(0,0,0,.32), 0 0 0 7px rgba(245,190,75,0); }
+        }
+        @keyframes tryOnGoldSweep {
+            0% { transform: translateX(-160%) skewX(-22deg); opacity: 0; }
+            18% { opacity: .85; }
+            58%, 100% { transform: translateX(230%) skewX(-22deg); opacity: 0; }
+        }
+        .tryon-button-motion { position: relative; isolation: isolate; overflow: hidden; animation: tryOnRadarPulse 2.4s ease-in-out infinite; transform-origin: center; }
+        .tryon-button-motion::before { content: ''; position: absolute; z-index: -1; top: -35%; bottom: -35%; left: 0; width: 38%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.82), transparent); animation: tryOnGoldSweep 2.8s ease-in-out infinite; pointer-events: none; }
+        .tryon-button-motion:hover { animation-play-state: paused; transform: translateY(-2px) scale(1.06); filter: brightness(1.06); }
+        .tryon-button-motion:hover::before { animation-play-state: paused; }
+        @media (prefers-reduced-motion: reduce) { .tryon-button-motion, .tryon-button-motion::before { animation: none; } }
 </style>
 <style>
 /* Reference-matched editorial fashion showcase: floating garment composition + product detail */
@@ -1202,8 +1218,12 @@ html.dark #ownerPortalPage-orders article {
 </div>
 <div class="bg-white/95 dark:bg-stone-900/95 backdrop-blur-sm rounded-3xl border border-champagne-500/30 shadow-md overflow-hidden">
 <div class="grid grid-cols-1 lg:grid-cols-12">
-<div class="lg:col-span-5 product-visual-panel studio-frame self-start w-full flex items-center justify-center p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-stone-200 dark:border-stone-800">
+<div class="lg:col-span-5 product-visual-panel studio-frame self-start w-full flex items-center justify-center p-4 sm:p-6 border-b lg:border-b-0 lg:border-r border-stone-200 dark:border-stone-800 relative">
 <img alt="Selected garment" class="rounded-2xl shadow-sm" id="detailProductImage" loading="eager" src="https://placehold.co/800x1000/f4f2ed/141413?text=GLAMOUR+Studio"/>
+<button id="detailTryOnPhotoBtn" type="button" onclick="launchZeroApiTryOn(selectedProduct.id)" class="hidden absolute top-6 right-6 z-20 inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-300 hover:from-amber-100 hover:to-yellow-200 text-obsidian border border-amber-100 px-5 py-3 text-sm font-extrabold shadow-xl backdrop-blur-sm tryon-button-motion transition-all" aria-label="Try this product on with Gemini">
+<i class="w-5 h-5 text-amber-900" data-lucide="sparkles"></i>
+<span>Try On</span>
+</button>
 
 <div class="glamour-product-photo-actions w-full mt-4">
 <div class="flex flex-col sm:flex-row gap-3 pt-4 border-t border-stone-100 dark:border-stone-800">
@@ -1315,23 +1335,7 @@ html.dark #ownerPortalPage-orders article {
   <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="exploreMoreProducts"></div>
 </section>
 
-<div id="detailTryOnPanel" class="bg-gradient-to-br from-champagne-100/90 via-alabaster to-stone-100 dark:from-stone-800 dark:via-stone-900 dark:to-stone-800 border border-champagne-500/40 rounded-2xl p-5 mb-6">
-<div class="flex items-center justify-between gap-2 mb-2">
-<span class="text-xs font-bold uppercase tracking-wider text-obsidian dark:text-champagne-200 flex items-center gap-1.5">
-<i class="w-4 h-4 text-champagne-600 dark:text-champagne-200" data-lucide="sparkles"></i>
-                                        Zero-API Virtual Fitting Room
-                                    </span>
-<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-stone-950 text-obsidian dark:text-stone-200 border border-stone-200 dark:border-stone-700">100% Free</span>
-</div>
-<p class="text-xs text-stone-600 dark:text-stone-300 leading-relaxed mb-4">
-                                    Stitches your saved portrait side-by-side with this garment, copies the composite image to your clipboard, and prepares your Gemini prompt.
-                                </p>
-<button class="w-full py-3.5 px-5 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-sm font-semibold shadow-md transition-all flex items-center justify-center gap-2.5 group" onclick="launchZeroApiTryOn(selectedProduct.id)">
-<i class="w-4 h-4 text-champagne-200 group-hover:rotate-12 transition-transform" data-lucide="wand-2"></i>
-                                    Try On in Gemini (Free)
-                                </button>
-</div>
-</div>
+
 
 </div>
 </div>
@@ -3866,6 +3870,8 @@ html.dark #ownerPortalPage-orders article {
                 renderSizeButtons(productSizes);
                 const tryOnPanel = document.getElementById('detailTryOnPanel');
                 if (tryOnPanel) tryOnPanel.classList.toggle('hidden', product.category === 'Accessories');
+                const tryOnPhotoBtn = document.getElementById('detailTryOnPhotoBtn');
+                if (tryOnPhotoBtn) tryOnPhotoBtn.classList.toggle('hidden', product.category === 'Accessories');
                 const recommendation = document.getElementById('detailSizeRecommendation');
                 const availableSuggestion = suggestedSize && productSizes.find(s => normalizeSize(s) === normalizeSize(suggestedSize));
                 if (recommendation) {
