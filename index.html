@@ -1012,8 +1012,47 @@ html.dark #ownerPortalPage-orders article {
 @media(max-width:760px){.trend-garment-showcase,.trend-accessory-showcase{padding:10px!important}.trend-garment-preview,.trend-accessory-showcase .trend-garment-preview{height:auto!important;min-height:620px!important}.trend-editorial-layout{min-height:620px;grid-template-columns:1fr;grid-template-rows:360px auto;gap:0;padding:10px 15px 20px}.trend-editorial-gallery{min-height:350px}.trend-editorial-piece{width:45%;height:82%}.trend-editorial-piece-1{transform:translate(-112%,-42%) rotate(-7deg) scale(.75)}.trend-editorial-piece-2{transform:translate(-50%,-50%) scale(.94)}.trend-editorial-piece-3{transform:translate(12%,-42%) rotate(7deg) scale(.75)}.trend-editorial-detail{max-width:none;padding:0 12px 10px}.trend-editorial-detail h3{font-size:29px;margin-bottom:8px}.trend-editorial-price{margin-bottom:12px}.trend-editorial-swatches{margin-bottom:12px}.trend-editorial-note{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){.trend-editorial-layout,.trend-editorial-piece,.trend-editorial-piece img,.trend-editorial-detail{animation:none!important;transition:none!important}}
 </style>
+
+<style id="glamour-dark-mode-button-visibility">
+/* Consistent high-contrast controls in dark mode; light mode remains unchanged. */
+html.dark body.boutique-atmosphere button:not(.tryon-button-motion),
+html.dark body.boutique-atmosphere [role="button"],
+html.dark body.boutique-atmosphere input[type="button"],
+html.dark body.boutique-atmosphere input[type="submit"],
+html.dark body.boutique-atmosphere input[type="reset"] {
+  color:#f8f3e8 !important; background-color:#292622 !important; border-color:#b99a5c !important;
+  text-shadow:none !important; box-shadow:0 2px 10px rgba(0,0,0,.28), inset 0 0 0 1px rgba(235,220,185,.08) !important;
+}
+html.dark body.boutique-atmosphere button:not(.tryon-button-motion):hover,
+html.dark body.boutique-atmosphere [role="button"]:hover,
+html.dark body.boutique-atmosphere input[type="button"]:hover,
+html.dark body.boutique-atmosphere input[type="submit"]:hover,
+html.dark body.boutique-atmosphere input[type="reset"]:hover {
+  color:#17130d !important; background-color:#e6c77f !important; border-color:#f2d994 !important;
+}
+html.dark body.boutique-atmosphere button:disabled,
+html.dark body.boutique-atmosphere [role="button"][aria-disabled="true"],
+html.dark body.boutique-atmosphere input:disabled {
+  color:#c2b9aa !important; background-color:#24211e !important; border-color:#625640 !important; opacity:.78 !important; cursor:not-allowed !important;
+}
+html.dark body.boutique-atmosphere button:focus-visible,
+html.dark body.boutique-atmosphere [role="button"]:focus-visible,
+html.dark body.boutique-atmosphere input:focus-visible { outline:3px solid #f0d48f !important; outline-offset:3px !important; }
+/* The Try-On photo control keeps its signature gold treatment. */
+html.dark body.boutique-atmosphere button.tryon-button-motion { color:#17130d !important; background-color:#d9ad4b !important; border-color:#f0d184 !important; }
+/* Fixed theme switch: available on catalog, detail views, dialogs and inner pages. */
+#glamourGlobalThemeToggle { position:fixed; right:18px; bottom:18px; z-index:2147483000; width:48px; height:48px;
+ display:flex; align-items:center; justify-content:center; border:1px solid #b99a5c; border-radius:999px;
+ background:#292622; color:#f8f3e8; box-shadow:0 5px 22px rgba(0,0,0,.38); cursor:pointer;
+ transition:transform .2s ease, background-color .2s ease, color .2s ease; }
+#glamourGlobalThemeToggle:hover { transform:translateY(-2px) scale(1.05); background:#e6c77f; color:#17130d; }
+#glamourGlobalThemeToggle svg { width:21px; height:21px; }
+@media(max-width:600px){#glamourGlobalThemeToggle{right:12px;bottom:calc(14px + env(safe-area-inset-bottom));width:46px;height:46px}}
+</style>
 </head>
 <body class="boutique-atmosphere text-obsidian dark:text-stone-100 font-sans antialiased selection:bg-obsidian selection:text-white flex flex-col min-h-screen transition-colors">
+<button id="glamourGlobalThemeToggle" type="button" onclick="toggleTheme()" aria-label="Switch dark and light mode" title="Switch Dark / Light Mode"><i data-lucide="moon" id="globalThemeIcon"></i></button>
+
 
 <!-- Sticky Navigation Header -->
 <header class="sticky top-0 z-40 bg-[#fbf8f2]/90 dark:bg-[#161412]/90 backdrop-blur-md border-b border-champagne-500/25 shadow-sm">
@@ -2837,15 +2876,15 @@ html.dark #ownerPortalPage-orders article {
                 document.documentElement.classList.toggle('dark', toDark);
                 localStorage.setItem(STORAGE_KEYS.THEME, toDark ? 'dark' : 'light');
                 updateThemeIcon(toDark);
-                lucide.createIcons();
             });
         }
 
         function updateThemeIcon(isDark) {
-            const icon = document.getElementById('themeIcon');
-            if (icon) {
-                icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
-            }
+            ['themeIcon', 'globalThemeIcon'].forEach((id) => {
+                const icon = document.getElementById(id);
+                if (icon) icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+            });
+            if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
         }
 
         function loadTutorialVideosFromStorage() {
@@ -5899,51 +5938,7 @@ html.dark #ownerPortalPage-orders article {
         async function deleteOwnerCoupon(id){if(!isOwnerAccount()||!confirm('Delete this coupon permanently?'))return;try{await glamourDb.collection('coupons').doc(id).delete();showToast('Coupon deleted.');loadOwnerCoupons();}catch(e){showToast('Could not delete coupon.');}}
         async function reserveCouponForOrder(tx, coupon, user, orderRef, items) { if(!coupon)return null; const ref=glamourDb.collection('coupons').doc(coupon.id); const usageRef=glamourDb.collection('couponRedemptions').doc(coupon.id+'_'+user.uid); const [fresh,used,priorOrders]=await Promise.all([tx.get(ref),tx.get(usageRef),tx.get(glamourDb.collection('orders').where('customerUid','==',user.uid).limit(1))]); if(!fresh.exists)throw new Error('Coupon no longer exists.'); const d={id:fresh.id,...fresh.data()}; const eligible=couponEligibleSubtotal(d,items); const minimumBase=couponMinimumSubtotal(d,items); const eligibility=couponCustomerEligibility(d); if(!couponDateValid(d))throw new Error('Coupon expired or inactive.'); if(eligibility==='new'&&!priorOrders.empty)throw new Error('This coupon is only for new customers placing their first order.'); if(eligibility==='existing'&&priorOrders.empty)throw new Error('This coupon is available only to existing customers who have placed an order before.'); if(eligible<=0)throw new Error('This coupon applies only to '+couponScopeLabel(d).toLowerCase()+'.'); if(minimumBase<Number(d.minimumOrder||0))throw new Error('Minimum order value not met for '+(couponMinimumBasis(d)==='eligible'?'eligible products':'entire cart')+'.'); if(Number(d.maxUses||0)>0 && Number(d.usedCount||0)>=Number(d.maxUses))throw new Error('Coupon usage limit reached.'); if(Number(d.perCustomerLimit||0)>0&&used.exists)throw new Error('You have already used this coupon.'); tx.update(ref,{usedCount:firebase.firestore.FieldValue.increment(1)});tx.set(usageRef,{couponId:coupon.id,customerUid:user.uid,orderId:orderRef.id,createdAt:firebase.firestore.FieldValue.serverTimestamp()});return {coupon:d,eligibleSubtotal:eligible,discount:couponDiscount(d,eligible)}; }
         function downloadCustomerBill(orderId) { const order=(window.__glamourCustomerOrders||[]).find(o=>o.id===orderId); const user=firebaseAuth.currentUser; if(!order||!user||order.customerUid!==user.uid){showToast('Bill is available only to the order owner.');return;} const rows=(order.items||[]).map(i=>`<tr><td>${escapeHtml(i.name||'Product')}<br><small>Size: ${escapeHtml(i.size||'-')} · Colour: ${escapeHtml(i.colour||'-')} · Texture: ${escapeHtml(i.texture||i.fabric||'-')}</small></td><td>${Math.max(1,Number(i.quantity)||1)}</td><td>${formatINR(i.price)}</td><td>${formatINR(Number(i.price||0)*Math.max(1,Number(i.quantity)||1))}</td></tr>`).join(''); const subtotal=Number(order.subtotalAmount||order.totalAmount||0), discount=Number(order.discountAmount||0), total=Number(order.totalAmount||0); const w=window.open('','_blank'); if(!w){showToast('Allow pop-ups to download your bill.');return;} w.document.write(`<!doctype html><html><head><title>GLAMOUR STYLISH COLLECTION Bill ${escapeHtml(order.id)}</title><style>body{font:14px Arial,sans-serif;color:#222;padding:32px;max-width:760px;margin:auto}h1{letter-spacing:3px}table{width:100%;border-collapse:collapse;margin-top:24px}td,th{border-bottom:1px solid #ddd;padding:10px;text-align:left}.right{text-align:right}.muted{color:#666;font-size:12px}.total{font-size:20px;font-weight:bold}@media print{button{display:none}}</style>
-<style id="glamour-dark-mode-button-visibility">
-/* Dark-mode button contrast: applies only while dark mode is active; light mode stays unchanged. */
-html.dark body.boutique-atmosphere button:not(.tryon-button-motion),
-html.dark body.boutique-atmosphere [role="button"],
-html.dark body.boutique-atmosphere input[type="button"],
-html.dark body.boutique-atmosphere input[type="submit"],
-html.dark body.boutique-atmosphere input[type="reset"] {
-    color: #f8f3e8 !important;
-    background-color: #292622 !important;
-    border-color: #b99a5c !important;
-    text-shadow: none !important;
-    box-shadow: 0 2px 10px rgba(0,0,0,.28), inset 0 0 0 1px rgba(235,220,185,.08) !important;
-}
-html.dark body.boutique-atmosphere button:not(.tryon-button-motion):hover,
-html.dark body.boutique-atmosphere [role="button"]:hover,
-html.dark body.boutique-atmosphere input[type="button"]:hover,
-html.dark body.boutique-atmosphere input[type="submit"]:hover,
-html.dark body.boutique-atmosphere input[type="reset"]:hover {
-    color: #17130d !important;
-    background-color: #e6c77f !important;
-    border-color: #f2d994 !important;
-}
-html.dark body.boutique-atmosphere button:disabled,
-html.dark body.boutique-atmosphere [role="button"][aria-disabled="true"],
-html.dark body.boutique-atmosphere input:disabled {
-    color: #aaa39a !important;
-    background-color: #24211e !important;
-    border-color: #625640 !important;
-    opacity: .65 !important;
-    cursor: not-allowed !important;
-}
-html.dark body.boutique-atmosphere button:focus-visible,
-html.dark body.boutique-atmosphere [role="button"]:focus-visible,
-html.dark body.boutique-atmosphere input[type="button"]:focus-visible,
-html.dark body.boutique-atmosphere input[type="submit"]:focus-visible {
-    outline: 3px solid #f0d48f !important;
-    outline-offset: 3px !important;
-}
-/* Keep the signature gold Try On control gold with its black lettering in both themes. */
-html.dark body.boutique-atmosphere button.tryon-button-motion {
-    color: #17130d !important;
-    background-color: #d9ad4b !important;
-    border-color: #f0d184 !important;
-}
-</style>
+
 </head><body><h1>GLAMOUR STYLISH COLLECTION</h1><p class="muted">NON-GST RETAIL INVOICE</p><hr><p><b>Invoice / Order ID:</b> ${escapeHtml(order.id)}<br><b>Date:</b> ${escapeHtml(orderDateText(order.createdAt))}<br><b>Customer:</b> ${escapeHtml(order.customerName||'')}<br><b>Phone:</b> ${escapeHtml(order.phone||'')}<br><b>Address:</b> ${escapeHtml([order.address,order.city,order.pinCode].filter(Boolean).join(', '))}</p><table><thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Amount</th></tr></thead><tbody>${rows}</tbody></table><p class="right">Product subtotal: ${formatINR(subtotal)}<br>Coupon (${escapeHtml(order.couponCode||'None')}${order.couponCode?' · '+escapeHtml(couponScopeLabel({applicableProducts:order.couponApplicableProducts})):''}): −${formatINR(discount)}<br>Delivery charge: ${Number(order.deliveryCharge||0)>0?formatINR(order.deliveryCharge):(order.deliveryMethod==='Store Pickup'?'Not applicable — Store Pickup':'Free')}</p><p class="right total">Total: ${formatINR(total)}</p><p>Payment: ${escapeHtml(order.paymentMethod||'-')} · ${escapeHtml(order.paymentStatus||'-')}</p><p class="muted">Thank you for shopping with GLAMOUR STYLISH COLLECTION.</p><button onclick="window.print()">Print / Save as PDF</button><script>setTimeout(()=>window.print(),400)<\/script></body></html>`);w.document.close(); }
 
         async function submitGlamourOrder(event) {
