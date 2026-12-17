@@ -126,6 +126,48 @@
             background-size: cover;
             background-position: center;
         }
+
+        /* Readable homepage introduction over the storefront background */
+        .home-seo-intro {
+            position: relative;
+            isolation: isolate;
+            background: rgba(251, 248, 242, 0.97);
+            color: #211d17;
+            border: 1px solid rgba(181, 145, 77, 0.34);
+            border-radius: 18px;
+            padding: clamp(18px, 2.6vw, 30px);
+            box-shadow: 0 10px 28px rgba(20, 19, 18, 0.12);
+            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(12px);
+        }
+        .home-seo-intro h1 {
+            color: #211d17 !important;
+            text-shadow: none;
+            line-height: 1.2;
+        }
+        .home-seo-intro p {
+            color: #51483c !important;
+            line-height: 1.65;
+        }
+        html.dark .home-seo-intro {
+            background: rgba(25, 23, 20, 0.97);
+            color: #f8f3e9;
+            border-color: rgba(197, 160, 89, 0.42);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
+        }
+        html.dark .home-seo-intro h1 {
+            color: #fffaf0 !important;
+        }
+        html.dark .home-seo-intro p {
+            color: #e0d7c8 !important;
+        }
+        @media (max-width: 640px) {
+            .home-seo-intro {
+                border-radius: 14px;
+                padding: 16px;
+            }
+        }
+
         .studio-frame {
             background: radial-gradient(circle at center, #fbf9f5 0%, #efe9de 100%);
         }
@@ -1055,6 +1097,203 @@ html.dark body.boutique-atmosphere button.tryon-button-motion { color:#17130d !i
 #glamourGlobalThemeToggle svg { width:21px; height:21px; }
 @media(max-width:600px){#glamourGlobalThemeToggle{right:12px;bottom:calc(14px + env(safe-area-inset-bottom));width:46px;height:46px}}
 </style>
+
+<style id="glamour-luxury-editorial-polish">
+/* GLAMOUR — luxury editorial visual polish.
+   Presentation-only overrides: existing markup, controls and scripts remain intact. */
+:root {
+  --glamour-ink: #211d18;
+  --glamour-cream: #f8f5ee;
+  --glamour-paper: #fffdf8;
+  --glamour-gold: #a8864c;
+  --glamour-gold-soft: #d8c49b;
+}
+html { scroll-behavior: smooth; }
+body.boutique-atmosphere {
+  background-color: #f5f1e9;
+  color: var(--glamour-ink);
+  letter-spacing: .005em;
+}
+body.boutique-atmosphere::selection { background: #b99a63; color: #fff; }
+
+/* Quiet, refined storefront header */
+header.sticky {
+  background: rgba(250, 247, 240, .94) !important;
+  border-bottom: 1px solid rgba(168, 134, 76, .28) !important;
+  box-shadow: 0 7px 24px rgba(42, 34, 22, .055) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
+}
+#mainHeaderRow { padding-top: 10px; padding-bottom: 10px; }
+#mainHeaderRow a img { transition: transform .35s ease, filter .35s ease; }
+#mainHeaderRow a:hover img { transform: scale(1.035); }
+nav .cat-btn {
+  letter-spacing: .035em;
+  transition: background-color .25s ease, color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+nav .cat-btn:hover { transform: translateY(-1px); }
+nav .cat-btn.active {
+  box-shadow: 0 3px 12px rgba(60, 47, 28, .09) !important;
+}
+
+/* The homepage title is treated like a luxury editorial masthead */
+.home-seo-intro {
+  margin-top: 18px;
+  border-radius: 5px !important;
+  border: 1px solid rgba(168, 134, 76, .32) !important;
+  background: linear-gradient(115deg, rgba(255,253,248,.985), rgba(246,240,228,.97)) !important;
+  box-shadow: 0 12px 34px rgba(43, 34, 22, .09) !important;
+  padding: clamp(22px, 3.2vw, 38px) !important;
+}
+.home-seo-intro h1 {
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-weight: 500 !important;
+  letter-spacing: .035em;
+  font-size: clamp(25px, 3vw, 39px) !important;
+}
+.home-seo-intro p {
+  max-width: 760px;
+  font-size: clamp(13px, 1.1vw, 15px) !important;
+  letter-spacing: .025em;
+}
+
+/* Editorial feature panels */
+.trend-wardrobe-shell,
+#accessoriesCollectionPageHeader {
+  border: 1px solid rgba(168, 134, 76, .27) !important;
+  border-radius: 7px !important;
+  box-shadow: 0 15px 42px rgba(43, 34, 22, .075) !important;
+}
+.trend-wardrobe-shell {
+  background: linear-gradient(145deg, #fffdf8 0%, #f5f0e6 100%) !important;
+}
+.trend-wardrobe-shell h2,
+#accessoriesCollectionPageHeader h1,
+#accessoriesCollectionPageHeader h2 {
+  font-family: Georgia, "Times New Roman", serif !important;
+  font-weight: 500 !important;
+  letter-spacing: .015em;
+}
+.trend-garment-showcase, .trend-accessory-showcase {
+  border-radius: 4px;
+}
+.trend-garment-preview,
+.trend-accessory-preview {
+  border-radius: 5px !important;
+}
+
+/* Search, filter and utility controls: consistent understated finish */
+input, select, textarea {
+  accent-color: #9d7b43;
+}
+#searchInput,
+#mainHeaderRow input,
+#catalogFilterPanel input,
+#catalogFilterPanel select {
+  border-color: rgba(168, 134, 76, .28);
+}
+button {
+  transition: box-shadow .22s ease, border-color .22s ease, background-color .22s ease, transform .22s ease;
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 2px solid #b3945d;
+  outline-offset: 3px;
+}
+#searchInput:focus {
+  border-color: #b3945d;
+  box-shadow: 0 0 0 3px rgba(179, 148, 93, .13);
+}
+
+/* Product tiles retain their existing dimensions and interactions */
+#productGrid > * {
+  transition: transform .28s ease, box-shadow .28s ease;
+}
+#productGrid > *:hover {
+  transform: translateY(-3px);
+}
+#productGrid img {
+  transition: transform .55s cubic-bezier(.2,.7,.2,1);
+}
+#productGrid > *:hover img { transform: scale(1.025); }
+
+/* Premium dark palette */
+html.dark body.boutique-atmosphere {
+  background-color: #151412;
+  color: #eee8dc;
+}
+html.dark header.sticky {
+  background: rgba(23, 21, 18, .95) !important;
+  border-bottom-color: rgba(190, 157, 99, .25) !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, .28) !important;
+}
+html.dark .home-seo-intro {
+  background: linear-gradient(115deg, rgba(37,33,27,.99), rgba(27,25,22,.99)) !important;
+  border-color: rgba(190, 157, 99, .34) !important;
+  box-shadow: 0 12px 34px rgba(0,0,0,.28) !important;
+}
+html.dark .home-seo-intro h1 { color: #f7f0e3 !important; }
+html.dark .home-seo-intro p { color: #d1c6b4 !important; }
+html.dark .trend-wardrobe-shell,
+html.dark #accessoriesCollectionPageHeader {
+  background: linear-gradient(145deg, #24211c 0%, #1b1916 100%) !important;
+  border-color: rgba(190, 157, 99, .25) !important;
+  box-shadow: 0 15px 42px rgba(0,0,0,.25) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #mainHeaderRow a img, nav .cat-btn, button, #productGrid > *, #productGrid img {
+    transition: none !important;
+  }
+}
+@media (max-width: 640px) {
+  #mainHeaderRow { padding-top: 7px; padding-bottom: 7px; }
+  .home-seo-intro { margin-top: 12px; }
+}
+</style>
+
+
+<style id="glamour-compact-home-intro">
+/* Compact luxury masthead — keeps the same wording and background */
+.home-seo-intro {
+  margin-top: 10px !important;
+  margin-bottom: 16px !important;
+  padding: 15px 22px !important;
+  border-radius: 5px !important;
+  min-height: 0 !important;
+  box-shadow: 0 7px 22px rgba(43, 34, 22, .075) !important;
+}
+.home-seo-intro h1 {
+  margin: 0 0 5px !important;
+  font-size: clamp(21px, 2.35vw, 31px) !important;
+  line-height: 1.16 !important;
+  letter-spacing: .02em !important;
+}
+.home-seo-intro p {
+  margin: 0 !important;
+  max-width: 720px !important;
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+  letter-spacing: .015em !important;
+}
+html.dark .home-seo-intro {
+  box-shadow: 0 7px 22px rgba(0, 0, 0, .24) !important;
+}
+@media (max-width: 640px) {
+  .home-seo-intro {
+    margin-top: 8px !important;
+    margin-bottom: 12px !important;
+    padding: 12px 14px !important;
+  }
+  .home-seo-intro h1 {
+    font-size: clamp(19px, 5.2vw, 25px) !important;
+    line-height: 1.2 !important;
+  }
+  .home-seo-intro p {
+    font-size: 11px !important;
+    line-height: 1.45 !important;
+  }
+}
+</style>
+
 </head>
 <body class="boutique-atmosphere text-obsidian dark:text-stone-100 font-sans antialiased selection:bg-obsidian selection:text-white flex flex-col min-h-screen transition-colors">
 <button id="glamourGlobalThemeToggle" type="button" onclick="toggleTheme()" aria-label="Switch dark and light mode" title="Switch Dark / Light Mode"><i data-lucide="moon" id="globalThemeIcon"></i></button>
@@ -1163,7 +1402,7 @@ html.dark body.boutique-atmosphere button.tryon-button-motion { color:#17130d !i
 </header>
 <!-- Main Content Area -->
 <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-<section aria-labelledby="glamour-home-heading" class="mb-6">
+<section aria-labelledby="glamour-home-heading" class="home-seo-intro mb-6">
   <h1 id="glamour-home-heading" class="font-serif text-2xl sm:text-3xl font-semibold text-obsidian dark:text-stone-50">GLAMOUR THE STYLISH COLLECTION</h1>
   <p class="mt-2 max-w-3xl text-sm text-stone-600 dark:text-stone-300">Explore men&#39;s fashion, women&#39;s clothing, kidswear, winter collections and accessories, with a free virtual try-on experience.</p>
 </section>
