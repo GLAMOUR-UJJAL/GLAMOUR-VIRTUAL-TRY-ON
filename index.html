@@ -290,6 +290,44 @@
             #subcategoryBar button { transition: none !important; }
         }
 
+
+
+        .glamour-mini-tryon {
+            color: #241b0c;
+            background: linear-gradient(110deg, #d6ad55 0%, #f7e2a4 35%, #c5963d 68%, #f2d78e 100%);
+            background-size: 220% 100%;
+            border: 1px solid rgba(166, 121, 37, .72);
+            box-shadow: 0 4px 14px rgba(173, 128, 42, .22);
+            animation: glamourGoldShimmer 2.8s ease-in-out infinite, glamourGoldFloat 2.2s ease-in-out infinite;
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+        .glamour-mini-tryon:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(173, 128, 42, .34);
+        }
+        @keyframes glamourGoldShimmer {
+            0%, 100% { background-position: 100% 0; }
+            50% { background-position: 0 0; }
+        }
+        @keyframes glamourGoldFloat {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.08); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .glamour-mini-tryon { animation: none !important; }
+        }
+
+        /* GLAMOUR blue switch/checkbox accent across light and dark modes */
+        input[type="checkbox"],
+        input[type="radio"] {
+            accent-color: #2563eb !important;
+        }
+        input[type="checkbox"]:focus-visible,
+        input[type="radio"]:focus-visible {
+            outline: 2px solid rgba(37,99,235,.45);
+            outline-offset: 2px;
+        }
+
         body.my-orders-open { overflow: hidden; }
         #myOrdersView .order-status-pill { display:inline-flex;align-items:center;border-radius:999px;padding:5px 10px;font-size:10px;font-weight:700;background:#f6efe0;color:#6f511d;border:1px solid rgba(197,160,89,.45); }
 
@@ -1315,22 +1353,14 @@ html.dark #ownerPortalPage-orders article {
   <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="exploreMoreProducts"></div>
 </section>
 
-<div id="detailTryOnPanel" class="bg-gradient-to-br from-champagne-100/90 via-alabaster to-stone-100 dark:from-stone-800 dark:via-stone-900 dark:to-stone-800 border border-champagne-500/40 rounded-2xl p-5 mb-6">
-<div class="flex items-center justify-between gap-2 mb-2">
-<span class="text-xs font-bold uppercase tracking-wider text-obsidian dark:text-champagne-200 flex items-center gap-1.5">
-<i class="w-4 h-4 text-champagne-600 dark:text-champagne-200" data-lucide="sparkles"></i>
-                                        Zero-API Virtual Fitting Room
-                                    </span>
-<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white dark:bg-stone-950 text-obsidian dark:text-stone-200 border border-stone-200 dark:border-stone-700">100% Free</span>
-</div>
-<p class="text-xs text-stone-600 dark:text-stone-300 leading-relaxed mb-4">
-                                    Stitches your saved portrait side-by-side with this garment, copies the composite image to your clipboard, and prepares your Gemini prompt.
-                                </p>
-<button class="w-full py-3.5 px-5 rounded-xl bg-obsidian hover:bg-stone-800 text-white text-sm font-semibold shadow-md transition-all flex items-center justify-center gap-2.5 group" onclick="launchZeroApiTryOn(selectedProduct.id)">
-<i class="w-4 h-4 text-champagne-200 group-hover:rotate-12 transition-transform" data-lucide="wand-2"></i>
-                                    Try On in Gemini (Free)
-                                </button>
-</div>
+
+<div class="mb-6">
+  <button type="button"
+          class="glamour-mini-tryon inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-bold"
+          onclick="launchZeroApiTryOn(selectedProduct.id)">
+    <i class="w-4 h-4" data-lucide="sparkles"></i>
+    Try On
+  </button>
 </div>
 
 </div>
@@ -1381,34 +1411,7 @@ html.dark #ownerPortalPage-orders article {
 <button class="px-4 py-2 rounded-xl bg-obsidian text-white text-xs font-medium" onclick="resetToCatalog()">Reset Filters</button>
 </div>
 </section>
-<!-- HOW TO TRY ON VIDEO SECTION (PC & MOBILE) -->
-<section class="mt-14 bg-white/90 dark:bg-stone-900/90 backdrop-blur-sm rounded-3xl border border-champagne-500/30 p-6 sm:p-8 shadow-sm" id="howToVideoSection">
-<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-<div>
-<span class="text-[11px] font-semibold uppercase tracking-wider text-champagne-600 dark:text-champagne-200">Video Walkthrough</span>
-<h2 class="font-serif text-2xl sm:text-3xl font-medium text-obsidian dark:text-stone-50">How to Try On (PC &amp; Mobile)</h2>
-<p class="text-xs text-stone-600 dark:text-stone-400 mt-0.5">Watch the guide for your device or upload your own PC &amp; Mobile videos inside the Owner Portal.</p>
-</div>
-<div class="inline-flex bg-[#efe9dd] dark:bg-stone-800 p-1 rounded-xl border border-champagne-500/25 self-start sm:self-auto">
-<button class="px-4 py-2 rounded-lg text-xs font-semibold bg-obsidian text-champagne-200 transition-all inline-flex items-center gap-1.5" id="videoTabMobile" onclick="switchTutorialPlatform('mobile')" type="button">
-<i class="w-3.5 h-3.5" data-lucide="smartphone"></i>
-                        Mobile Guide
-                    </button>
-<button class="px-4 py-2 rounded-lg text-xs font-semibold text-stone-700 dark:text-stone-300 transition-all inline-flex items-center gap-1.5" id="videoTabPc" onclick="switchTutorialPlatform('pc')" type="button">
-<i class="w-3.5 h-3.5" data-lucide="monitor"></i>
-                        PC Guide
-                    </button>
-</div>
-</div>
-<div class="bg-alabaster dark:bg-stone-950 rounded-2xl border border-stone-200 dark:border-stone-800 p-4">
-<div class="w-full max-w-3xl mx-auto aspect-video rounded-xl bg-obsidian flex flex-col items-center justify-center text-center p-6 overflow-hidden relative" id="tutorialVideoContainer">
-<!-- Populated via JS -->
-</div>
-<p class="text-xs text-stone-600 dark:text-stone-400 text-center mt-3" id="tutorialVideoCaption">
-                    PC Walkthrough: Upload your photo once, stitch any garment, open Gemini with the prompt, and press Ctrl+V to paste the image.
-                </p>
-</div>
-</section>
+<!-- Large customer-facing try-on walkthrough removed; compact product button retained. -->
 </main>
 <!-- Footer -->
 <footer class="bg-[#fbf8f2]/95 dark:bg-[#161412]/95 border-t border-champagne-500/25 mt-16">
