@@ -2976,8 +2976,17 @@ input[type="checkbox"]{color-scheme:light}
             const signOutButton = welcomeActions ? Array.from(welcomeActions.querySelectorAll('button')).find(btn => (btn.getAttribute('onclick') || '').includes('logoutCustomer')) : Array.from(panel.querySelectorAll('button')).find(btn => (btn.getAttribute('onclick') || '').includes('logoutCustomer'));
 
             if (!loggedIn) {
+                // Restore the original header controls immediately after sign-out.
+                // They were moved into the account menu while the customer was logged in.
                 panel.classList.add('hidden');
+                wrap.style.display = 'none';
+                button.setAttribute('aria-expanded', 'false');
+                [cart, favorites, orders, notifications, ownerButton].forEach(node => {
+                    if (node && node.parentElement !== controls) controls.appendChild(node);
+                });
                 if (ownerButton) ownerButton.classList.add('hidden');
+                if (orders) orders.classList.add('hidden');
+                if (notifications) notifications.classList.add('hidden');
                 const loginButton = document.getElementById('customerAuthBtn');
                 if (loginButton && loginButton.parentElement !== controls) controls.appendChild(loginButton);
                 if (welcomeActions) welcomeActions.classList.remove('hidden');
@@ -4504,6 +4513,7 @@ input[type="checkbox"]{color-scheme:light}
         }
 
         async function logoutCustomer() {
+            toggleGlamourAccountMenu(false);
             try { await firebaseAuth.signOut(); } catch (error) { showToast(friendlyFirebaseError(error)); }
             currentCustomer = null;
             stopCustomerNotifications();
