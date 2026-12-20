@@ -971,6 +971,10 @@ html.dark #ownerPortalPage-orders article {
 #glamourAccountMenuPanel button{display:flex!important;width:100%;align-items:center;justify-content:flex-start;gap:10px;margin:3px 0;padding:10px 12px;border-radius:10px;text-align:left;white-space:normal;color:#29231b}
 .dark #glamourAccountMenuPanel button{color:#f5eee2}
 #glamourAccountMenuPanel button:hover{background:rgba(197,160,89,.15)}
+#glamourAccountMenuPanel,#glamourAccountMenuPanel button,#glamourAccountMenuPanel button span,#glamourAccountMenuPanel button i{color:#111!important}
+.dark #glamourAccountMenuPanel,.dark #glamourAccountMenuPanel button,.dark #glamourAccountMenuPanel button span,.dark #glamourAccountMenuPanel button i{color:#fff!important}
+#glamourAccountMenuPanel .glamour-menu-item{font-weight:600;background:rgba(197,160,89,.08);border:1px solid rgba(197,160,89,.18)}
+.dark #glamourAccountMenuPanel .glamour-menu-item{background:rgba(255,255,255,.045);border-color:rgba(197,160,89,.25)}
 #themeToggleBtn{width:auto!important;min-width:86px;padding:8px 11px!important;gap:7px}
 #themeToggleLabel{font-size:11px;font-weight:700;white-space:nowrap}
 @media(max-width:767px){#glamourAccountMenuWrap{display:none}#glamourAccountMenuButton{padding:9px 11px}#themeToggleBtn{min-width:83px}}
@@ -2930,31 +2934,52 @@ html.dark #ownerPortalPage-orders article {
             const welcomeActions = document.querySelector('#customerWelcomeBar > div:last-child');
             if (!wrap || !panel || !controls) return;
             const loggedIn = Boolean(currentCustomer);
+            const ownerVerified = loggedIn && isOwnerAccount();
             wrap.style.display = loggedIn ? 'block' : 'none';
-            const ids = ['navCartCount','navFavoritesCount','myOrdersNavBtn','customerNotificationsBtn','ownerLockIcon','customerAuthBtn'];
-            if (loggedIn) {
-                // Move the existing live buttons (not copies) so all original handlers and counts remain intact.
-                const candidates = Array.from(controls.querySelectorAll('button'));
-                candidates.forEach(btn => {
-                    if (btn.id === 'themeToggleBtn' || btn.id === 'glamourAccountMenuButton') return;
-                    if (btn.id === 'customerAuthBtn') { btn.querySelector('#customerAuthLabel')?.replaceChildren(document.createTextNode('GLAMOUR Account')); }
-                    panel.appendChild(btn);
-                });
-                if (welcomeActions) {
-                    Array.from(welcomeActions.querySelectorAll('button')).forEach(btn => panel.appendChild(btn));
-                    welcomeActions.classList.add('hidden');
-                }
-                panel.querySelectorAll('button').forEach(btn => { btn.classList.remove('hidden'); });
-            } else {
-                // Keep login available outside the menu when signed out.
-                const loginButton = panel.querySelector('#customerAuthBtn');
-                if (loginButton) controls.appendChild(loginButton);
-                if (welcomeActions) {
-                    welcomeActions.classList.remove('hidden');
-                    Array.from(panel.querySelectorAll('button')).forEach(btn => welcomeActions.appendChild(btn));
-                }
+
+            // Reuse the original live controls so their existing handlers and counters remain connected.
+            const cart = controls.querySelector('button[onclick="openCartModal()"]') || panel.querySelector('button[onclick="openCartModal()"]');
+            const favorites = controls.querySelector('button[onclick="openFavoritesModal()"]') || panel.querySelector('button[onclick="openFavoritesModal()"]');
+            const orders = document.getElementById('myOrdersNavBtn');
+            const notifications = document.getElementById('customerNotificationsBtn');
+            const ownerButton = Array.from([...controls.querySelectorAll('button'), ...panel.querySelectorAll('button')]).find(btn => (btn.getAttribute('onclick') || '').includes('requestOwnerAccess'));
+            const profileButton = welcomeActions?.querySelector('button[onclick="openCustomerProfileEditor()"]') || panel.querySelector('button[onclick="openCustomerProfileEditor()"]');
+            const signOutButton = welcomeActions ? Array.from(welcomeActions.querySelectorAll('button')).find(btn => (btn.getAttribute('onclick') || '').includes('logoutCustomer')) : Array.from(panel.querySelectorAll('button')).find(btn => (btn.getAttribute('onclick') || '').includes('logoutCustomer'));
+
+            if (!loggedIn) {
                 panel.classList.add('hidden');
+                if (ownerButton) ownerButton.classList.add('hidden');
+                const loginButton = document.getElementById('customerAuthBtn');
+                if (loginButton && loginButton.parentElement !== controls) controls.appendChild(loginButton);
+                if (welcomeActions) welcomeActions.classList.remove('hidden');
+                return;
             }
+
+            panel.replaceChildren();
+            const makeMenuButton = (label, icon, action, id) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.id = id;
+                button.className = 'glamour-menu-item';
+                button.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${label}</span>`;
+                button.addEventListener('click', () => { toggleGlamourAccountMenu(false); action(); });
+                return button;
+            };
+            panel.appendChild(makeMenuButton('Customer Profile', 'user-circle', () => openCustomerProfileEditor(), 'glamourCustomerProfileMenuBtn'));
+            if (cart) panel.appendChild(cart);
+            if (favorites) panel.appendChild(favorites);
+            if (orders && !isOwnerAccount()) panel.appendChild(orders);
+            if (notifications && !isOwnerAccount()) panel.appendChild(notifications);
+            if (profileButton) panel.appendChild(profileButton);
+            if (ownerVerified && ownerButton) panel.appendChild(ownerButton);
+            if (signOutButton) panel.appendChild(signOutButton);
+
+            // Remove obsolete duplicate account/photo/login controls from the menu and header.
+            const authButton = document.getElementById('customerAuthBtn');
+            if (authButton) authButton.remove();
+            if (welcomeActions) welcomeActions.classList.add('hidden');
+            panel.querySelectorAll('button').forEach(btn => btn.classList.remove('hidden'));
+            if (window.lucide) lucide.createIcons();
         }
         document.addEventListener('click', function(event) {
             const wrap = document.getElementById('glamourAccountMenuWrap');
