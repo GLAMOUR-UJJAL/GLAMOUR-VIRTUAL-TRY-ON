@@ -2976,19 +2976,14 @@ input[type="checkbox"]{color-scheme:light}
             const signOutButton = welcomeActions ? Array.from(welcomeActions.querySelectorAll('button')).find(btn => (btn.getAttribute('onclick') || '').includes('logoutCustomer')) : Array.from(panel.querySelectorAll('button')).find(btn => (btn.getAttribute('onclick') || '').includes('logoutCustomer'));
 
             if (!loggedIn) {
-                // Restore the original header controls immediately after sign-out.
-                // They were moved into the account menu while the customer was logged in.
                 panel.classList.add('hidden');
-                wrap.style.display = 'none';
-                button.setAttribute('aria-expanded', 'false');
-                [cart, favorites, orders, notifications, ownerButton].forEach(node => {
-                    if (node && node.parentElement !== controls) controls.appendChild(node);
-                });
-                if (ownerButton) ownerButton.classList.add('hidden');
-                if (orders) orders.classList.add('hidden');
-                if (notifications) notifications.classList.add('hidden');
                 const loginButton = document.getElementById('customerAuthBtn');
-                if (loginButton && loginButton.parentElement !== controls) controls.appendChild(loginButton);
+                if (loginButton) {
+                    if (loginButton.parentElement !== controls) controls.appendChild(loginButton);
+                    loginButton.classList.remove('hidden');
+                    loginButton.style.display = 'inline-flex';
+                }
+                if (ownerButton) ownerButton.classList.add('hidden');
                 if (welcomeActions) welcomeActions.classList.remove('hidden');
                 return;
             }
@@ -3026,7 +3021,12 @@ input[type="checkbox"]{color-scheme:light}
 
             // Remove obsolete duplicate account/photo/login controls from the menu and header.
             const authButton = document.getElementById('customerAuthBtn');
-            if (authButton) authButton.remove();
+            if (authButton) {
+                // Keep the original login control in the DOM so logout immediately restores it without a page refresh.
+                if (authButton.parentElement !== controls) controls.appendChild(authButton);
+                authButton.classList.add('hidden');
+                authButton.style.display = 'none';
+            }
             if (welcomeActions) welcomeActions.classList.add('hidden');
             panel.querySelectorAll('button').forEach(btn => {
                 btn.classList.remove('hidden');
@@ -4513,7 +4513,6 @@ input[type="checkbox"]{color-scheme:light}
         }
 
         async function logoutCustomer() {
-            toggleGlamourAccountMenu(false);
             try { await firebaseAuth.signOut(); } catch (error) { showToast(friendlyFirebaseError(error)); }
             currentCustomer = null;
             stopCustomerNotifications();
