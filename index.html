@@ -975,6 +975,29 @@ html.dark #ownerPortalPage-orders article {
 .dark #glamourAccountMenuPanel,.dark #glamourAccountMenuPanel button,.dark #glamourAccountMenuPanel button span,.dark #glamourAccountMenuPanel button i{color:#fff!important}
 #glamourAccountMenuPanel .glamour-menu-item{font-weight:600;background:rgba(197,160,89,.08);border:1px solid rgba(197,160,89,.18)}
 .dark #glamourAccountMenuPanel .glamour-menu-item{background:rgba(255,255,255,.045);border-color:rgba(197,160,89,.25)}
+/* Mobile/tablet menu legibility: restore labels hidden by desktop-only utility classes. */
+#glamourAccountMenuPanel button span.hidden,
+#glamourAccountMenuPanel button span[class~="lg:inline"],
+#glamourAccountMenuPanel button span[class*="hidden"][class*="lg:inline"]{display:inline!important;visibility:visible!important;opacity:1!important}
+#glamourAccountMenuPanel button{min-height:52px!important;font-size:15px!important;line-height:1.35!important;color:#171717!important;background:#fff!important}
+#glamourAccountMenuPanel button span{color:#171717!important;visibility:visible!important;opacity:1!important}
+#glamourAccountMenuPanel button i{flex:0 0 20px!important;color:inherit!important}
+#glamourAccountMenuPanel #glamourCustomerProfileMenuBtn{background:#f2e8d5!important;color:#171717!important}
+#glamourAccountMenuPanel #glamourCustomerProfileMenuBtn span{color:#171717!important}
+#glamourAccountMenuPanel #glamourCustomerProfileMenuBtn .glamour-profile-menu-caption{color:#4b4032!important}
+#glamourAccountMenuPanel button[onclick*="logoutCustomer"]{background:#fff!important;color:#171717!important}
+.dark #glamourAccountMenuPanel button{background:#292624!important;color:#fff!important}
+.dark #glamourAccountMenuPanel button span,
+.dark #glamourAccountMenuPanel button i{color:#fff!important}
+.dark #glamourAccountMenuPanel #glamourCustomerProfileMenuBtn{background:#3b3328!important;color:#fff!important}
+.dark #glamourAccountMenuPanel #glamourCustomerProfileMenuBtn span,
+.dark #glamourAccountMenuPanel #glamourCustomerProfileMenuBtn .glamour-profile-menu-caption{color:#fff!important}
+.dark #glamourAccountMenuPanel button[onclick*="logoutCustomer"]{background:#292624!important;color:#fff!important}
+/* Replace grey native switches with clear blue controls across the site. */
+input[type="checkbox"],input[type="radio"]{accent-color:#2563eb!important}
+input[type="checkbox"]{color-scheme:light}
+.dark input[type="checkbox"],.dark input[type="radio"]{accent-color:#60a5fa!important;color-scheme:dark}
+
 #glamourCustomerProfileMenuBtn{min-height:62px!important;background:rgba(197,160,89,.12)!important;font-weight:700!important}
 #glamourCustomerProfileMenuBtn img{width:38px;height:38px;object-fit:cover;border-radius:50%;border:1px solid rgba(197,160,89,.7);flex:0 0 auto}
 #glamourCustomerProfileMenuBtn .glamour-profile-menu-copy{display:flex;flex-direction:column;min-width:0;gap:2px}
@@ -2996,7 +3019,19 @@ html.dark #ownerPortalPage-orders article {
             const authButton = document.getElementById('customerAuthBtn');
             if (authButton) authButton.remove();
             if (welcomeActions) welcomeActions.classList.add('hidden');
-            panel.querySelectorAll('button').forEach(btn => btn.classList.remove('hidden'));
+            panel.querySelectorAll('button').forEach(btn => {
+                btn.classList.remove('hidden');
+                btn.querySelectorAll('span').forEach(label => {
+                    label.classList.remove('hidden');
+                    label.style.display = 'inline';
+                    label.style.visibility = 'visible';
+                    label.style.opacity = '1';
+                });
+            });
+            if (cart) { cart.setAttribute('aria-label', 'My Cart'); const label = cart.querySelector('span.lg\:inline'); if (label) label.textContent = 'My Cart'; }
+            if (favorites) { favorites.setAttribute('aria-label', 'My Favorites'); const label = favorites.querySelector('span.lg\:inline'); if (label) label.textContent = 'My Favorites'; }
+            if (orders) orders.setAttribute('aria-label', 'My Orders');
+            if (notifications) notifications.setAttribute('aria-label', 'My Notification');
             if (window.lucide) lucide.createIcons();
         }
         document.addEventListener('click', function(event) {
