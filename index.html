@@ -3695,6 +3695,18 @@ html.dark #ownerPortalPage-orders article {
             banner.classList.remove('hidden');
         }
 
+        // Customer storefront only: stable randomized product order for the default catalogue view.
+        // Owner Portal rendering is not changed. Explicit price/name sorting remains respected.
+        const glamourCustomerRandomRanks = new Map();
+        function getGlamourCustomerRandomRank(product) {
+            const key = String(product && product.id || '');
+            if (!glamourCustomerRandomRanks.has(key)) glamourCustomerRandomRanks.set(key, Math.random());
+            return glamourCustomerRandomRanks.get(key);
+        }
+
+        // Remember the exact storefront scroll position before opening a product.
+        let glamourCatalogReturnScrollY = null;
+
         function renderCatalog() {
             renderAccessoriesCategoryBanner();
             const grid = document.getElementById('productGrid');
@@ -3728,7 +3740,7 @@ html.dark #ownerPortalPage-orders article {
             if (sortBy === 'price-low') filtered.sort((a,b) => (Number(a.price)||0) - (Number(b.price)||0));
             else if (sortBy === 'price-high') filtered.sort((a,b) => (Number(b.price)||0) - (Number(a.price)||0));
             else if (sortBy === 'name-az') filtered.sort((a,b) => String(a.name||'').localeCompare(String(b.name||'')));
-            else filtered.sort((a,b) => getCreatedTime(b) - getCreatedTime(a));
+            else filtered.sort((a,b) => getGlamourCustomerRandomRank(a) - getGlamourCustomerRandomRank(b));
             if (catalogQuickFilter === 'new') filtered = filtered.slice(0, 8);
             updateCatalogFilterOptions();
             updateActiveFilterCount();
@@ -3883,6 +3895,8 @@ html.dark #ownerPortalPage-orders article {
         function openProductDetail(productId) {
             const product = products.find(p => String(p.id) === String(productId));
             if (!product) return;
+            const detailAlreadyOpen = !document.getElementById('productDetailView')?.classList.contains('hidden');
+            if (!detailAlreadyOpen) glamourCatalogReturnScrollY = window.scrollY || window.pageYOffset || 0;
 
             // Open product details immediately; no artificial loading delay.
             if (productOpenTimer) {
@@ -3957,7 +3971,9 @@ html.dark #ownerPortalPage-orders article {
             document.body.classList.remove('product-detail-mode');
             document.getElementById('productDetailView').classList.add('hidden');
             document.getElementById('heroBanner')?.classList.remove('hidden');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            const returnY = Number.isFinite(glamourCatalogReturnScrollY) ? glamourCatalogReturnScrollY : 0;
+            // Restore after the detail view is hidden so the customer returns to the same products.
+            requestAnimationFrame(() => window.scrollTo({ top: returnY, behavior: 'instant' }));
         }
 
         function goToBoutiqueHome() {
