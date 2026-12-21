@@ -2947,37 +2947,41 @@ input[type="checkbox"]{color-scheme:light}
             activeBlockTransitionRaf = requestAnimationFrame(frame);
         }
 
-        // GLAMOUR PWA install support: keep the install action separate from account sign-out.
+        // GLAMOUR PWA installation: prompt directly from the website when the browser supports it.
         let glamourDeferredInstallPrompt = null;
-        window.addEventListener('beforeinstallprompt', (event) => {
+        window.addEventListener('beforeinstallprompt', function(event) {
             event.preventDefault();
             glamourDeferredInstallPrompt = event;
         });
-        window.addEventListener('appinstalled', () => {
+        window.addEventListener('appinstalled', function() {
             glamourDeferredInstallPrompt = null;
-            showToast('GLAMOUR App installed successfully.');
-            const installItem = document.getElementById('glamourInstallAppMenuBtn');
-            if (installItem) installItem.querySelector('span').textContent = 'GLAMOUR App Installed';
+            if (typeof showToast === 'function') showToast('GLAMOUR App installed successfully.');
         });
-
         async function installGlamourPWA() {
-            if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
-                showToast('GLAMOUR is already installed.');
+            toggleGlamourAccountMenu(false);
+            const isInstalled = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+            if (isInstalled) {
+                if (typeof showToast === 'function') showToast('GLAMOUR is already installed on this device.');
                 return;
             }
-            if (glamourDeferredInstallPrompt) {
-                const promptEvent = glamourDeferredInstallPrompt;
-                glamourDeferredInstallPrompt = null;
-                await promptEvent.prompt();
-                const choice = await promptEvent.userChoice;
+            if (!glamourDeferredInstallPrompt) {
+                if (typeof showToast === 'function') showToast('Direct installation is not currently available in this browser. Please open GLAMOUR in a supported browser and try again.');
+                return;
+            }
+            const installPrompt = glamourDeferredInstallPrompt;
+            glamourDeferredInstallPrompt = null;
+            try {
+                await installPrompt.prompt();
+                const choice = await installPrompt.userChoice;
                 if (choice && choice.outcome === 'accepted') {
-                    showToast('GLAMOUR installation started.');
-                } else {
-                    showToast('You can install GLAMOUR whenever you are ready.');
+                    if (typeof showToast === 'function') showToast('GLAMOUR installation started.');
+                } else if (choice && choice.outcome === 'dismissed') {
+                    if (typeof showToast === 'function') showToast('GLAMOUR installation was cancelled.');
                 }
-                return;
+            } catch (error) {
+                console.warn('GLAMOUR install prompt failed:', error);
+                if (typeof showToast === 'function') showToast('Could not start installation. Please try again.');
             }
-            showToast('To install GLAMOUR, open your browser menu and choose “Install app” or “Add to Home screen”.');
         }
 
         // GLAMOUR: place logged-in account actions inside one compact three-line menu.
@@ -3006,13 +3010,7 @@ input[type="checkbox"]{color-scheme:light}
             const notifications = document.getElementById('customerNotificationsBtn');
             const ownerButton = Array.from([...controls.querySelectorAll('button'), ...panel.querySelectorAll('button')]).find(btn => (btn.getAttribute('onclick') || '').includes('requestOwnerAccess'));
             const profileButton = welcomeActions?.querySelector('button[onclick="openCustomerProfileEditor()"]') || panel.querySelector('button[onclick="openCustomerProfileEditor()"]');
-            let signOutButton = Array.from(document.querySelectorAll('#customerWelcomeBar button, #glamourAccountMenuPanel button, #customerLogoutBtn')).find(btn => (btn.getAttribute('onclick') || '').includes('logoutCustomer'));
-            if (!signOutButton) {
-                signOutButton = document.createElement('button');
-                signOutButton.type = 'button';
-                signOutButton.setAttribute('onclick', 'logoutCustomer()');
-                signOutButton.innerHTML = '<i data-lucide="log-out" class="w-4 h-4"></i><span>Sign Out</span>';
-            }
+            const signOutButton = welcomeActions ? Array.from(welcomeActions.querySelectorAll('button')).find(btn => (btn.getAttribute('onclick') || '').includes('logoutCustomer')) : Array.from(panel.querySelectorAll('button')).find(btn => (btn.getAttribute('onclick') || '').includes('logoutCustomer'));
 
             if (!loggedIn) {
                 panel.classList.add('hidden');
@@ -3057,27 +3055,28 @@ input[type="checkbox"]{color-scheme:light}
             if (profileButton) panel.appendChild(profileButton);
             if (ownerVerified && ownerButton) panel.appendChild(ownerButton);
 
-            // Install is an additional menu action; it must never replace Sign Out.
+            // Dedicated install action: uses the browser's native PWA install prompt when available.
             let installButton = document.getElementById('glamourInstallAppMenuBtn');
             if (!installButton) {
                 installButton = document.createElement('button');
                 installButton.type = 'button';
                 installButton.id = 'glamourInstallAppMenuBtn';
                 installButton.className = 'glamour-menu-item';
-                installButton.innerHTML = '<i data-lucide="download" class="w-4 h-4"></i><span>Install GLAMOUR App</span>';
-                installButton.addEventListener('click', () => {
-                    toggleGlamourAccountMenu(false);
-                    installGlamourPWA();
-                });
+                installButton.innerHTML = '<i data-lucide="download" aria-hidden="true"></i><span>Install GLAMOUR App</span>';
+                installButton.addEventListener('click', installGlamourPWA);
             }
             panel.appendChild(installButton);
-            if (signOutButton) {
-                signOutButton.type = 'button';
-                signOutButton.classList.remove('hidden');
-                signOutButton.style.display = 'flex';
-                signOutButton.innerHTML = '<i data-lucide="log-out" class="w-4 h-4"></i><span>Sign Out</span>';
-                signOutButton.onclick = logoutCustomer;
-                panel.appendChild(signOutButton);
+
+            // Keep Sign Out as the final menu item and retain the original logout handler.
+            if (signOutButton) panel.appendChild(signOutButton);
+            else {
+                const fallbackSignOut = document.createElement('button');
+                fallbackSignOut.type = 'button';
+                fallbackSignOut.id = 'glamourFallbackSignOutBtn';
+                fallbackSignOut.className = 'glamour-menu-item';
+                fallbackSignOut.innerHTML = '<i data-lucide="log-out" aria-hidden="true"></i><span>Sign Out</span>';
+                fallbackSignOut.addEventListener('click', logoutCustomer);
+                panel.appendChild(fallbackSignOut);
             }
 
             // Remove obsolete duplicate account/photo/login controls from the menu and header.
@@ -3098,8 +3097,9 @@ input[type="checkbox"]{color-scheme:light}
                     label.style.opacity = '1';
                 });
             });
-            if (cart) { cart.setAttribute('aria-label', 'My Cart'); const label = cart.querySelector('span.lg\:inline'); if (label) label.textContent = 'My Cart'; }
-            if (favorites) { favorites.setAttribute('aria-label', 'My Favorites'); const label = favorites.querySelector('span.lg\:inline'); if (label) label.textContent = 'My Favorites'; }
+            // Avoid invalid CSS selectors for Tailwind classes containing a colon.
+            if (cart) { cart.setAttribute('aria-label', 'My Cart'); const label = Array.from(cart.querySelectorAll('span')).find(item => item.classList.contains('lg:inline')); if (label) label.textContent = 'My Cart'; }
+            if (favorites) { favorites.setAttribute('aria-label', 'My Favorites'); const label = Array.from(favorites.querySelectorAll('span')).find(item => item.classList.contains('lg:inline')); if (label) label.textContent = 'My Favorites'; }
             if (orders) orders.setAttribute('aria-label', 'My Orders');
             if (notifications) notifications.setAttribute('aria-label', 'My Notification');
             if (window.lucide) lucide.createIcons();
