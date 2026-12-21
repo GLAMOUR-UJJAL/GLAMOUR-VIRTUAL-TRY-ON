@@ -2947,6 +2947,39 @@ input[type="checkbox"]{color-scheme:light}
             activeBlockTransitionRaf = requestAnimationFrame(frame);
         }
 
+        // GLAMOUR PWA install support: keep the install action separate from account sign-out.
+        let glamourDeferredInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            glamourDeferredInstallPrompt = event;
+        });
+        window.addEventListener('appinstalled', () => {
+            glamourDeferredInstallPrompt = null;
+            showToast('GLAMOUR App installed successfully.');
+            const installItem = document.getElementById('glamourInstallAppMenuBtn');
+            if (installItem) installItem.querySelector('span').textContent = 'GLAMOUR App Installed';
+        });
+
+        async function installGlamourPWA() {
+            if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+                showToast('GLAMOUR is already installed.');
+                return;
+            }
+            if (glamourDeferredInstallPrompt) {
+                const promptEvent = glamourDeferredInstallPrompt;
+                glamourDeferredInstallPrompt = null;
+                await promptEvent.prompt();
+                const choice = await promptEvent.userChoice;
+                if (choice && choice.outcome === 'accepted') {
+                    showToast('GLAMOUR installation started.');
+                } else {
+                    showToast('You can install GLAMOUR whenever you are ready.');
+                }
+                return;
+            }
+            showToast('To install GLAMOUR, open your browser menu and choose “Install app” or “Add to Home screen”.');
+        }
+
         // GLAMOUR: place logged-in account actions inside one compact three-line menu.
         function toggleGlamourAccountMenu(force) {
             const panel = document.getElementById('glamourAccountMenuPanel');
@@ -2973,7 +3006,13 @@ input[type="checkbox"]{color-scheme:light}
             const notifications = document.getElementById('customerNotificationsBtn');
             const ownerButton = Array.from([...controls.querySelectorAll('button'), ...panel.querySelectorAll('button')]).find(btn => (btn.getAttribute('onclick') || '').includes('requestOwnerAccess'));
             const profileButton = welcomeActions?.querySelector('button[onclick="openCustomerProfileEditor()"]') || panel.querySelector('button[onclick="openCustomerProfileEditor()"]');
-            const signOutButton = welcomeActions ? Array.from(welcomeActions.querySelectorAll('button')).find(btn => (btn.getAttribute('onclick') || '').includes('logoutCustomer')) : Array.from(panel.querySelectorAll('button')).find(btn => (btn.getAttribute('onclick') || '').includes('logoutCustomer'));
+            let signOutButton = Array.from(document.querySelectorAll('#customerWelcomeBar button, #glamourAccountMenuPanel button, #customerLogoutBtn')).find(btn => (btn.getAttribute('onclick') || '').includes('logoutCustomer'));
+            if (!signOutButton) {
+                signOutButton = document.createElement('button');
+                signOutButton.type = 'button';
+                signOutButton.setAttribute('onclick', 'logoutCustomer()');
+                signOutButton.innerHTML = '<i data-lucide="log-out" class="w-4 h-4"></i><span>Sign Out</span>';
+            }
 
             if (!loggedIn) {
                 panel.classList.add('hidden');
@@ -3017,7 +3056,29 @@ input[type="checkbox"]{color-scheme:light}
             if (notifications && !isOwnerAccount()) panel.appendChild(notifications);
             if (profileButton) panel.appendChild(profileButton);
             if (ownerVerified && ownerButton) panel.appendChild(ownerButton);
-            if (signOutButton) panel.appendChild(signOutButton);
+
+            // Install is an additional menu action; it must never replace Sign Out.
+            let installButton = document.getElementById('glamourInstallAppMenuBtn');
+            if (!installButton) {
+                installButton = document.createElement('button');
+                installButton.type = 'button';
+                installButton.id = 'glamourInstallAppMenuBtn';
+                installButton.className = 'glamour-menu-item';
+                installButton.innerHTML = '<i data-lucide="download" class="w-4 h-4"></i><span>Install GLAMOUR App</span>';
+                installButton.addEventListener('click', () => {
+                    toggleGlamourAccountMenu(false);
+                    installGlamourPWA();
+                });
+            }
+            panel.appendChild(installButton);
+            if (signOutButton) {
+                signOutButton.type = 'button';
+                signOutButton.classList.remove('hidden');
+                signOutButton.style.display = 'flex';
+                signOutButton.innerHTML = '<i data-lucide="log-out" class="w-4 h-4"></i><span>Sign Out</span>';
+                signOutButton.onclick = logoutCustomer;
+                panel.appendChild(signOutButton);
+            }
 
             // Remove obsolete duplicate account/photo/login controls from the menu and header.
             const authButton = document.getElementById('customerAuthBtn');
